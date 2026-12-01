@@ -18,6 +18,11 @@ import { quote, printSize, storage as storageNeed, search, buildIndex } from '..
 import { exposureError, flashDistance } from '../js/labs.js';
 import { changes } from '../js/edit.js';
 import { PAGES } from '../js/hub.js';
+import { rule500, npf, trailPixels, handheld, isoFor, footprint, waterGain } from '../js/simulators.js';
+import { invoiceTotal, invoicePage, ledger } from '../js/records.js';
+import { remember, toggleMark } from '../js/space.js';
+import { examBank } from '../js/almanac.js';
+import { FREE, forecastRows } from '../js/online.js';
 import { fresh } from '../js/store.js';
 import { measure, advise, recurring, evolution } from '../js/measure.js';
 import { analyse, paletteMatch, notes, adjust, NEUTRAL, cropRect, ROUNDS } from '../js/lab.js';
@@ -344,4 +349,24 @@ test('sums for money, prints, storage, flash, exposure, edits and search', () =>
   assert.ok(changes({ mean: 50, contrast: 30, warmth: 0, white: 0, black: 0, sharp: 100 }, { mean: 90, contrast: 30, warmth: 0, white: 0, black: 0, sharp: 100 }).includes('Brighter overall'));
   const index = buildIndex([{ name: 'Lighting detective', href: 'explore/lightspot', blurb: '' }]);
   assert.ok(search(index, 'lighting detective').length); assert.equal(search(index, '').length, 0); assert.ok(search(index, 'aperture').some((x) => x.kind === 'Lesson'));
+});
+
+test('new simulator sums', () => {
+  assert.equal(rule500(20, 1), 25); assert.ok(npf(20, 2.8, 4) < rule500(20, 1)); assert.ok(trailPixels(30, 24, 4) > trailPixels(10, 24, 4));
+  assert.equal(handheld(100, 1, 0), 0.01); assert.equal(handheld(100, 1, 2), 0.04);
+  assert.equal(Math.round(isoFor(8, 2.8, 1 / 500)), 1531);
+  assert.deepEqual(footprint(100, 10).map(Math.round), [132, 88]);
+  const [r, g, b] = waterGain(10); assert.ok(r < g && g < b);
+});
+test('invoices, ledger, bookmarks, exam and licence filter', () => {
+  assert.deepEqual(invoiceTotal([{ qty: 2, price: 50 }], 10), { sub: 100, tax: 10, total: 110.00000000000001 });
+  assert.ok(!invoicePage({ from: '<script>', to: '', number: '1', date: '', lines: [{ item: '<img onerror=1>', qty: 1, price: 1 }], tax: 0, notes: '' }).includes('<img'));
+  const s = fresh(); s.records = { income: [{ amount: '100' }], expenses: [{ amount: '30' }] }; assert.equal(ledger(s).profit, 70); assert.equal(ledger(s).owed, 100);
+  assert.equal(toggleMark(s, 'know/myths', 'M'), true); assert.equal(toggleMark(s, 'know/myths', 'M'), false);
+  remember(s, 'javascript:alert(1)', 'x'); assert.ok(!(s.recent || []).length);
+  assert.ok(examBank().length >= 20); for (const p of examBank()) assert.ok(p.options.includes(p.answer), p.q);
+  for (const ok of ['CC0', 'CC BY 4.0', 'CC BY-SA 3.0', 'Public domain']) assert.ok(FREE.test(ok), ok);
+  for (const no of ['Fair use', 'CC BY-NC 4.0', 'CC BY-ND 2.0', '']) assert.ok(!FREE.test(no), no);
+  const rows = forecastRows({ daily: { time: ['d'], sunrise: ['2026-12-02T06:48'], sunset: ['2026-12-02T18:50'], precipitation_probability_max: [1], wind_speed_10m_max: [2] }, hourly: { time: ['2026-12-02T18:00'], cloud_cover: [40] } });
+  assert.equal(rows[0].cloud, 40); assert.equal(rows[0].sunset, '18:50');
 });

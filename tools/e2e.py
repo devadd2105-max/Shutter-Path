@@ -159,7 +159,7 @@ with sync_playwright() as p:
     pg.click('[data-del]'); pg.click('[data-del]'); assert '0 entries' in pg.inner_text('.count')
     # every tool in every area opens, reacts and fits a phone
     total = 0
-    for base in ['explore', 'create', 'edit', 'work']:
+    for base in ['explore', 'create', 'edit', 'work', 'know', 'space']:
         pg.goto(U + '#' + base); pg.wait_for_selector('.hubcard')
         ids = [h.split('/')[1] for h in pg.eval_on_selector_all('#view .hubcard', "(n) => n.map((a) => a.getAttribute('href'))")]
         pg.screenshot(path=f'{OUT}/x-{base}.png', full_page=True)
@@ -171,6 +171,29 @@ with sync_playwright() as p:
             time.sleep(0.25); pg.screenshot(path=f'{OUT}/x-{base}-{xid}.png', full_page=True)
             pg.set_viewport_size({'width': 320, 'height': 640}); time.sleep(0.15); w = pg.evaluate('document.documentElement.scrollWidth'); assert w <= 320, f'{base}/{xid} {w}'; pg.set_viewport_size({'width': 390, 'height': 844}); total += 1
     print('tools', total)
+    # live look-ups against stand-in answers (the test machine cannot reach the real services)
+    pg.route('https://commons.wikimedia.org/**', lambda r: r.fulfill(json={'query': {'pages': {'1': {'title': 'File:Test.jpg', 'imageinfo': [{'thumburl': 'https://upload.wikimedia.org/t.jpg', 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Test.jpg', 'extmetadata': {'LicenseShortName': {'value': 'CC BY 4.0'}, 'Artist': {'value': '<b>Someone</b>'}}}]}, '2': {'title': 'File:Locked.jpg', 'imageinfo': [{'thumburl': 'https://upload.wikimedia.org/u.jpg', 'descriptionurl': 'https://commons.wikimedia.org/wiki/x', 'extmetadata': {'LicenseShortName': {'value': 'Fair use'}}}]}}}}))
+    pg.route('https://upload.wikimedia.org/**', lambda r: r.fulfill(status=200, content_type='image/svg+xml', body='<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>'))
+    pg.route('https://geocoding-api.open-meteo.com/**', lambda r: r.fulfill(json={'results': [{'name': 'Singapore', 'country': 'Singapore', 'latitude': 1.3, 'longitude': 103.8}]}))
+    pg.route('https://api.open-meteo.com/**', lambda r: r.fulfill(json={'daily': {'time': ['2026-12-02'], 'sunrise': ['2026-12-02T06:48'], 'sunset': ['2026-12-02T18:50'], 'precipitation_probability_max': [60], 'wind_speed_10m_max': [14]}, 'hourly': {'time': ['2026-12-02T18:00'], 'cloud_cover': [40]}}))
+    pg.goto(U + '#know/references'); pg.fill('[name=term]', 'light'); pg.click('text=Search >> nth=-1'); pg.wait_for_selector('.refs figure'); assert pg.locator('.refs figure').count() == 1 and 'Someone' in pg.inner_text('.refs')
+    pg.goto(U + '#know/weather'); pg.fill('[name=place]', 'Singapore'); pg.click('text=Get the forecast'); pg.wait_for_selector('.hubbody .out .panel'); assert 'some cloud' in pg.inner_text('.hubbody .out')
+    pg.goto(U + '#know/exam'); pg.click('[data-start]'); pg.click('text=Hand in'); assert 'of 20' in pg.inner_text('.hubbody')
+    pg.goto(U + '#work/expenses'); pg.fill('[name=what]', 'cards'); pg.fill('[name=amount]', '25'); pg.click('text=Add'); assert 'Total 25.00' in pg.inner_text('.hubbody')
+    pg.goto(U + '#work/business'); assert '-25.00' in pg.inner_text('.hubbody')
+    pg.goto(U + '#work/invoice'); pg.fill('[name=item0]', 'Shoot'); pg.fill('[name=qty0]', '2'); pg.fill('[name=price0]', '50')
+    with pg.expect_download() as dl: pg.click('text=Download invoice')
+    assert dl.value.suggested_filename == 'invoice.html'
+    pg.goto(U + '#know/myths'); pg.click('[data-mark]'); pg.click('details.note summary'); pg.fill('details.note textarea', 'check this'); pg.goto(U + '#space/saved'); s = pg.inner_text('.hubbody'); assert 'Mythbusters' in s and 'check this' in s
+    pg.goto(U + '#space/access'); pg.select_option('[data-a=size]', '150'); pg.check('[data-a=contrast]')
+    pg.set_viewport_size({'width': 320, 'height': 640})
+    for h in ['#menu', '#work/invoice', '#know/formulas', '#explore/tracking', '#']:
+        pg.goto(U + h); time.sleep(0.2); w = pg.evaluate('document.documentElement.scrollWidth'); assert w <= 320, f'large text {h} {w}'
+    pg.screenshot(path=f'{OUT}/x-large.png'); pg.set_viewport_size({'width': 390, 'height': 844})
+    pg.goto(U + '#space/access'); pg.select_option('[data-a=size]', '100'); pg.uncheck('[data-a=contrast]')
+    pg.goto(U + '#explore/tracking'); pg.click('[data-start]'); time.sleep(8.6); assert 'On target' in pg.inner_text('.hubbody')
+    pg.goto(U + '#menu'); pg.screenshot(path=f'{OUT}/x-institute.png', full_page=True)
+
     # play a few
     pg.goto(U + '#explore/decisions'); pg.click('[data-id=cricket]')
     for _ in range(5): pg.click('.answers button >> nth=0'); pg.click('[data-next]')

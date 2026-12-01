@@ -10,6 +10,7 @@ import { founderView } from './founder.js';
 import { hubView, menuView, universeView } from './hub.js';
 import { youView, analyseHub } from './you.js';
 import * as E from './engine.js';
+import { applyAccess } from './space.js';
 import { dailyView, streakView, inboxView } from './extras.js';
 import { notices, unread } from './notify.js';
 import { $, h, esc, shuffle, download } from './util.js';
@@ -178,9 +179,11 @@ function route() {
   document.body.classList.toggle('out', !user && page !== 'founder');
   document.body.classList.toggle('playing', !!user && ['lesson', 'review', 'quiz'].includes(page));
   document.body.dataset.page = page || 'home';
+  if (!user) applyAccess({});
   if (page === 'founder') { header(); return founderView(view, { signedIn: !!user }); }
   if (!user) return loginView(view, storage, { onIn: (u) => { enter(u); route(); }, onGuest: () => { enter(GUEST); route(); } });
   header();
+  applyAccess(state);
   const sub = location.hash.slice(1).split('/')[2];
   const onPrefs = (p) => { state.prefs = p; persist(); toast('Your plan is saved.'); route(); };
   const today = () => todayView(view, { state, user, due: dueCount(), onPrefs, persist });
@@ -192,6 +195,7 @@ function route() {
     analyse: () => analyseHub(view, { tab: arg, state, persist, toast }),
     explore: () => hubView(view, { base: 'explore', id: arg, state, persist }), create: () => hubView(view, { base: 'create', id: arg, state, persist }),
     edit: () => hubView(view, { base: 'edit', id: arg, state, persist }), work: () => hubView(view, { base: 'work', id: arg, state, persist }),
+    know: () => hubView(view, { base: 'know', id: arg, state, persist }), space: () => hubView(view, { base: 'space', id: arg, state, persist }),
     menu: () => menuView(view, { area: arg }), universe: () => universeView(view, { state }),
     daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
     streak: () => streakView(view, { state }),

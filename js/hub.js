@@ -6,6 +6,11 @@ import { GAMES } from './games.js';
 import { CREATE } from './create.js';
 import { EDITING_TOOLS } from './edit.js';
 import { WORK, universe, buildIndex, search } from './work.js';
+import { SIMS } from './simulators.js';
+import { BUSINESS, EDIT_RECORDS } from './records.js';
+import { SPACE, pageExtras } from './space.js';
+import { SHELVES } from './almanac.js';
+import { ONLINE } from './online.js';
 import { $, esc } from './util.js';
 
 const link = (name, blurb, href, colour = '#9a9a9a') => ({ name, blurb, href, colour });
@@ -14,33 +19,37 @@ const pick = (list, ids) => ids.map((id) => list.find((x) => x.id === id));
 
 /** Route prefixes that hold tools. */
 export const PAGES = {
-  explore: { title: 'Experiment', lead: 'Change one thing and watch what happens. Nothing here can be broken.', groups: [['Simulators', EXPERIMENTS], ['Labs', LABS], ['Games', GAMES]] },
+  explore: { title: 'Experiment', lead: 'Change one thing and watch what happens. Nothing here can be broken.', groups: [['Simulators', [...EXPERIMENTS, ...SIMS]], ['Labs', LABS], ['Games', GAMES]] },
   create: { title: 'Create', lead: 'Things to shoot, plan, sequence and show.', groups: [['Create', CREATE]] },
-  edit: { title: 'Edit', lead: 'Learn what each adjustment does, then apply it in your own editor.', groups: [['Editing apps', EDITING_TOOLS], ['Editing labs', EDIT_LABS]] },
-  work: { title: 'Work', lead: 'The business side of photography.', groups: [['Professional', WORK]] },
+  edit: { title: 'Edit', lead: 'Learn what each adjustment does, then apply it in your own editor.', groups: [['Editing apps', EDITING_TOOLS], ['Editing labs', EDIT_LABS], ['Your editing records', EDIT_RECORDS]] },
+  know: { title: 'Reference', lead: 'Shelves, exam, debates and sources.', groups: [['Shelves', SHELVES], ['Live look-ups', ONLINE]] },
+  space: { title: 'My workspace', lead: 'Your saved pages, notes and settings.', groups: [['Workspace', SPACE]] },
+  work: { title: 'Work', lead: 'The business side of photography.', groups: [['Business records', BUSINESS], ['Learn the trade', WORK]] },
 };
 const AREAS = [
-  ['learn', 'Learn', () => [link('Journey', 'Seven chapters, 29 lessons.', 'path', '#d25555'), link('Library', 'Guides, glossary, photographers, history and cheat sheets.', 'library', '#c9953f'), link('Daily', 'Photo of the day, news and facts.', 'daily', '#8b90d6'), link('Your quiz', 'Built from your answers.', 'quiz', '#5f9e7a')]],
-  ['shoot', 'Shoot', () => [...tools('create', pick(CREATE, ['daily', 'missions', 'planner', 'roulette'])), link('Settings assistant', 'Starting settings for your kit.', 'analyse/settings', '#4f93c4'), ...tools('explore', pick(LABS, ['golden', 'camera'])), link('Studio calculators', 'Depth of field and equivalent lenses.', 'studio/calculators', '#e2733b')]],
-  ['edit', 'Edit', () => [...tools('edit', EDITING_TOOLS), ...tools('edit', EDIT_LABS.slice(0, 3))]],
-  ['analyse', 'Analyse', () => [link('Photo analysis', 'Measure your own photographs.', 'analyse/photo', '#d25555'), link('Coach', 'Rule-based answers for your level.', 'analyse/coach', '#c9953f'), link('Skills', 'What your results show.', 'analyse/skills', '#8b90d6'), link('Skill map', 'How the ideas connect.', 'universe', '#5f9e7a')]],
-  ['organise', 'Organise', () => [...tools('create', pick(CREATE, ['portfolio', 'museum', 'moodboard', 'calendar', 'places', 'maintenance'])), link('Gallery', 'Your assignment photos.', 'gallery', '#4f93c4'), link('Journal', 'Notes after each shoot.', 'studio/journal', '#e2733b')]],
-  ['connect', 'Connect', () => [link('Instructor review', 'Swap submission and feedback files.', 'me', '#d25555'), ...tools('create', pick(CREATE, ['portfolio'])), link('The founder', 'Who made this and why.', 'founder', '#c9953f')]],
-  ['work', 'Work', () => tools('work', WORK)],
-  ['compete', 'Compete', () => [...tools('explore', pick(GAMES, ['battle', 'contact', 'moment', 'decisions'])), link('Streak and badges', 'Compete with your own record.', 'streak', '#8b90d6'), link('Studio challenges', 'Settings puzzles.', 'studio/challenges', '#5f9e7a')]],
-  ['develop', 'Develop', () => [link('Your path', 'What to do next, and why.', 'analyse', '#d25555'), link('Profile', 'Kit, interests and goals.', 'you', '#c9953f'), ...tools('create', pick(CREATE, ['projects', 'storyboard', 'museum'])), link('Privacy and data', 'See, download or reset it.', 'you/privacy', '#8b90d6')]],
+  ['academy', 'Academy', () => [link('Journey', 'Seven chapters, 29 lessons.', 'path', '#d25555'), link('Library', 'Guides, glossary, photographers, history and cheat sheets.', 'library', '#c9953f'), ...tools('know', pick(SHELVES, ['exam', 'mistakes', 'formulas', 'patterns', 'genres', 'artistic', 'movements', 'cameras', 'myths', 'debate'])), link('Your quiz', 'Built from your answers.', 'quiz', '#5f9e7a'), link('Daily', 'Photo of the day, news and facts.', 'daily', '#8b90d6')]],
+  ['intelligence', 'Intelligence', () => [link('Photo analysis', 'Measure your own photographs.', 'analyse/photo', '#d25555'), link('Coach', 'Rule-based answers for your level.', 'analyse/coach', '#c9953f'), link('Skills', 'What your results show.', 'analyse/skills', '#8b90d6'), link('Skill map', 'How the ideas connect.', 'universe', '#5f9e7a'), link('Settings assistant', 'Starting settings for your kit.', 'analyse/settings', '#4f93c4'), ...tools('know', [...pick(SHELVES, ['research']), ...pick(ONLINE, ['references'])])]],
+  ['studio', 'Creative Studio', () => [link('All simulators, labs and games', 'Every experiment.', 'explore', '#d25555'), ...tools('explore', [...EXPERIMENTS, ...SIMS]), ...tools('explore', LABS), ...tools('create', pick(CREATE, ['daily', 'missions', 'roulette', 'planner', 'storyboard', 'moodboard']))]],
+  ['editing', 'Editing Suite', () => [...tools('edit', EDITING_TOOLS), ...tools('edit', EDIT_LABS), ...tools('edit', EDIT_RECORDS), ...tools('know', pick(SHELVES, ['export', 'printing', 'batch', 'apps']))]],
+  ['equipment', 'Equipment Centre', () => [link('My kit', 'Cameras, lenses and extras.', 'you', '#d25555'), link('Studio calculators', 'Depth of field and equivalent lenses.', 'studio/calculators', '#e2733b'), ...tools('create', pick(CREATE, ['maintenance'])), ...tools('work', [...pick(WORK, ['budget']), ...pick(BUSINESS, ['rentals'])]), ...tools('explore', pick(GAMES, ['lensid'])), ...tools('know', pick(SHELVES, ['cameras']))]],
+  ['professional', 'Professional Hub', () => [...tools('work', BUSINESS), ...tools('work', WORK), ...tools('explore', pick(GAMES, ['decisions']))]],
+  ['world', 'Photography World', () => [...tools('know', ONLINE), ...tools('explore', pick(GAMES, ['battle', 'contact', 'moment'])), link('Studio challenges', 'Settings puzzles.', 'studio/challenges', '#5f9e7a'), link('Streak and badges', 'Compete with your own record.', 'streak', '#8b90d6'), link('Instructor review', 'Swap submission and feedback files.', 'me', '#d25555'), link('The founder', 'Who made this and why.', 'founder', '#c9953f')]],
+  ['workspace', 'My Workspace', () => [...tools('space', SPACE), ...tools('create', pick(CREATE, ['projects', 'portfolio', 'museum', 'calendar', 'places'])), link('Gallery', 'Your assignment photos.', 'gallery', '#4f93c4'), link('Journal', 'Notes after each shoot.', 'studio/journal', '#e2733b'), link('Profile', 'Kit, interests and goals.', 'you', '#c9953f'), link('Privacy and data', 'See, download or delete it.', 'you/privacy', '#8b90d6')]],
 ];
-const CONNECT_NOTE = 'Public galleries, community critique, online competitions, clubs and mentors need accounts and moderation on a server. This site has none, so they are not here rather than faked.';
+const NOTES = {
+  intelligence: 'There is no AI model here. Analysis measures pixels and camera data; the coach follows written rules.',
+  world: 'Public galleries, community critique, online competitions, clubs and mentors need accounts and moderation on a server. This site has none, so they are not here rather than faked.',
+};
 
 const card = (x) => `<a class="hubcard" href="#${x.href}" style="--g:${x.colour}"><h3>${x.name}</h3><p>${x.blurb}</p></a>`;
 const header = (kicker, title, lead) => `<header class="pagehead"><p class="kicker">${kicker}</p><h1>${title}</h1><p class="lead">${lead}</p></header>`;
 const allTools = () => Object.entries(PAGES).flatMap(([base, p]) => p.groups.flatMap(([, list]) => tools(base, list)));
 
 export function menuView(root, { area }) {
-  root.innerHTML = `${header('Everything', 'Photography OS', 'Nine areas. Every stage of photography.')}
+  root.innerHTML = `${header('Everything', 'The Photography Institute', 'Eight departments. Every stage of photography.')}
     <label class="field search">Search lessons, tools, terms and missions<input type="search" id="q" autocomplete="off"></label><div class="hubgrid results" aria-live="polite"></div>
     <nav class="areas">${AREAS.map(([id, name]) => `<a href="#menu/${id}" ${area === id ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
-    <div class="menubody">${AREAS.filter(([id]) => !area || id === area).map(([id, name, list]) => `<section class="block"><div class="blockhead"><h2>${name}</h2></div><div class="hubgrid">${list().map(card).join('')}</div>${id === 'connect' ? `<p class="muted">${CONNECT_NOTE}</p>` : ''}</section>`).join('')}</div>`;
+    <div class="menubody">${AREAS.filter(([id]) => !area || id === area).map(([id, name, list]) => `<section class="block"><div class="blockhead"><h2>${name}</h2></div><div class="hubgrid">${list().map(card).join('')}</div>${NOTES[id] ? `<p class="muted">${NOTES[id]}</p>` : ''}</section>`).join('')}</div>`;
   const index = buildIndex(allTools());
   $('#q', root).oninput = (e) => {
     const found = search(index, e.target.value);
@@ -58,6 +67,7 @@ export function hubView(root, { base, id, state, persist }) {
   root.innerHTML = `<p><a class="more" href="#${base}">All of ${page.title}</a></p>${header(page.title, item.name, item.blurb)}<div class="hubbody"></div>
     ${lessons.length ? `<section class="block"><div class="blockhead"><h2>Learn the idea behind it</h2></div><div class="chips">${lessons.map((l) => `<a class="pill" href="#lesson/${l.id}"><span>${esc(l.title)}${state.done[l.id] ? ' ✓' : ''}</span></a>`).join('')}</div></section>` : ''}`;
   item.render($('.hubbody', root), { state, persist });
+  if (base !== 'space') pageExtras(root, { state, persist }, `${base}/${id}`, item.name);
 }
 export function universeView(root, ctx) {
   root.innerHTML = `${header('Analyse', 'Photography universe', 'Your skills as one connected map.')}<div class="hubbody"></div>`;

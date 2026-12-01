@@ -48,16 +48,19 @@ function profileForm(box, { state, persist, toast }) {
     persist(); toast('Profile saved. Your path, challenges and tips have updated.');
   };
 }
+const MINE = ['notes', 'bookmarks', 'recent', 'records', 'shoots', 'places', 'mood', 'edits', 'maintenance', 'story', 'projects', 'journal', 'debate', 'exam', 'academy'];
 function privacy(box, { state, persist, toast }) {
   box.innerHTML = `<label class="tick"><input type="checkbox" data-track ${E.tracking(state) ? 'checked' : ''}> Use my quiz and game answers to personalise (turning this off stops new records)</label>
     <p class="muted">Everything stays in this browser. Photos you analyse are never uploaded; only a small copy without camera or location data is kept, if you ask. Location is never read.</p>
     <details><summary>See the data used to personalise</summary><pre class="data"></pre></details>
-    <div class="row"><button type="button" class="btn" data-dl>Download my data</button><button type="button" class="btn" data-reset>Reset recommendations</button><button type="button" class="btn" data-shots>Delete analysed photos</button></div>`;
-  const data = () => JSON.stringify({ profile: E.profile(state), stats: state.stats || {}, asked: state.asked || [], challenges: state.challenges || {}, photos: (state.shots || []).map(({ thumb, ...s }) => s) }, null, 1);
+    <p class="muted">The reference search and weather tools contact outside services only when you press their buttons.</p>
+    <div class="row"><button type="button" class="btn" data-dl>Download my data</button><button type="button" class="btn" data-mine>Delete my notes and records</button><button type="button" class="btn" data-reset>Reset recommendations</button><button type="button" class="btn" data-shots>Delete analysed photos</button></div>`;
+  const data = () => JSON.stringify({ profile: E.profile(state), stats: state.stats || {}, asked: state.asked || [], challenges: state.challenges || {}, ...Object.fromEntries(MINE.filter((k) => state[k]).map((k) => [k, k === 'mood' ? `${state[k].length} pictures` : state[k]])), photos: (state.shots || []).map(({ thumb, ...s }) => s) }, null, 1);
   const show = () => { $('.data', box).textContent = data(); }; show();
   $('[data-track]', box).onchange = (e) => { state.track = e.target.checked; persist(); };
   $('[data-dl]', box).onclick = () => download('shutterpath-my-data.json', data());
   $('[data-reset]', box).onclick = () => { if (confirm('Forget quiz and game results, coach questions and challenge history? Lessons you finished stay.')) { E.resetRecommendations(state); persist(); show(); toast('Recommendations reset.'); } };
+  $('[data-mine]', box).onclick = () => { if (confirm('Delete your notes, bookmarks, history, journal, plans, places, moodboard and business records? This cannot be undone. Lessons and photos stay.')) { for (const k of MINE) delete state[k]; persist(); show(); toast('Deleted.'); } };
   $('[data-shots]', box).onclick = () => { if (confirm('Delete every analysed photo record?')) { delete state.shots; delete state.portfolio; persist(); show(); toast('Deleted.'); } };
 }
 
