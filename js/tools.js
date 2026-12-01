@@ -27,7 +27,7 @@ function saveJpeg(canvas, name) {
   }, 'image/jpeg', 0.92);
 }
 /** The "choose a photo" bar. Calls `draw` with whichever picture is current. */
-function withPicture(box, lead, draw) {
+export function sourcePicker(box, lead, draw) {
   box.innerHTML = `<p class="muted">${lead} Your photo stays on this device.</p>
     <div class="picker"><label class="btn primary">Choose a photo<input type="file" accept="image/*" class="sr"></label><button type="button" class="btn" data-sample>Use a sample picture</button><p class="error" role="alert"></p></div><div class="work-area"></div>`;
   const area = $('.work-area', box), show = () => { area.replaceChildren(); if (picture) draw(area, picture); };
@@ -41,7 +41,7 @@ function withPicture(box, lead, draw) {
 }
 
 /* ------------------------------------------------------------ photo lab */
-export const photoLab = (box) => withPicture(box, 'See what your picture is made of.', (area, c) => {
+export const photoLab = (box) => sourcePicker(box, 'See what your picture is made of.', (area, c) => {
   const data = pixels(c).data, s = analyse(data), today = colourOfDay(), match = paletteMatch(data, today.colours.map((x) => x[1])), top = Math.max(...s.hist);
   area.innerHTML = `<div class="labgrid"><figure class="stage"></figure>
     <section class="panel"><h2 class="label">Histogram</h2><div class="histo" role="img" aria-label="Brightness from black on the left to white on the right">${s.hist.map((v) => `<i style="height:${v / top * 100}%"></i>`).join('')}</div><div class="ends"><span>black</span><span>white</span></div>
@@ -54,7 +54,7 @@ export const photoLab = (box) => withPicture(box, 'See what your picture is made
 
 /* --------------------------------------------------- editing playground */
 const SLIDERS = [['exposure', 'Exposure (stops)', -2, 2, 0.1], ['contrast', 'Contrast', -60, 60, 1], ['warmth', 'Warmth', -100, 100, 1], ['saturation', 'Saturation', -100, 100, 1]];
-export const editor = (box) => withPicture(box, 'Move the sliders and drag the divider to compare before and after.', (area, c) => {
+export const editor = (box) => sourcePicker(box, 'Move the sliders and drag the divider to compare before and after.', (area, c) => {
   area.innerHTML = `<figure class="stage"></figure><label class="ctl"><span>Before | after divider</span><input type="range" data-split min="0" max="100" value="50" aria-label="Before and after divider"></label>
     <div class="sliders">${SLIDERS.map(([id, name, min, max, step]) => `<label class="ctl"><span>${name} <b data-v="${id}">0</b></span><input type="range" data-k="${id}" min="${min}" max="${max}" step="${step}" value="0" aria-label="${name}"></label>`).join('')}</div>
     <div class="row"><button type="button" class="btn" data-reset>Reset</button><button type="button" class="btn primary" data-save>Save a copy</button></div>`;
@@ -87,7 +87,7 @@ const GUIDE_LINES = {
   diagonals: [[0, 0, 1, 1], [1, 0, 0, 1]],
   none: [],
 };
-export const composer = (box) => withPicture(box, 'Try a new shape, zoom in and drag the picture until it sits right.', (area, c) => {
+export const composer = (box) => sourcePicker(box, 'Try a new shape, zoom in and drag the picture until it sits right.', (area, c) => {
   area.innerHTML = `<figure class="stage"></figure>
     <div class="sliders"><label class="field">Shape<select data-ratio>${SHAPES.map(([name, r]) => `<option value="${r}">${name}</option>`).join('')}</select></label>
     <label class="field">Guides<select data-guide><option value="thirds">Rule of thirds</option><option value="centre">Centre</option><option value="diagonals">Diagonals</option><option value="none">None</option></select></label>

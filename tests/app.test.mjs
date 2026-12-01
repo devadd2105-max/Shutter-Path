@@ -7,6 +7,7 @@ import * as P from '../js/personal.js';
 import { PALETTES, colourOfDay } from '../js/colours.js';
 import { depthOfField, equivalent, shutterText } from '../js/optics.js';
 import { GUIDES, IDEAS } from '../js/library.js';
+import { blurDisc, angleOfView, airyDisc, pixelPitch, stopsBetween, falloff, direction, head, shadowed, namePattern, LIGHT_PRESETS, defects, SENSOR_SIZES } from '../js/physics.js';
 import { analyse, paletteMatch, notes, adjust, NEUTRAL, cropRect, ROUNDS } from '../js/lab.js';
 import { level, quests, badges, heat, quizQuestion, playToday, roll, DICE } from '../js/dashboard.js';
 import { GLOSSARY } from '../js/library.js';
@@ -218,4 +219,23 @@ test('crops stay inside the picture and keep the chosen shape', () => {
 });
 test('each guessing round has three different answers', () => {
   for (const [kind, q, choices, why] of ROUNDS) { assert.ok(kind && q && why); assert.equal(new Set(choices.map((c) => c[1])).size, 3, kind); }
+});
+test('optics behind the experiments behave as a camera should', () => {
+  assert.equal(blurDisc(85, 2, 3, 3), 0);
+  assert.ok(blurDisc(85, 1.4, 2, 8) > blurDisc(85, 8, 2, 8)); assert.ok(blurDisc(135, 2.8, 2, 8) > blurDisc(50, 2.8, 2, 8));
+  assert.ok(Math.abs(angleOfView(50) - 39.6) < 0.1); assert.ok(angleOfView(14) > angleOfView(200));
+  assert.ok(Math.abs(airyDisc(8) - 10.74) < 0.01); assert.ok(Math.abs(pixelPitch(24, SENSOR_SIZES['Full frame']) - 6) < 0.01);
+  assert.equal(stopsBetween(4, 1), 2); assert.equal(falloff(100, 2), 25);
+});
+test('the lighting model: shadows fall away from the light and patterns are named', () => {
+  assert.equal(head(0.99, 0), null); assert.ok(head(0, -0.06) > head(0.25, -0.06));
+  const side = direction(60, 0), x = -0.12, y = -0.08;
+  assert.ok(shadowed(x, y, head(x, y), side), 'the nose shades the far cheek');
+  assert.ok(!shadowed(-x, y, head(-x, y), side), 'the near cheek is lit');
+  for (const [name, [a, e]] of Object.entries(LIGHT_PRESETS)) { assert.equal(namePattern(a, e), name); assert.equal(namePattern(-a, e), name); }
+});
+test('lens faults: none leaves the picture alone, vignetting darkens corners', () => {
+  const w = 9, hgt = 9, data = new Uint8ClampedArray(w * hgt * 4).fill(200);
+  assert.deepEqual([...defects(data, w, hgt, {})].slice(0, 3), [200, 200, 200]);
+  const v = defects(data, w, hgt, { vignette: 1 }); assert.ok(v[0] < 40); assert.equal(v[(4 * w + 4) * 4], 200);
 });

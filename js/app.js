@@ -7,6 +7,7 @@ import * as A from './accounts.js';
 import { loginView, todayView, journeyView, studioView, libraryView, galleryView, profileView } from './views.js';
 import { queue } from './personal.js';
 import { founderView } from './founder.js';
+import { hubView } from './hub.js';
 import { dailyView, streakView, inboxView } from './extras.js';
 import { notices, unread } from './notify.js';
 import { $, h, esc, shuffle, download } from './util.js';
@@ -176,6 +177,7 @@ function route() {
     lesson: () => runLesson(arg), review: runReview, assign: () => assignment(arg), instructor,
     path: () => journeyView(view, { state, focus: arg }), studio: () => studioView(view, { tab: arg, arg: sub, state, persist }),
     library: () => libraryView(view, { tab: arg, arg: sub, state }), gallery: () => galleryView(view, { state }),
+    explore: () => hubView(view, { id: arg, state, persist }),
     daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
     streak: () => streakView(view, { state }),
     inbox: () => { const draw = () => { inboxView(view, { state, due: dueCount(), persist, framed, toast, refresh: () => { draw(); header(); } }); }; draw(); },

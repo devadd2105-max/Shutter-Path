@@ -157,6 +157,17 @@ with sync_playwright() as p:
     assert 'East Coast <Park>' in pg.inner_text('.notes'); pg.reload(); pg.wait_for_selector('.notes h3'); pg.screenshot(path=f'{OUT}/s-journal.png', full_page=True)
     with pg.expect_download() as d: pg.click('[data-export]')
     pg.click('[data-del]'); pg.click('[data-del]'); assert '0 entries' in pg.inner_text('.count')
+    # explore: every card opens, draws something and reacts to its controls
+    pg.goto(U + '#explore'); pg.wait_for_selector('.hubcard'); ids = [h.split('/')[1] for h in pg.eval_on_selector_all('.hubcard', "(n) => n.map((a) => a.getAttribute('href'))")]
+    pg.screenshot(path=f'{OUT}/x-index.png', full_page=True)
+    for xid in ids:
+        pg.goto(U + '#explore/' + xid); pg.wait_for_selector('.hubbody > *')
+        if pg.query_selector('.hubbody [data-sample]'): pg.click('.hubbody [data-sample]')
+        for r in pg.query_selector_all('.hubbody input[type=range]')[:3]:
+            r.evaluate("(i) => { i.value = i.max; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+        time.sleep(0.5); pg.screenshot(path=f'{OUT}/x-{xid}.png', full_page=True)
+        pg.set_viewport_size({'width': 320, 'height': 640}); time.sleep(0.2); assert pg.evaluate('document.documentElement.scrollWidth') <= 320, xid; pg.set_viewport_size({'width': 390, 'height': 844})
+    print('explore', len(ids))
     # sign out, wrong passcode, sign back in
     pg.goto(U + '#me'); pg.click('#out'); pg.wait_for_selector('.entry'); pg.screenshot(path=f'{OUT}/0-signin.png', full_page=True)
     pg.goto(U + '#gallery'); pg.wait_for_selector('.entry'); assert not pg.query_selector('.frame'), 'signed out hides data'
@@ -173,7 +184,7 @@ with sync_playwright() as p:
     q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'light'; q.screenshot(path=f'{OUT}/d-light.png', full_page=True); q.click('.theme')
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
-    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#studio/lab', '#studio/edit', '#studio/crop', '#studio/guess', '#studio/journal', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
+    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#studio/lab', '#studio/edit', '#studio/crop', '#studio/guess', '#studio/journal', '#explore', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
     q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.click('.authcard .biglogo'); q2.wait_for_selector('.founder'); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')
