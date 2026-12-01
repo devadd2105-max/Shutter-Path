@@ -21,7 +21,7 @@ import { PAGES } from '../js/hub.js';
 import { rule500, npf, trailPixels, handheld, isoFor, footprint, waterGain } from '../js/simulators.js';
 import { invoiceTotal, invoicePage, ledger } from '../js/records.js';
 import { remember, toggleMark } from '../js/space.js';
-import { examBank, specSearch } from '../js/almanac.js';
+import { examBank, specSearch, GAMUTS, area } from '../js/almanac.js';
 import { FREE, forecastRows } from '../js/online.js';
 import { dueSoon, loopSteps, readBackup, summary, monthly, TEMPLATES } from '../js/hq.js';
 import { fresh } from '../js/store.js';
@@ -391,4 +391,9 @@ test('backups are checked and cannot smuggle markup or prototype changes', () =>
 test('camera look-up links stay on PetaPixel and encode what was typed', () => {
   const u = new URL(specSearch(' a&b "<x>" '));
   assert.equal(u.hostname, 'www.google.com'); assert.equal(u.searchParams.get('q'), 'site:petapixel.com/pixelmeter a&b "<x>"'); assert.deepEqual([...u.searchParams.keys()], ['q']);
+});
+
+test('wider colour spaces cover larger triangles than sRGB', () => {
+  const k = (n) => area(GAMUTS[n]) / area(GAMUTS.sRGB);
+  assert.equal(Math.round(k('Display P3') * 100), 136); assert.ok(k('Adobe RGB') > 1.3); assert.ok(k('Rec. 2020') > k('Display P3'));
 });

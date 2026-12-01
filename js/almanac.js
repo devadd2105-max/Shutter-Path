@@ -86,6 +86,28 @@ const apps = out('Links only. Shutterpath is not affiliated with these services,
   ['Flickr', 'https://www.flickr.com/', 'Sharing and groups.'],
 ]);
 
+/* ------------------------------------------------------------ colour spaces */
+// CIE 1931 xy primaries (red, green, blue).
+export const GAMUTS = {
+  sRGB: [[0.64, 0.33], [0.3, 0.6], [0.15, 0.06]],
+  'Display P3': [[0.68, 0.32], [0.265, 0.69], [0.15, 0.06]],
+  'Adobe RGB': [[0.64, 0.33], [0.21, 0.71], [0.15, 0.06]],
+  'Rec. 2020': [[0.708, 0.292], [0.17, 0.797], [0.131, 0.046]],
+};
+export const area = ([[ax, ay], [bx, by], [cx, cy]]) => Math.abs(ax * (by - cy) + bx * (cy - ay) + cx * (ay - by)) / 2;
+const INK = { sRGB: '#e8e8ea', 'Display P3': '#d25555', 'Adobe RGB': '#5f9e7a', 'Rec. 2020': '#8b90d6' };
+function colourSpaces(box) {
+  const wide = matchMedia('(color-gamut: p3)').matches, can = CSS.supports('color', 'color(display-p3 1 0 0)');
+  const xy = ([x, y]) => `${(x * 400).toFixed(1)},${(340 - y * 400).toFixed(1)}`;
+  const swatches = [['Red', '1 0 0'], ['Green', '0 1 0'], ['Blue', '0 0 1'], ['Orange', '1 0.5 0'], ['Teal', '0 0.8 0.7'], ['Magenta', '1 0 0.8']];
+  const srgb = (c) => `rgb(${c.split(' ').map((v) => Math.round(v * 255)).join(' ')})`;
+  box.innerHTML = `<p class="panel"><b>${wide && can ? 'This screen reports a wide (P3) range, so the two halves below should differ.' : 'This screen or browser does not report a wide (P3) range, so the two halves below may look the same. Try a recent phone or a wide-gamut monitor.'}</b></p>
+    ${can ? `<div class="gamutpairs">${swatches.map(([n, c]) => `<figure><div><span style="background:${srgb(c)}"></span><span style="background:color(display-p3 ${c})"></span></div><figcaption>${n}: sRGB · P3</figcaption></figure>`).join('')}</div>` : ''}
+    <svg class="gamut" viewBox="0 0 340 340" role="img" aria-label="Triangles showing the range of four colour spaces">${Object.entries(GAMUTS).map(([n, g]) => `<polygon points="${g.map(xy).join(' ')}" fill="none" stroke="${n === 'sRGB' ? 'var(--ink)' : INK[n]}" stroke-width="2"/>`).join('')}<circle cx="${0.3127 * 400}" cy="${340 - 0.329 * 400}" r="4" fill="var(--ink)"/></svg>
+    ${table(['Space', 'Triangle area against sRGB', 'Where you meet it'], Object.entries(GAMUTS).map(([n, g]) => [`<span style="border-bottom:3px solid ${n === 'sRGB' ? 'var(--ink)' : INK[n]}">${n}</span>`, `${Math.round(area(g) / area(GAMUTS.sRGB) * 100)}%`, { sRGB: 'Web and most sharing', 'Display P3': 'Many recent phones and laptops', 'Adobe RGB': 'Some print workflows', 'Rec. 2020': 'HDR video standard; few screens cover it' }[n]]))}
+    <p class="muted">The diagram plots primaries on the CIE 1931 chart; its areas are not equal steps of what the eye sees. Colour-managed software and the screen’s settings affect what you see. For the web, export sRGB unless you know the viewer can show more.</p>`;
+}
+
 /* ------------------------------------------- camera and lens specifications */
 // PetaPixel keeps its own database. We send the learner there and copy none of it.
 export const PIXELMETER = 'https://petapixel.com/pixelmeter/';
@@ -118,6 +140,7 @@ export const SHELVES = [
   make('batch', 'Batch editing workflow', 'Edit a whole shoot consistently.', '#4f93c4', page('A reliable order.', ['Step', 'Why'], BATCH), ['u7l2']),
   make('debate', 'Debate club', 'Argue both sides of a real question.', '#e2733b', debate),
   make('research', 'Research sources', 'Papers, patents and measurements.', '#c06c9d', research),
+  make('colourspace', 'Colour space comparison', 'sRGB against wider ranges, on your screen.', '#c06c9d', colourSpaces, ['u4l3']),
   make('gear', 'Camera and lens specs', 'Look them up on PetaPixel’s PixelMeter.', '#4f93c4', gear),
   make('apps', 'Other photography apps', 'Honest links, no pretend integration.', '#9a9a9a', apps),
 ];
