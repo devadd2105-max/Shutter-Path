@@ -3,6 +3,7 @@ import { UNITS, ASSIGNMENTS, LESSON_LIST } from './content.js';
 import * as S from './store.js';
 import * as A from './accounts.js';
 import * as P from './personal.js';
+import { recCards } from './you.js';
 import { plate, credits } from './photos.js';
 import { FACTS, GUIDES, HISTORY, GLOSSARY, IDEAS, GENRES } from './library.js';
 import { SENSORS, depthOfField, equivalent, shutterText } from './optics.js';
@@ -108,6 +109,8 @@ export function todayView(root, { state, user, due, onPrefs, persist = () => {},
       <section class="panel"><h2 class="label">Fun fact · <span id="factcat">${FACTS[fact][0]}</span></h2><p class="factline" id="fact" aria-live="polite">${esc(FACTS[fact][1])}</p><div class="row"><button class="btn" type="button" id="nextfact">Another one</button>${more('#library/facts', 'All facts')}</div></section>
     </aside>
   </div>
+  ${section('Recommended for you', recCards(state), more('#analyse', 'Your path'))}
+  ${state.profile ? '' : '<p class="muted">Add your cameras, lenses and interests to sharpen these. <a href="#you">Set up your photographer profile</a></p>'}
   ${playDeck()}
   ${film}
   <div class="trio">
@@ -256,7 +259,7 @@ export function profileView(root, { state, user, onPrefs, onLeave, onReset }) {
   root.innerHTML = `${head(`${user.role === 'instructor' ? 'Instructor' : 'Learner'} profile on this device`, esc(user.name), `${done} of ${LESSON_LIST.length} lessons complete.`)}
   <div class="columns">${section('Your plan', '<div id="setup"></div>')}
   ${section('Chapter progress', `<ul class="plain">${UNITS.map((u) => { const n = u.lessons.filter((l) => state.done[l.id]).length; return `<li><b>${esc(u.title)}</b><small>${n} of ${u.lessons.length} lessons${S.passedWork(state, u.id) ? ' · assignment done' : ''}</small>${progress(n, u.lessons.length, u.title)}</li>`; }).join('')}</ul>`)}</div>
-  <div class="row"><a class="btn" href="#instructor">Instructor review</a><button class="btn" id="out">${user.id === 'guest' ? 'Create a profile or sign in' : 'Sign out'}</button><button class="btn danger" id="reset">Reset progress</button></div>`;
+  <div class="row"><a class="btn primary" href="#you">Photographer profile</a><a class="btn" href="#you/privacy">Privacy and data</a><a class="btn" href="#instructor">Instructor review</a><button class="btn" id="out">${user.id === 'guest' ? 'Create a profile or sign in' : 'Sign out'}</button><button class="btn danger" id="reset">Reset progress</button></div>`;
   $('#setup', root).append(prefsForm(state, onPrefs));
   $('#out', root).onclick = onLeave;
   $('#reset', root).onclick = (e) => {

@@ -8,6 +8,9 @@ import { PALETTES, colourOfDay } from '../js/colours.js';
 import { depthOfField, equivalent, shutterText } from '../js/optics.js';
 import { GUIDES, IDEAS } from '../js/library.js';
 import { blurDisc, angleOfView, airyDisc, pixelPitch, stopsBetween, falloff, direction, head, shadowed, namePattern, LIGHT_PRESETS, defects, SENSOR_SIZES } from '../js/physics.js';
+import * as E from '../js/engine.js';
+import { fresh } from '../js/store.js';
+import { measure, advise, recurring, evolution } from '../js/measure.js';
 import { analyse, paletteMatch, notes, adjust, NEUTRAL, cropRect, ROUNDS } from '../js/lab.js';
 import { level, quests, badges, heat, quizQuestion, playToday, roll, DICE } from '../js/dashboard.js';
 import { GLOSSARY } from '../js/library.js';
@@ -238,4 +241,56 @@ test('lens faults: none leaves the picture alone, vignetting darkens corners', (
   const w = 9, hgt = 9, data = new Uint8ClampedArray(w * hgt * 4).fill(200);
   assert.deepEqual([...defects(data, w, hgt, {})].slice(0, 3), [200, 200, 200]);
   const v = defects(data, w, hgt, { vignette: 1 }); assert.ok(v[0] < 40); assert.equal(v[(4 * w + 4) * 4], 200);
+});
+
+const learner = (p) => { const s = fresh(); E.saveProfile(s, { ...E.emptyProfile(), ...p }); return s; };
+const BEGINNER = { experience: 'beginner', interests: ['portrait'] };
+const SPORTS = { experience: 'intermediate', interests: ['sport'], cameras: [{ brand: 'Canon', model: 'R6 II' }], lenses: [{ min: 70, max: 200, f: 2.8 }] };
+const LANDSCAPE = { experience: 'advanced', interests: ['landscape'], cameras: [{ brand: 'Sony', model: 'A7' }], lenses: [{ min: 16, max: 35, f: 4 }], extras: ['tripod'] };
+const PRO = { experience: 'professional', interests: ['events'], cameras: [{ brand: 'Nikon' }], lenses: [{ min: 24, max: 70, f: 2.8 }], extras: ['flash'], learning: 'theory' };
+test('different photographers get different paths, recommendations and settings', () => {
+  const people = [BEGINNER, SPORTS, LANDSCAPE, PRO].map(learner);
+  const paths = people.map((s) => E.pathway(s).slice(0, 5).map((x) => x.id).join());
+  assert.equal(new Set(paths).size, 4);
+  assert.equal(new Set(people.map((s) => E.recommend(s).map((r) => r.kind + r.href).join())).size, 4);
+  for (const s of people) { for (const r of E.recommend(s)) assert.ok(r.why, r.title); for (const x of E.pathway(s)) assert.ok(x.why); }
+  assert.notDeepEqual(E.settingsFor('football', people[0]).notes, E.settingsFor('football', people[1]).notes);
+});
+test('changing the profile changes what is recommended; new users get defaults', () => {
+  const s = fresh(); assert.equal(E.profile(s).experience, 'beginner'); assert.ok(E.pathway(s).length > 20); assert.equal(E.pathway(s)[0].id, 'u1l1');
+  const before = E.pathway(s)[0].id; E.saveProfile(s, { ...E.emptyProfile(), goals: ['light'] });
+  assert.notEqual(E.pathway(s)[0].id, before); assert.equal(E.skillOfLesson(E.pathway(s)[0].id), 'light');
+});
+test('weaknesses come from answers, mastery needs evidence, and tracking can be turned off', () => {
+  const s = fresh(); for (let i = 0; i < 4; i++) E.record(s, 'motion', false);
+  assert.equal(E.weaknesses(s)[0].id, 'motion'); assert.equal(E.skillOfLesson(E.pathway(s)[0].id), 'motion'); assert.ok(E.quiz(s).questions.length);
+  assert.deepEqual(E.quiz(s).skills, ['motion']);
+  for (let i = 0; i < 10; i++) E.record(s, 'motion', true);
+  assert.equal(E.weaknesses(s).length, 0); assert.notEqual(E.competency(s, 'motion').level, 'mastered');
+  for (const l of E.skillById('motion').lessons) s.done[l] = true;
+  assert.equal(E.competency(s, 'motion').level, 'mastered'); assert.ok(!E.pathway(s).some((x) => x.skill === 'motion'));
+  const off = { ...fresh(), track: false }; E.record(off, 'motion', false); assert.equal(off.stats, undefined);
+  E.resetRecommendations(s); assert.equal(E.competency(s, 'motion').answers, 0); assert.ok(s.done.u2l2);
+});
+test('equipment limits what is offered and the settings are physically consistent', () => {
+  const items = [{ id: 'a', needs: ['tele'] }, { id: 'b', needs: ['flash'] }, { id: 'c' }];
+  assert.deepEqual(E.rank(learner(BEGINNER), items).map((i) => i.id), ['c']);
+  assert.ok(E.rank(learner(SPORTS), items).some((i) => i.id === 'a'));
+  const r = E.settingsFor('football', learner(SPORTS)); assert.equal(r.aperture, 'f/2.8'); assert.equal(r.shutter, '1/1000 s'); assert.ok(r.iso > 800 && r.iso < 3200);
+  assert.ok(E.settingsFor('moon', learner(SPORTS)).iso <= 200);
+});
+test('coach answers by level and admits what it does not know', () => {
+  const a = E.coach(learner(BEGINNER), 'How do I blur the background with aperture?'), b = E.coach(learner(PRO), 'How do I blur the background with aperture?');
+  assert.equal(a.skill, 'depth'); assert.notEqual(a.text, b.text);
+  assert.equal(E.coach(fresh(), 'what is the weather').understood, false);
+  assert.ok(E.coach(fresh(), 'settings for a concert').settings);
+});
+test('photo measurements find clipping and soft pictures, and patterns recur', () => {
+  const w = 48, hh = 48, flat = new Uint8ClampedArray(w * hh * 4).fill(255), m = measure(flat, w, hh), r = advise(m);
+  assert.ok(m.white > 0.9); assert.ok(r.tips.some((t) => t.id === 'clipped-high')); assert.ok(r.tips.some((t) => t.id === 'soft'));
+  assert.ok(advise(m, { shutter: 1 / 10, focal: 100 }).tips.some((t) => t.id === 'slow'));
+  const sharp = new Uint8ClampedArray(w * hh * 4).map((_, i) => (i % 4 === 3 ? 255 : (Math.floor(i / 4) % 2) * 200 + 20));
+  assert.ok(advise(measure(sharp, w, hh)).scores.Focus > r.scores.Focus);
+  const shots = [r, r, r, r].map((x) => ({ ...x }));
+  assert.ok(recurring(shots)[0].n >= 2); assert.equal(evolution(shots)[0].before, evolution(shots)[0].after);
 });

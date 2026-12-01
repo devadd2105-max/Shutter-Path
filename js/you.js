@@ -1,0 +1,153 @@
+// The learner's own pages: profile and privacy, path and skills, coach, settings assistant and photo analysis.
+import * as E from './engine.js';
+import { measure, advise, recurring, evolution } from './measure.js';
+import { parseExif } from './focal/exif.js';
+import { addXp, dayKey } from './store.js';
+import { $, h, esc, download } from './util.js';
+
+const head = (kicker, title, lead) => `<header class="pagehead"><p class="kicker">${kicker}</p><h1>${title}</h1><p class="lead">${lead}</p></header>`;
+const section = (title, body) => `<section class="block"><div class="blockhead"><h2>${title}</h2></div>${body}</section>`;
+const tabs = (base, items, on) => `<nav class="subnav">${items.map(([id, name]) => `<a href="#${base}${id ? `/${id}` : ''}" ${id === (on || '') ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`;
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const boxes = (name, options, on, type = 'checkbox') => `<div class="chips">${options.map(([v, t]) => `<label class="pill"><input type="${type}" name="${name}" value="${esc(v)}" ${(Array.isArray(on) ? on.includes(v) : on === v) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>`;
+
+/* --------------------------------------------------------------- profile */
+function profileForm(box, { state, persist, toast }) {
+  const p = E.profile(state), cameras = p.cameras.map((c) => ({ ...c })), lenses = p.lenses.map((l) => ({ ...l }));
+  box.innerHTML = `<form class="prefs profile">
+    <fieldset><legend>Experience</legend>${boxes('experience', E.EXPERIENCE.map((x) => [x, cap(x)]), p.experience, 'radio')}</fieldset>
+    <fieldset><legend>Cameras</legend><ul class="gear" data-list="cameras"></ul><div class="row"><select name="brand" aria-label="Brand">${E.BRANDS.map((b) => `<option>${b}</option>`).join('')}</select><input name="model" placeholder="Model" aria-label="Camera model" maxlength="40"><button type="button" class="btn" data-add="camera">Add camera</button></div></fieldset>
+    <fieldset><legend>Lenses</legend><ul class="gear" data-list="lenses"></ul><div class="row"><input name="min" type="number" min="4" max="2000" placeholder="From mm" aria-label="Shortest focal length"><input name="max" type="number" min="4" max="2000" placeholder="To mm" aria-label="Longest focal length"><input name="f" type="number" min="0.7" max="32" step="0.1" placeholder="Widest f/" aria-label="Widest aperture"><label class="tick"><input type="checkbox" name="macro"> Macro</label><button type="button" class="btn" data-add="lens">Add lens</button></div></fieldset>
+    <fieldset><legend>Other equipment</legend>${boxes('extras', E.EXTRAS.map((x) => [x, cap(x)]), p.extras)}</fieldset>
+    <fieldset><legend>What you like photographing</legend>${boxes('interests', E.INTERESTS.map((x) => [x, cap(x)]), p.interests)}</fieldset>
+    <fieldset><legend>Shooting style</legend>${boxes('styles', E.STYLES.map((x) => [x, cap(x)]), p.styles)}</fieldset>
+    <fieldset><legend>Editing software</legend>${boxes('editors', E.EDITORS.map((x) => [x, x]), p.editors)}</fieldset>
+    <fieldset><legend>I want to get better at</legend>${boxes('goals', E.SKILLS.map((s) => [s.id, s.name]), p.goals)}</fieldset>
+    <fieldset><legend>How you like to learn</legend>${boxes('learning', E.LEARNING, p.learning, 'radio')}</fieldset>
+    <fieldset><legend>Minutes a week</legend>${boxes('minutes', [['30', '30'], ['60', '60'], ['120', '120'], ['240', '240']], String(p.minutes), 'radio')}</fieldset>
+    <label class="field">Your ambition (optional)<input name="ambition" maxlength="140" value="${esc(p.ambition)}" placeholder="e.g. photograph my school’s sports day well"></label>
+    <button class="btn primary">Save profile</button></form>`;
+  const form = $('form', box);
+  const draw = () => {
+    $('[data-list=cameras]', box).innerHTML = cameras.map((c, i) => `<li>${esc(c.brand)} ${esc(c.model || '')}<button type="button" class="btn" data-rm="cameras" data-i="${i}" aria-label="Remove camera">Remove</button></li>`).join('') || '<li class="muted">None added: we assume a phone.</li>';
+    $('[data-list=lenses]', box).innerHTML = lenses.map((l, i) => `<li>${l.min}${l.max && l.max !== l.min ? `–${l.max}` : ''} mm${l.f ? ` f/${l.f}` : ''}${l.macro ? ' macro' : ''}<button type="button" class="btn" data-rm="lenses" data-i="${i}" aria-label="Remove lens">Remove</button></li>`).join('') || '<li class="muted">No lenses added.</li>';
+  };
+  draw();
+  box.onclick = (e) => {
+    const rm = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]'), el = form.elements;
+    if (rm) { (rm.dataset.rm === 'cameras' ? cameras : lenses).splice(+rm.dataset.i, 1); draw(); }
+    if (add?.dataset.add === 'camera') { cameras.push({ brand: el.brand.value, model: el.model.value.trim().slice(0, 40) }); el.model.value = ''; draw(); }
+    if (add?.dataset.add === 'lens') {
+      const min = +el.min.value; if (!(min >= 4)) return el.min.focus();
+      lenses.push({ min, max: +el.max.value || min, f: +el.f.value || 0, macro: el.macro.checked }); el.min.value = el.max.value = el.f.value = ''; el.macro.checked = false; draw();
+    }
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault(); const d = new FormData(form);
+    E.saveProfile(state, { experience: d.get('experience'), cameras, lenses, extras: d.getAll('extras'), interests: d.getAll('interests'), styles: d.getAll('styles'), editors: d.getAll('editors'), goals: d.getAll('goals'), learning: d.get('learning'), minutes: +d.get('minutes'), ambition: d.get('ambition').trim() });
+    persist(); toast('Profile saved. Your path, challenges and tips have updated.');
+  };
+}
+function privacy(box, { state, persist, toast }) {
+  box.innerHTML = `<label class="tick"><input type="checkbox" data-track ${E.tracking(state) ? 'checked' : ''}> Use my quiz and game answers to personalise (turning this off stops new records)</label>
+    <p class="muted">Everything stays in this browser. Photos you analyse are never uploaded; only a small copy without camera or location data is kept, if you ask. Location is never read.</p>
+    <details><summary>See the data used to personalise</summary><pre class="data"></pre></details>
+    <div class="row"><button type="button" class="btn" data-dl>Download my data</button><button type="button" class="btn" data-reset>Reset recommendations</button><button type="button" class="btn" data-shots>Delete analysed photos</button></div>`;
+  const data = () => JSON.stringify({ profile: E.profile(state), stats: state.stats || {}, asked: state.asked || [], challenges: state.challenges || {}, photos: (state.shots || []).map(({ thumb, ...s }) => s) }, null, 1);
+  const show = () => { $('.data', box).textContent = data(); }; show();
+  $('[data-track]', box).onchange = (e) => { state.track = e.target.checked; persist(); };
+  $('[data-dl]', box).onclick = () => download('shutterpath-my-data.json', data());
+  $('[data-reset]', box).onclick = () => { if (confirm('Forget quiz and game results, coach questions and challenge history? Lessons you finished stay.')) { E.resetRecommendations(state); persist(); show(); toast('Recommendations reset.'); } };
+  $('[data-shots]', box).onclick = () => { if (confirm('Delete every analysed photo record?')) { delete state.shots; delete state.portfolio; persist(); show(); toast('Deleted.'); } };
+}
+
+/* ------------------------------------------------------------ path/skills */
+export const recCards = (state) => `<div class="hubgrid">${E.recommend(state).map((r) => `<a class="hubcard" href="#${r.href}" style="--g:var(--orange)"><p class="kicker">${r.kind}</p><h3>${esc(r.title)}</h3><p>Why: ${esc(r.why)}</p></a>`).join('')}</div>`;
+const LEVELS = { new: 'Not started', learning: 'Learning', practising: 'Practising', secure: 'Secure', mastered: 'Mastered' };
+function skillsHtml(state) {
+  return `<ul class="skills">${E.allSkills(state).map((c) => `<li class="${c.weak ? 'weak' : c.level}"><a href="#${E.skillById(c.id).tools[0]}"><b>${c.name}</b></a><span>${c.weak ? 'Needs work' : LEVELS[c.level]}</span><progress max="100" value="${c.score}" aria-label="${c.name}"></progress><small>${c.done}/${c.total} lessons${c.answers ? `, ${Math.round(c.accuracy * 100)}% of last ${c.answers} answers` : ''}</small></li>`).join('')}</ul>`;
+}
+function pathHtml(state) {
+  const path = E.pathway(state), p = E.profile(state);
+  const total = path.length + Object.keys(state.done).length;
+  return `${section('Recommended for you', recCards(state))}
+    ${section(`Your path (${total ? Math.round(Object.keys(state.done).length / total * 100) : 0}% done)`, `<ol class="route">${path.slice(0, 8).map((x, i) => `<li class="${i ? '' : 'now'}"><a href="#lesson/${x.id}"><b>${esc(x.title)}</b></a><span>${x.revise ? 'Revision' : i ? 'Upcoming' : 'Current'}</span><small>${esc(x.why)}</small></li>`).join('') || '<li>Every lesson is done. Keep shooting.</li>'}</ol>`)}
+    ${section('Explained at your level', (E.quizPlan(state).length ? E.quizPlan(state) : ['composition', 'exposure']).slice(0, 3).map((id) => `<p><b>${E.skillById(id).name}.</b> ${E.explain(id, p.experience)}</p>`).join(''))}
+    ${section('Next milestones', `<ul class="plain">${E.milestones(state).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}`;
+}
+
+/* ----------------------------------------------------------------- coach */
+function coachView(box, { state, persist }) {
+  box.innerHTML = `<p class="muted">A rule-based coach, not artificial intelligence. It matches your question to the course and answers using your profile and results.</p>
+    <form class="row ask"><input name="q" maxlength="200" aria-label="Your question" placeholder="e.g. How do I blur the background?" required><button class="btn primary">Ask</button></form><div class="answer" aria-live="polite"></div>`;
+  $('form', box).onsubmit = (e) => {
+    e.preventDefault(); const q = e.target.q.value.trim(); if (!q) return;
+    const a = E.coach(state, q);
+    if (a.understood && E.tracking(state)) { state.asked = [...(state.asked || []), a.skill].slice(-30); persist(); }
+    $('.answer', box).innerHTML = !a.understood ? `<p class="panel">${a.text}</p>` : `<div class="panel"><h2 class="label">${a.name}</h2><p class="big-text">${esc(a.text)}</p><p>${esc(a.gear)}</p>${a.settings ? settingsHtml(a.settings) : ''}${a.memory ? `<p class="muted">${a.memory}</p>` : ''}<div class="row"><a class="btn" href="#${a.exercise}">Practise it</a><a class="btn" href="#lesson/${a.lesson}">Open the lesson</a></div></div>`;
+  };
+}
+const settingsHtml = (r) => `<dl class="stats"><div><dt>Aperture</dt><dd>${r.aperture}</dd></div><div><dt>Shutter</dt><dd>${r.shutter}</dd></div><div><dt>ISO</dt><dd>${r.iso}</dd></div><div><dt>Focus</dt><dd>${r.focus}</dd></div></dl><p>${r.tip}</p>${r.notes.map((n) => `<p class="muted">${n}</p>`).join('')}<p class="muted small">${r.why}</p>`;
+function assistant(box, { state }) {
+  box.innerHTML = `<label class="field">What are you photographing?<select>${E.SCENES.map((s) => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label><p class="muted">Using: ${esc(E.kit(state).camera)}. <a href="#you">Change your equipment</a></p><div class="panel out" aria-live="polite"></div>`;
+  const draw = () => { $('.out', box).innerHTML = settingsHtml(E.settingsFor($('select', box).value, state)); };
+  $('select', box).onchange = draw; draw();
+}
+
+/* -------------------------------------------------------- photo analysis */
+function shrink(bitmap, max) {
+  const k = Math.min(1, max / Math.max(bitmap.width, bitmap.height)), c = Object.assign(document.createElement('canvas'), { width: Math.max(8, Math.round(bitmap.width * k)), height: Math.max(8, Math.round(bitmap.height * k)) });
+  c.getContext('2d', { willReadFrequently: true }).drawImage(bitmap, 0, 0, c.width, c.height); return c;
+}
+const settingsLine = (x) => (x ? [x.camera, x.focal && `${Math.round(x.focal)} mm`, x.aperture && `f/${x.aperture}`, x.shutter && (x.shutter >= 0.4 ? `${x.shutter} s` : `1/${Math.round(1 / x.shutter)} s`), x.iso && `ISO ${x.iso}`].filter(Boolean).join(' · ') : '');
+function analyseView(box, ctx) {
+  const { state, persist, toast } = ctx;
+  box.innerHTML = `<p class="muted">Measures exposure, sharpness, contrast, colour cast, noise and where the detail sits, and reads camera settings from JPEG files. It cannot judge emotion, story or originality: rate those yourself.</p>
+    <label class="tick"><input type="checkbox" data-consent> I agree to this photo being examined on this device</label>
+    <label class="tick"><input type="checkbox" data-keep checked> Keep a small copy and the results, so progress can be tracked</label>
+    <div class="picker"><label class="btn primary">Choose a photo<input type="file" accept="image/*" class="sr" disabled></label><p class="error" role="alert"></p></div><div class="result" aria-live="polite"></div><div class="history"></div>`;
+  const input = $('input[type=file]', box);
+  $('[data-consent]', box).onchange = (e) => { input.disabled = !e.target.checked; };
+  const history = () => {
+    const shots = state.shots || [], again = recurring(shots), evo = evolution(shots);
+    $('.history', box).innerHTML = !shots.length ? '' : `${again.length ? section('Recurring patterns', `<ul class="plain">${again.map((t) => `<li><b>${t.n} photos</b><small>${t.text}</small></li>`).join('')}</ul>`) : ''}
+      ${evo ? section('Then and now', `<dl class="stats">${evo.map((e) => `<div><dt>${e.name}</dt><dd>${e.before} → ${e.after}</dd></div>`).join('')}</dl>`) : ''}
+      ${section(`Your photo record (${shots.length})`, `<div class="thumbs">${[...shots].reverse().map((s) => `<figure><img src="${esc(s.thumb)}" alt="Photo analysed on ${esc(s.date)}"><figcaption>${esc(s.date)}</figcaption></figure>`).join('')}</div>`)}`;
+  };
+  input.onchange = async () => {
+    const file = input.files[0]; if (!file) return;
+    try {
+      const exif = parseExif(await file.slice(0, 262144).arrayBuffer()), bitmap = await createImageBitmap(file);
+      const c = shrink(bitmap, 480), r = advise(measure(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height), exif), thumb = shrink(bitmap, 320).toDataURL('image/jpeg', 0.7);
+      $('.error', box).textContent = '';
+      $('.result', box).innerHTML = `<div class="labgrid"><figure class="stage"><img src="${thumb}" alt="Your photo"></figure><section class="panel"><h2 class="label">Measured</h2><dl class="stats">${Object.entries(r.scores).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}/100</dd></div>`).join('')}</dl></section></div>
+        ${section('Try this next time', r.tips.length ? `<ul class="plain">${r.tips.map((t) => `<li><small>${t.text}</small> <a class="more" href="#${E.skillById(t.skill).tools[0]}">Practise</a></li>`).join('')}</ul>` : '<p>No technical problems stood out. Now ask: what is this photo about, and does every part of the frame help?</p>')}
+        <p class="muted">${exif ? `Camera data: ${esc(settingsLine(exif))}` : 'No camera data found in this file.'}</p>`;
+      if ($('[data-keep]', box).checked) {
+        state.shots = [...(state.shots || []), { id: String(Date.now()), date: dayKey(Date.now()), thumb, scores: r.scores, tips: r.tips, exif: exif ? { focal: exif.focal || null, aperture: exif.aperture || null, shutter: exif.shutter || null, iso: exif.iso || null } : null }].slice(-40);
+        if (E.tracking(state)) for (const [skill, key] of [['exposure', 'Exposure'], ['focus', 'Focus']]) E.record(state, skill, r.scores[key] >= 60);
+        addXp(state, 3); persist(); history();
+      }
+    } catch (err) { console.error(err); $('.error', box).textContent = 'That file could not be opened. Try a JPEG or PNG.'; }
+    input.value = '';
+  };
+  history();
+}
+
+/* ----------------------------------------------------------------- pages */
+export function youView(root, ctx) {
+  const tab = ctx.tab || '';
+  root.innerHTML = `${head('You', 'Your photographer profile', 'What you tell us here shapes your path, challenges, settings and tips.')}${tabs('you', [['', 'Profile'], ['privacy', 'Privacy and data']], tab)}<div class="body"></div>`;
+  (tab === 'privacy' ? privacy : profileForm)($('.body', root), ctx);
+}
+export function analyseHub(root, ctx) {
+  const tab = ctx.tab || '';
+  root.innerHTML = `${head('Analyse', { '': 'Your progress', photo: 'Photo analysis', coach: 'Ask the coach', settings: 'Settings assistant' }[tab] || 'Your progress', 'Everything here comes from what you have done and told us.')}
+    ${tabs('analyse', [['', 'Path'], ['skills', 'Skills'], ['photo', 'Photo analysis'], ['coach', 'Coach'], ['settings', 'Settings']], tab)}<div class="body"></div>`;
+  const box = $('.body', root);
+  if (tab === 'photo') return analyseView(box, ctx);
+  if (tab === 'coach') return coachView(box, ctx);
+  if (tab === 'settings') return assistant(box, ctx);
+  if (tab === 'skills') { box.innerHTML = `${skillsHtml(ctx.state)}<p><a class="btn primary" href="#quiz">Take your quiz</a> <a class="btn" href="#universe">See the skill map</a></p>`; return; }
+  box.innerHTML = `${E.profile(ctx.state).interests.length ? '' : '<p class="panel">Tell us about you for a path that fits. <a class="btn" href="#you">Set up your profile</a></p>'}${pathHtml(ctx.state)}`;
+}

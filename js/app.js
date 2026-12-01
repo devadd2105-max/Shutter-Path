@@ -8,6 +8,8 @@ import { loginView, todayView, journeyView, studioView, libraryView, galleryView
 import { queue } from './personal.js';
 import { founderView } from './founder.js';
 import { hubView } from './hub.js';
+import { youView, analyseHub } from './you.js';
+import * as E from './engine.js';
 import { dailyView, streakView, inboxView } from './extras.js';
 import { notices, unread } from './notify.js';
 import { $, h, esc, shuffle, download } from './util.js';
@@ -57,7 +59,7 @@ function runLesson(id) {
   const l = LESSON_LIST.find((x) => x.id === id); if (!l) return go('path');
   play(view, withIds(l), {
     title: `${l.unit.title} · ${l.title}`, onQuit: () => go(`path/${l.unit.id}`),
-    onAnswer: (ex, ok) => { if (!ok) { S.missed(state, ex.qid); persist(); } return true; },
+    onAnswer: (ex, ok) => { if (!ok) S.missed(state, ex.qid); E.record(state, E.skillOfLesson(ex.qid.split('#')[0]), ok); persist(); return true; },
     onDone: ({ firstTry, total }) => {
       state.done[id] = true; state.doneAt[id] = Date.now(); S.addXp(state, 10); persist();
       const next = queue(state)[0], unitDone = l.unit.lessons.every((x) => state.done[x.id]);
@@ -74,8 +76,17 @@ function runReview() {
   const seen = new Set();
   play(view, shuffle(set), {
     title: 'Practice', onQuit: () => go(''),
-    onAnswer: (ex, ok) => { if (!seen.has(ex.qid)) { seen.add(ex.qid); if (ok) S.reviewed(state, ex.qid, true); else S.missed(state, ex.qid); persist(); } return true; },
+    onAnswer: (ex, ok) => { if (!seen.has(ex.qid)) { seen.add(ex.qid); if (ok) S.reviewed(state, ex.qid, true); else S.missed(state, ex.qid); E.record(state, E.skillOfLesson(ex.qid.split('#')[0]), ok); persist(); } return true; },
     onDone: () => { S.addXp(state, 5); persist(); results('Practice done', ['Questions you got right will come back less often.']); },
+  });
+}
+
+function runQuiz() {
+  const { skills, questions } = E.quiz(state), seen = new Set();
+  play(view, questions, {
+    title: `Your quiz · ${skills.map((s) => E.skillById(s).name).join(', ')}`, onQuit: () => go('analyse'),
+    onAnswer: (ex, ok) => { if (!seen.has(ex.qid)) { seen.add(ex.qid); if (!ok) S.missed(state, ex.qid); E.record(state, E.skillOfLesson(ex.qid.split('#')[0]), ok); persist(); } return true; },
+    onDone: ({ firstTry, total }) => { S.addXp(state, 5); persist(); results('Quiz done', [`${firstTry} of ${total} right first time.`, 'Your path has been updated.'], '<a class="btn primary" href="#analyse">See your path</a>'); },
   });
 }
 
@@ -165,7 +176,7 @@ function route() {
   const [page, arg] = location.hash.slice(1).split('/');
   window.scrollTo(0, 0);
   document.body.classList.toggle('out', !user && page !== 'founder');
-  document.body.classList.toggle('playing', !!user && ['lesson', 'review'].includes(page));
+  document.body.classList.toggle('playing', !!user && ['lesson', 'review', 'quiz'].includes(page));
   document.body.dataset.page = page || 'home';
   if (page === 'founder') { header(); return founderView(view, { signedIn: !!user }); }
   if (!user) return loginView(view, storage, { onIn: (u) => { enter(u); route(); }, onGuest: () => { enter(GUEST); route(); } });
@@ -177,6 +188,8 @@ function route() {
     lesson: () => runLesson(arg), review: runReview, assign: () => assignment(arg), instructor,
     path: () => journeyView(view, { state, focus: arg }), studio: () => studioView(view, { tab: arg, arg: sub, state, persist }),
     library: () => libraryView(view, { tab: arg, arg: sub, state }), gallery: () => galleryView(view, { state }),
+    quiz: runQuiz, you: () => youView(view, { tab: arg, state, persist, toast }),
+    analyse: () => analyseHub(view, { tab: arg, state, persist, toast }),
     explore: () => hubView(view, { id: arg, state, persist }),
     daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
     streak: () => streakView(view, { state }),
