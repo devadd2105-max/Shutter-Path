@@ -86,6 +86,22 @@ const apps = out('Links only. Shutterpath is not affiliated with these services,
   ['Flickr', 'https://www.flickr.com/', 'Sharing and groups.'],
 ]);
 
+/* ------------------------------------------- camera and lens specifications */
+// PetaPixel keeps its own database. We send the learner there and copy none of it.
+export const PIXELMETER = 'https://petapixel.com/pixelmeter/';
+export const specSearch = (model) => `https://www.google.com/search?q=${encodeURIComponent(`site:petapixel.com/pixelmeter ${model.trim()}`)}`;
+function gear(box, { state }) {
+  const p = state.profile || {};
+  const mine = (p.cameras || []).filter((c) => c.brand !== 'Phone' && c.model).map((c) => `${c.brand} ${c.model}`);
+  const out = (href, text) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+  box.innerHTML = `<p class="panel">Specifications, reviewer scores and side-by-side comparisons are on PetaPixel’s PixelMeter. These links open other sites. Shutterpath is not affiliated with PetaPixel and does not copy its data. Confirm important figures with the maker.</p>
+    <div class="row">${out(PIXELMETER, 'Open PixelMeter')}</div>
+    <form class="row profile"><label class="field">Camera or lens<input name="model" required maxlength="80" placeholder="Sigma 18-50mm f/2.8"></label><button class="btn primary">Find it</button></form><div class="row found" aria-live="polite"></div>
+    ${mine.length ? `<section class="panel"><h3>Your cameras</h3><div class="row">${mine.map((m) => out(specSearch(m), m)).join('')}</div></section>` : '<p class="muted">Add your camera to your <a href="#you">profile</a> to get a shortcut here.</p>'}
+    <p class="muted">Searching sends the model name to Google, limited to PixelMeter pages.</p>`;
+  $('form', box).onsubmit = (e) => { e.preventDefault(); const m = new FormData(e.target).get('model').trim(); if (m) $('.found', box).innerHTML = out(specSearch(m), `Search PixelMeter for ${m}`); };
+}
+
 const make = (id, name, blurb, colour, render, lessons = []) => ({ id, name, blurb, colour, render, lessons });
 export const SHELVES = [
   make('exam', 'Knowledge exam', '20 questions against the clock.', '#d25555', exam),
@@ -102,5 +118,6 @@ export const SHELVES = [
   make('batch', 'Batch editing workflow', 'Edit a whole shoot consistently.', '#4f93c4', page('A reliable order.', ['Step', 'Why'], BATCH), ['u7l2']),
   make('debate', 'Debate club', 'Argue both sides of a real question.', '#e2733b', debate),
   make('research', 'Research sources', 'Papers, patents and measurements.', '#c06c9d', research),
+  make('gear', 'Camera and lens specs', 'Look them up on PetaPixel’s PixelMeter.', '#4f93c4', gear),
   make('apps', 'Other photography apps', 'Honest links, no pretend integration.', '#9a9a9a', apps),
 ];

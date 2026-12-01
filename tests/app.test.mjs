@@ -21,7 +21,7 @@ import { PAGES } from '../js/hub.js';
 import { rule500, npf, trailPixels, handheld, isoFor, footprint, waterGain } from '../js/simulators.js';
 import { invoiceTotal, invoicePage, ledger } from '../js/records.js';
 import { remember, toggleMark } from '../js/space.js';
-import { examBank } from '../js/almanac.js';
+import { examBank, specSearch } from '../js/almanac.js';
 import { FREE, forecastRows } from '../js/online.js';
 import { dueSoon, loopSteps, readBackup, summary, monthly, TEMPLATES } from '../js/hq.js';
 import { fresh } from '../js/store.js';
@@ -386,4 +386,9 @@ test('backups are checked and cannot smuggle markup or prototype changes', () =>
   assert.throws(() => readBackup('{"app":"other","state":{}}')); assert.throws(() => readBackup('nonsense')); assert.throws(() => readBackup('{"app":"shutterpath","state":[]}'));
   const s = readBackup('{"app":"shutterpath","state":{"name":"<img src=x onerror=\\"a\\">","__proto__":{"bad":1},"done":{}}}');
   assert.ok(!/[<>"]/.test(s.name)); assert.equal({}.bad, undefined); assert.ok(!Object.hasOwn(s, '__proto__'));
+});
+
+test('camera look-up links stay on PetaPixel and encode what was typed', () => {
+  const u = new URL(specSearch(' a&b "<x>" '));
+  assert.equal(u.hostname, 'www.google.com'); assert.equal(u.searchParams.get('q'), 'site:petapixel.com/pixelmeter a&b "<x>"'); assert.deepEqual([...u.searchParams.keys()], ['q']);
 });

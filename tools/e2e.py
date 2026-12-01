@@ -178,6 +178,7 @@ with sync_playwright() as p:
     pg.route('https://api.open-meteo.com/**', lambda r: r.fulfill(json={'daily': {'time': ['2026-12-02'], 'sunrise': ['2026-12-02T06:48'], 'sunset': ['2026-12-02T18:50'], 'precipitation_probability_max': [60], 'wind_speed_10m_max': [14]}, 'hourly': {'time': ['2026-12-02T18:00'], 'cloud_cover': [40]}}))
     pg.goto(U + '#know/references'); pg.fill('[name=term]', 'light'); pg.click('text=Search >> nth=-1'); pg.wait_for_selector('.refs figure'); assert pg.locator('.refs figure').count() == 1 and 'Someone' in pg.inner_text('.refs')
     pg.goto(U + '#know/weather'); pg.fill('[name=place]', 'Singapore'); pg.click('text=Get the forecast'); pg.wait_for_selector('.hubbody .out .panel'); assert 'some cloud' in pg.inner_text('.hubbody .out')
+    pg.goto(U + '#know/gear'); pg.fill('[name=model]', 'Sigma 18-50'); pg.click('text=Find it'); assert 'petapixel' in pg.get_attribute('.found a', 'href')
     pg.goto(U + '#know/exam'); pg.click('[data-start]'); pg.click('text=Hand in'); assert 'of 20' in pg.inner_text('.hubbody')
     pg.goto(U + '#work/expenses'); pg.fill('[name=what]', 'cards'); pg.fill('[name=amount]', '25'); pg.click('text=Add'); assert 'Total 25.00' in pg.inner_text('.hubbody')
     pg.goto(U + '#work/business'); assert '-25.00' in pg.inner_text('.hubbody')
