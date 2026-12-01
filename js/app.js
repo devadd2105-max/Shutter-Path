@@ -171,10 +171,10 @@ function route() {
   header();
   const sub = location.hash.slice(1).split('/')[2];
   const onPrefs = (p) => { state.prefs = p; persist(); toast('Your plan is saved.'); route(); };
-  const today = () => todayView(view, { state, user, due: dueCount(), onPrefs });
+  const today = () => todayView(view, { state, user, due: dueCount(), onPrefs, persist });
   ({
     lesson: () => runLesson(arg), review: runReview, assign: () => assignment(arg), instructor,
-    path: () => journeyView(view, { state, focus: arg }), studio: () => studioView(view, { tab: arg, arg: sub }),
+    path: () => journeyView(view, { state, focus: arg }), studio: () => studioView(view, { tab: arg, arg: sub, state, persist }),
     library: () => libraryView(view, { tab: arg, arg: sub, state }), gallery: () => galleryView(view, { state }),
     daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
     streak: () => streakView(view, { state }),

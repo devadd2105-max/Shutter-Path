@@ -7,6 +7,9 @@ import * as P from '../js/personal.js';
 import { PALETTES, colourOfDay } from '../js/colours.js';
 import { depthOfField, equivalent, shutterText } from '../js/optics.js';
 import { GUIDES, IDEAS } from '../js/library.js';
+import { analyse, paletteMatch, notes, adjust, NEUTRAL, cropRect, ROUNDS } from '../js/lab.js';
+import { level, quests, badges, heat, quizQuestion, playToday, roll, DICE } from '../js/dashboard.js';
+import { GLOSSARY } from '../js/library.js';
 import { THEME_PHOTOS, PROJECTS, LEVELS, TIMELINE, ERAS } from '../js/galleries.js';
 import { PHOTOS } from '../js/photos.js';
 import { GOALS, START, stops, PICS, SHUTTERS, APERTURES, ISOS, KELVINS, thirdsHit } from '../js/sims.js';
@@ -173,4 +176,46 @@ test('library pictures: five per colour theme, every project and timeline entry 
 test('the PDF cheat sheets exist', async () => {
   const { readFileSync } = await import('node:fs');
   for (const id of ['all', 'scenes', 'exposure', 'composition', 'editing']) assert.equal(readFileSync(new URL(`../assets/cheatsheet-${id}.pdf`, import.meta.url)).subarray(0, 5).toString(), '%PDF-');
+});
+test('dashboard figures come from real progress, and a new day resets play', () => {
+  const s = S.fresh(), now = new Date(2026, 11, 1, 12).getTime();
+  assert.equal(level(0).n, 1); assert.equal(level(250).n, 3); assert.equal(level(250).into, 50);
+  assert.deepEqual(quests(s, now).map((q) => q[1]), [false, false, false]);
+  assert.ok(badges(s, now).every((b) => !b[2]));
+  s.done.u1l1 = true; s.doneAt.u1l1 = now; S.addXp(s, 20, now);
+  const p = playToday(s, now); p.quiz = 1; p.found = ['#a', '#b'];
+  assert.deepEqual(quests(s, now).map((q) => q[1]), [true, true, true]);
+  assert.ok(badges(s, now)[0][2]);
+  const cells = heat(s, 12, now); assert.equal(cells.length, 84); assert.equal(cells.find((c) => c.key === S.dayKey(now)).points, 20); assert.equal(new Date(`${cells[0].key}T12:00:00`).getDay(), 1);
+  assert.equal(playToday(s, now + S.DAY).quiz, 0);
+});
+test('every quiz question has three different answers including the right one, and the dice stay in range', () => {
+  for (let i = 0; i < GLOSSARY.length; i++) { const q = quizQuestion(i); assert.equal(new Set(q.options).size, 3, q.term); assert.ok(q.options.includes(q.answer), q.term); }
+  for (const r of [() => 0, () => 0.9999]) roll(r).forEach(([, v], i) => assert.ok(DICE[i][1].includes(v)));
+});
+test('photo lab sums: histogram, clipping, colours and palette match', () => {
+  const px = (list) => new Uint8ClampedArray(list.flatMap((c) => [...c, 255]));
+  const data = px([[255, 255, 255], [0, 0, 0], [200, 40, 40], [200, 40, 40]]), s = analyse(data);
+  assert.equal(s.hist.reduce((a, b) => a + b), 4); assert.equal(s.white, 0.25); assert.equal(s.black, 0.25);
+  assert.equal(s.colours[0].hex, '#c82828'); assert.equal(s.colours[0].share, 0.5);
+  assert.equal(paletteMatch(data, ['#c82828']), 0.5);
+  assert.ok(notes(s).some((n) => n.includes('pure white')));
+  assert.match(notes(analyse(px([[120, 120, 120]])))[0], /No large areas/);
+});
+test('editing leaves a neutral edit unchanged and moves the right way', () => {
+  const data = new Uint8ClampedArray([100, 120, 140, 255]);
+  assert.deepEqual([...adjust(data, NEUTRAL)], [...data]);
+  assert.ok(adjust(data, { exposure: 1 })[0] > 100); assert.ok(adjust(data, { exposure: -1 })[0] < 100);
+  const warm = adjust(data, { warmth: 50 }); assert.ok(warm[0] > 100 && warm[2] < 140);
+  const grey = adjust(data, { saturation: -100 }); assert.equal(grey[0], grey[1]); assert.equal(grey[1], grey[2]);
+});
+test('crops stay inside the picture and keep the chosen shape', () => {
+  for (const ratio of [0, 1, 0.8, 1.5, 16 / 9]) for (const zoom of [1, 3]) for (const at of [0, 0.5, 1, 2, -1]) {
+    const r = cropRect(900, 600, { ratio, zoom, x: at, y: at });
+    assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= 900.001 && r.y + r.h <= 600.001, `${ratio} ${zoom} ${at}`);
+    assert.ok(Math.abs(r.w / r.h - (ratio || 1.5)) < 1e-9);
+  }
+});
+test('each guessing round has three different answers', () => {
+  for (const [kind, q, choices, why] of ROUNDS) { assert.ok(kind && q && why); assert.equal(new Set(choices.map((c) => c[1])).size, 3, kind); }
 });

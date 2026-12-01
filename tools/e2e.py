@@ -126,8 +126,37 @@ with sync_playwright() as p:
     pg.goto(U + '#assign/u1'); pg.set_input_files('#fbfile', f'{OUT}/fb.json'); pg.wait_for_selector('.fbcard'); assert 'Ms Lee: Passed' in pg.inner_text('.fbcard')
     pg.goto(U + '#gallery'); pg.wait_for_selector('.frame'); pg.click('.frame'); pg.wait_for_selector('dialog[open]'); pg.screenshot(path=f'{OUT}/7-gallery.png'); pg.click('dialog button')
     pg.reload(); pg.wait_for_selector('.frame'), 'progress persists'
-    pg.goto(U); pg.wait_for_selector('.feature'); pg.screenshot(path=f'{OUT}/8-today.png', full_page=True)
+    pg.goto(U); pg.wait_for_selector('.deck .answers button')
+    assert len(pg.query_selector_all('.ring')) == 5 and len(pg.query_selector_all('.heat button')) == 84 and len(pg.query_selector_all('.awards li')) == 7
+    pg.locator('[data-hex]').nth(0).click(); pg.locator('[data-hex]').nth(1).click(); assert pg.locator('.quests li').nth(2).get_attribute('class') == 'ok'
+    term = pg.inner_text('.quiz .term'); right = pg.evaluate("async (t) => (await import('/js/library.js')).GLOSSARY.find(([w]) => t.includes('\u201c' + w + '\u201d'))[1]", term)
+    pg.locator('.answers button', has_text=right).first.click(); assert pg.inner_text('.quiz .result') == 'Correct!' and pg.locator('.quests li').nth(1).get_attribute('class') == 'ok'
+    pg.click('[data-next]'); assert pg.inner_text('.quiz .term') != term
+    pg.click('[data-roll]'); assert len(pg.query_selector_all('.dice dd')) == 3
+    pg.fill('#when', '0'); assert '1820s' in pg.inner_text('.then'); pg.fill('#when', '12'); assert '1975' in pg.inner_text('.then')
+    pg.locator('.heat button:not([disabled])').last.click(); assert 'XP' in pg.inner_text('.daynote') or 'no practice' in pg.inner_text('.daynote')
+    pg.reload(); pg.wait_for_selector('.deck .answers button'); assert pg.locator('[data-hex]').nth(0).get_attribute('aria-pressed') == 'true', 'hunt saved'
+    pg.screenshot(path=f'{OUT}/8-today.png', full_page=True)
     pg.set_viewport_size({'width': 1280, 'height': 850}); pg.screenshot(path=f'{OUT}/9-today-wide.png', full_page=True); pg.set_viewport_size({'width': 390, 'height': 844})
+    # studio tools
+    pg.goto(U + '#studio/lab'); pg.wait_for_selector('[data-sample]'); pg.set_input_files('.picker input', f'{OUT}/photo.jpg'); pg.wait_for_selector('.histo i')
+    assert len(pg.query_selector_all('.histo i')) == 64 and len(pg.query_selector_all('.mains li')) >= 1; pg.screenshot(path=f'{OUT}/s-lab.png', full_page=True)
+    pg.goto(U + '#studio/edit'); pg.wait_for_selector('.stage canvas')  # the photo carries over
+    grab = "document.querySelector('.stage canvas').toDataURL()"
+    before = pg.evaluate(grab); pg.fill('[data-k="exposure"]', '1.5'); pg.wait_for_function(f"(b) => {grab} !== b", arg=before)
+    with pg.expect_download() as d: pg.click('[data-save]')
+    d.value.save_as(f'{OUT}/edit.jpg'); assert open(f'{OUT}/edit.jpg', 'rb').read(2) == b'\xff\xd8'; pg.screenshot(path=f'{OUT}/s-edit.png', full_page=True)
+    pg.goto(U + '#studio/crop'); pg.wait_for_selector('.stage canvas'); pg.select_option('[data-ratio]', '1'); size = pg.evaluate("(() => { const c = document.querySelector('.stage canvas'); return [c.width, c.height]; })()"); assert size[0] == size[1], size
+    pg.fill('[data-zoom]', '200'); pg.locator('.stage canvas').scroll_into_view_if_needed(); box = pg.locator('.stage canvas').bounding_box(); pg.mouse.move(box['x'] + 100, box['y'] + 220); pg.mouse.down(); pg.mouse.move(box['x'] + 160, box['y'] + 220); pg.mouse.up(); assert float(pg.input_value('[data-x]')) < 50
+    pg.screenshot(path=f'{OUT}/s-crop.png', full_page=True)
+    pg.goto(U + '#studio/guess'); pg.wait_for_selector('.game .answers button')
+    for _ in range(15):
+        pg.locator('.game .answers button').first.click(); assert pg.inner_text('.game .result'); pg.click('.game [data-next]')
+    pg.screenshot(path=f'{OUT}/s-guess.png', full_page=True)
+    pg.goto(U + '#studio/journal'); pg.wait_for_selector('.entryform'); pg.fill('[name=where]', 'East Coast <Park>'); pg.fill('[name=tried]', 'Panning'); pg.click('.entryform button')
+    assert 'East Coast <Park>' in pg.inner_text('.notes'); pg.reload(); pg.wait_for_selector('.notes h3'); pg.screenshot(path=f'{OUT}/s-journal.png', full_page=True)
+    with pg.expect_download() as d: pg.click('[data-export]')
+    pg.click('[data-del]'); pg.click('[data-del]'); assert '0 entries' in pg.inner_text('.count')
     # sign out, wrong passcode, sign back in
     pg.goto(U + '#me'); pg.click('#out'); pg.wait_for_selector('.entry'); pg.screenshot(path=f'{OUT}/0-signin.png', full_page=True)
     pg.goto(U + '#gallery'); pg.wait_for_selector('.entry'); assert not pg.query_selector('.frame'), 'signed out hides data'
@@ -144,7 +173,7 @@ with sync_playwright() as p:
     q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'light'; q.screenshot(path=f'{OUT}/d-light.png', full_page=True); q.click('.theme')
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
-    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
+    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#studio/lab', '#studio/edit', '#studio/crop', '#studio/guess', '#studio/journal', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
     q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.click('.authcard .biglogo'); q2.wait_for_selector('.founder'); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')
