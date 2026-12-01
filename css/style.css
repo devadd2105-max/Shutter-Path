@@ -372,3 +372,11 @@ html.contrast{--muted:var(--ink);--line:var(--ink)}html.underline a{text-decorat
 .crumbs{font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}.btn.small{padding:4px 10px;font-size:.78rem}.hqstrip .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 table.ref th,table.ref td{overflow-wrap:normal;hyphens:manual}table.ref{font-size:.88rem}table.ref th,table.ref td{padding:8px 6px}
 .gamutpairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.gamutpairs figure{margin:0}.gamutpairs div{display:flex;height:80px;border-radius:8px;overflow:hidden}.gamutpairs span{flex:1}.gamut{width:100%;max-width:340px;display:block;margin:16px auto}
+
+.aboutme { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); align-items: start; }
+.aboutme img { width: 100%; height: auto; border-radius: 14px; background: #fff; }
+.myshots { columns: 3 200px; column-gap: 12px; }
+.myshots figure { margin: 0 0 12px; break-inside: avoid; }
+.myshots img { width: 100%; height: auto; display: block; border-radius: 12px; }
+.myshots figcaption { color: var(--muted); font-size: .85rem; padding-top: .3rem; }
+@media (max-width: 560px) { .aboutme { grid-template-columns: 1fr; } .aboutme img { max-width: 220px; } .myshots { columns: 2 130px; } }
