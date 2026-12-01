@@ -9,6 +9,7 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 - 7 levels, 22 lessons: first shots, exposure, composition, light and colour, lenses and gear, genres, advanced craft.
 - Exercises: multiple choice, true or false, matching, ordering, tap-the-frame, picture choice, and a camera simulator.
 - XP, daily goal, streaks, hearts, badges, spaced review of missed questions, and "test in" to skip ahead.
+- Light and dark modes: follows your device until you pick one with the button in the top bar.
 - A photo task per level, checked on the device with the analysis engine from [Focal](https://github.com/devadd2105-max/Focal) plus camera data.
 - Instructor review by file: learner saves a file, instructor scores it and sends a feedback file back.
 

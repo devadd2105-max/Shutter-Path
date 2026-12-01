@@ -10,7 +10,7 @@ const pick = (q, a, wrong, why) => ({ t: 'pick', q, a, wrong, why });
 const L = (id, title, ex) => ({ id, title, ex });
 
 export const UNITS = [
-{ id: 'u1', title: 'First shots', blurb: 'Cameras, holding steady, focus and files', colour: '#e4572e', lessons: [
+{ id: 'u1', title: 'First shots', blurb: 'Cameras, holding steady, focus and files', colour: '#004e98', lessons: [
   L('u1l1', 'Meet your camera', [
     info('A camera collects light', 'The lens bends light into an image. The sensor records it. The shutter controls how long the sensor sees it. Phones and big cameras all do this.'),
     mc('Which part records the image in a digital camera?', 'The sensor', ['The lens', 'The shutter button', 'The viewfinder'], 'The lens forms the image; the sensor records it.'),
@@ -38,7 +38,7 @@ export const UNITS = [
     tf('Sharpening in an editor can fully rescue a badly missed focus.', false, 'Sharpening boosts edge contrast; it cannot recreate detail that was never recorded.'),
   ]),
 ]},
-{ id: 'u2', title: 'Exposure', blurb: 'Aperture, shutter, ISO and metering', colour: '#d98c00', lessons: [
+{ id: 'u2', title: 'Exposure', blurb: 'Aperture, shutter, ISO and metering', colour: '#3a6ea5', lessons: [
   L('u2l1', 'Aperture', [
     info('The size of the hole', 'Aperture is the opening in the lens, written as an f-number. A SMALL number (f/1.8) is a WIDE opening: more light and a blurrier background. A big number (f/16) is the opposite.'),
     mc('Which lets in the most light?', 'f/1.8', ['f/4', 'f/8', 'f/16'], 'Smaller f-number, wider opening.'),
@@ -73,7 +73,7 @@ export const UNITS = [
     tf('A histogram piled hard against the right edge suggests clipped highlights.', true, 'Pure white holds no detail.'),
   ]),
 ]},
-{ id: 'u3', title: 'Composition', blurb: 'Arrange the frame so the eye knows where to go', colour: '#2a9d8f', lessons: [
+{ id: 'u3', title: 'Composition', blurb: 'Arrange the frame so the eye knows where to go', colour: '#004e98', lessons: [
   L('u3l1', 'Placing the subject', [
     info('Rule of thirds', 'Imagine two lines across and two down. Putting the subject near where they cross often feels balanced. It is a starting point, not a law.'),
     tap('Tap a strong place for the subject by the rule of thirds.', 'Any of the four crossing points works.'),
@@ -125,7 +125,7 @@ export const UNITS = [
     tf('Black and white can rescue a distracting colour clash.', true, 'Removing colour removes the clash, though tonal clutter remains.'),
   ]),
 ]},
-{ id: 'u5', title: 'Lenses and pro gear', blurb: 'Focal length, depth of field, sensors and kit', colour: '#7b4ea3', lessons: [
+{ id: 'u5', title: 'Lenses and pro gear', blurb: 'Focal length, depth of field, sensors and kit', colour: '#004e98', lessons: [
   L('u5l1', 'Focal length', [
     info('Angle of view', 'Short focal length (24 mm) sees wide. Long (200 mm) sees a narrow slice and magnifies it. Numbers here are full-frame equivalents.'),
     match('Match the lens to a common use', [['16-24 mm', 'Interiors and wide scenery'], ['35-50 mm', 'Everyday and street'], ['85-135 mm', 'Portraits'], ['300 mm and up', 'Wildlife and distant sport']]),
@@ -149,7 +149,7 @@ export const UNITS = [
     mc('What should you use to remove dust from a sensor first?', 'A hand blower, following the camera manual', ['Your shirt', 'Compressed air from a can', 'A wet tissue'], 'Cans can spray residue; cloth can scratch.'),
   ]),
 ]},
-{ id: 'u6', title: 'Genres', blurb: 'Portrait, street, sport, landscape and macro', colour: '#b23a68', lessons: [
+{ id: 'u6', title: 'Genres', blurb: 'Portrait, street, sport, landscape and macro', colour: '#3a6ea5', lessons: [
   L('u6l1', 'Portraits and events', [
     info('People first', 'Talk to your subject, give simple directions and keep shooting through the relaxed moments between poses.'),
     mc('A good starting aperture for a single-person portrait:', 'f/2 to f/2.8', ['f/16', 'f/22', 'f/32'], 'It softens the background while keeping the face mostly sharp.'),
@@ -172,7 +172,7 @@ export const UNITS = [
     mc('Wind keeps moving the flower. Try:', 'A faster shutter and a burst', ['A 2 s exposure', 'Closing your eyes', 'f/32 and 1/4 s'], 'Take several and keep the sharp one.'),
   ]),
 ]},
-{ id: 'u7', title: 'Advanced craft', blurb: 'Flash, editing, workflow, ethics and portfolio', colour: '#2f4858', lessons: [
+{ id: 'u7', title: 'Advanced craft', blurb: 'Flash, editing, workflow, ethics and portfolio', colour: '#004e98', lessons: [
   L('u7l1', 'Flash and studio', [
     info('Flash basics', 'Bouncing flash off a pale ceiling or wall makes a larger, softer source. Light from a small source falls off with distance: twice as far gives about a quarter of the light.'),
     mc('Twice the distance from a bare flash gives about:', 'A quarter of the light', ['Half the light', 'The same light', 'Double the light'], 'The inverse-square law.'),

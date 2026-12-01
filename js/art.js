@@ -1,18 +1,25 @@
-// Original drawn artwork, so the app needs no stock photos.
-const SKIES = [
-  ['#2b1c3f', '#c8506a', '#ffb347'], ['#0f2238', '#c96f2c', '#ffd36b'], ['#0d2b2e', '#2a9d8f', '#e9e4b0'], ['#13213d', '#3a6ea5', '#f2c7a0'],
-  ['#1d1433', '#7b4ea3', '#f3a6c0'], ['#2a1020', '#b23a68', '#ffc27a'], ['#070b14', '#2f4858', '#9fc3c9'],
+// Original flat artwork in the app's five colours, one camera motif per level, so it needs no stock photos.
+const O = '#ff6700', F = '#ebebeb', S = '#c0c0c0', T = '#3a6ea5', B = '#004e98', W = '#ffffff';
+const ring = (r, c, w) => `<circle r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const iris = (a, b, bg) => `<circle r="50" fill="${a}"/><path d="M21.0 0.0L10.5 18.2L-10.5 18.2L-21.0 0.0L-10.5 -18.2L10.5 -18.2Z" fill="${b}"/><path d="M21.0 0.0L39.0 31.2M10.5 18.2L-7.5 49.4M-10.5 18.2L-46.6 18.2M-21.0 0.0L-39.0 -31.2M-10.5 -18.2L7.5 -49.4M10.5 -18.2L46.6 -18.2" fill="none" stroke="${bg}" stroke-width="4"/>`;
+// each motif is drawn around 0,0 and fits in a circle of radius 55
+const MOTIFS = [
+  (a, b) => `<rect x="-52" y="-30" width="104" height="68" rx="12" fill="${a}"/><rect x="-22" y="-42" width="44" height="16" rx="5" fill="${a}"/><g transform="translate(0 4)"><circle r="25" fill="${b}"/>${ring(14, a, 5)}</g><circle cx="38" cy="-17" r="5" fill="${b}"/>`,
+  iris,
+  (a, b) => `<path d="M-52-36H52V36H-52ZM-17-36V36M17-36V36M-52-12H52M-52 12H52" fill="none" stroke="${a}" stroke-width="4"/><circle cx="17" cy="-12" r="11" fill="${b}"/>`,
+  (a, b) => `<circle r="24" fill="${b}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="34" y="-4" width="18" height="8" rx="4" fill="${a}" transform="rotate(${i * 45})"/>`).join('')}`,
+  (a, b) => `${ring(50, a, 8)}${ring(34, b, 8)}<circle r="20" fill="${a}"/><circle cx="-7" cy="-7" r="6" fill="${b}"/>`,
+  (a, b) => `<path d="M-52-20V-40H-30M30-40H52V-20M52 20V40H30M-30 40H-52V20" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round"/><circle cy="-8" r="13" fill="${b}"/><path d="M-22 28a22 20 0 0 1 44 0Z" fill="${b}"/>`,
+  (a, b) => [14, 30, 52, 70, 46, 26, 12].map((h, i) => `<rect x="${-52 + i * 15}" y="${36 - h}" width="12" height="${h}" rx="3" fill="${i === 3 ? b : a}"/>`).join(''),
 ];
-const ridge = (seed, base, amp) => {
-  let s = seed * 7919 + 13, d = `M0 200V${base}`;
-  for (let x = 0; x <= 320; x += 32) { s = (s * 1103515245 + 12345) % 2147483648; d += `L${x} ${Math.round(base - (s / 2147483648) * amp)}`; }
-  return `${d}V200Z`;
-};
+// background, main shape, highlight
+const LOOKS = [[B, F, O], [T, W, O], [O, W, B], [S, B, O], [B, S, O], [T, F, O], [B, F, O]];
+export const lightCover = (n) => [O, S].includes(LOOKS[n % LOOKS.length][0]);
+
 export function cover(n, cls = '') {
-  const [top, mid, low] = SKIES[n % SKIES.length], id = `sky${n}${cls}`, sx = 70 + (n * 67) % 190;
-  const dots = [...Array(9)].map((_, i) => `<circle cx="${(i * 83 + n * 31) % 320}" cy="${(i * 47 + n * 19) % 90 + 8}" r="${3 + (i * 5 + n) % 9}" fill="#fff" opacity="${0.05 + ((i + n) % 4) * 0.025}"/>`).join('');
-  return `<svg class="cover ${cls}" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${low}"/></linearGradient></defs>
-  <rect width="320" height="200" fill="url(#${id})"/><circle cx="${sx}" cy="104" r="34" fill="${low}" opacity=".35"/><circle cx="${sx}" cy="104" r="19" fill="#fff4d6"/>${dots}
-  <path d="${ridge(n + 1, 138, 52)}" fill="${mid}" opacity=".55"/><path d="${ridge(n + 4, 164, 40)}" fill="${top}" opacity=".82"/><path d="${ridge(n + 9, 190, 24)}" fill="#08090c"/></svg>`;
+  const [bg, a, b] = LOOKS[n % LOOKS.length];
+  const wide = cls === 'big' || cls === 'banner'; // keep the whole motif at the right-hand end
+  const [x, y, k] = wide ? [250, 100, 1] : cls === 'hero-art' ? [160, 72, 0.8] : [160, 100, 1];
+  return `<svg class="cover ${cls}" style="background:${bg}" viewBox="0 0 320 200" preserveAspectRatio="${wide ? 'xMaxYMid meet' : 'xMidYMid slice'}" aria-hidden="true"><g class="motif" transform="translate(${x} ${y}) scale(${k})">${MOTIFS[n % MOTIFS.length](a, b, bg)}</g></svg>`;
 }
 export const corners = '<i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>';

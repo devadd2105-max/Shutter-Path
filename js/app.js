@@ -5,7 +5,7 @@ import { inspect, blocked } from './judge.js';
 import { RUBRIC, makeSubmission, readSubmission, makeFeedback, readFeedback } from './review.js';
 import * as A from './accounts.js';
 import { loginView, dashboardView, galleryView, nextLesson } from './views.js';
-import { cover, corners } from './art.js';
+import { cover, corners, lightCover } from './art.js';
 import { $, h, esc, shuffle, download } from './util.js';
 
 const storage = (() => { try { localStorage.getItem('x'); return localStorage; } catch { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; } }; } })();
@@ -43,7 +43,7 @@ function path(focus) {
   view.innerHTML = `<div class="head"><h1>The path</h1>${next ? `<a class="btn primary" href="#lesson/${next.l.id}">Continue</a>` : '<a class="btn primary" href="#review">Practise</a>'}</div>`;
   UNITS.forEach((u, i) => {
     const open = S.unitOpen(state, UNITS, i), nDone = u.lessons.filter((l) => state.done[l.id]).length;
-    const sec = h(`<section class="unit" id="unit-${u.id}" style="--u:${u.colour}"><header>${cover(i, 'banner')}${corners}<span class="tag">Level ${i + 1}</span><h2>${esc(u.title)}</h2><p>${esc(u.blurb)} · ${nDone}/${u.lessons.length}</p>${!open ? `<a class="btn small" href="#test/${u.id}">Already know this? Test in</a>` : ''}</header><ol class="path"></ol></section>`);
+    const sec = h(`<section class="unit" id="unit-${u.id}" style="--u:${u.colour}"><header class="${lightCover(i) ? 'on-light' : ''}">${cover(i, 'banner')}${corners}<span class="tag">Level ${i + 1}</span><h2>${esc(u.title)}</h2><p>${esc(u.blurb)} · ${nDone}/${u.lessons.length}</p>${!open ? `<a class="btn small" href="#test/${u.id}">Already know this? Test in</a>` : ''}</header><ol class="path"></ol></section>`);
     const list = $('.path', sec);
     u.lessons.forEach((l, j) => {
       const ok = S.lessonOpen(state, UNITS, i, j), done = !!state.done[l.id];
