@@ -66,7 +66,7 @@ function runLesson(id) {
       state.done[id] = true; state.doneAt[id] = Date.now(); S.addXp(state, 10); persist();
       const next = queue(state)[0], unitDone = l.unit.lessons.every((x) => state.done[x.id]);
       results('Lesson complete', [`${firstTry} of ${total} right first time.`, ...(next ? [`Next: ${next.title}`] : ['You have finished every lesson.'])],
-        `${next ? `<a class="btn primary" href="#lesson/${next.id}">Next lesson</a>` : ''}${unitDone ? `<a class="btn" href="#assign/${l.unit.id}">Take the photo assignment</a>` : ''}<a class="btn" href="#">Back to today</a>`);
+        `${next ? `<a class="btn primary" href="#lesson/${next.id}">Next lesson</a>` : ''}<a class="btn" href="#${E.skillById(E.skillOfLesson(id)).tools[0]}">Try it in a simulator or tool</a><a class="btn" href="#create/missions">Shoot a mission</a>${unitDone ? `<a class="btn" href="#assign/${l.unit.id}">Take the photo assignment</a>` : ''}<a class="btn" href="#">Back to today</a>`);
     },
   });
 }

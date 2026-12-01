@@ -36,6 +36,7 @@ export const PROJECTS = [
   { id: 'night', name: 'Night expedition', text: 'Learn low light.', steps: ['Blue hour', 'Light trails', 'Neon portrait', 'Long exposure water', 'Handheld high ISO'] },
   { id: 'samespot', name: 'The same location', text: 'One place, many conditions.', steps: ['Dawn', 'Midday', 'Golden hour', 'Night', 'Rain', 'Crowded', 'Empty'] },
   { id: 'portfolio', name: 'Portfolio from scratch', text: 'Ten pictures that belong together.', steps: ['Write what it is about', 'Shoot', 'First edit to 40', 'Cut to 15', 'Cut to 10', 'Sequence', 'Caption', 'Show one person and listen'] },
+  { id: 'hundred', name: 'One hundred photographs', text: 'Build a collection of 100 pictures around one theme.', count: 100, unit: 'Photograph' },
   { id: 'book', name: 'Your first photo book', text: 'From pictures to pages.', steps: ['Choose a theme', 'Select 24', 'Pair facing pages', 'Pick a cover', 'Write a short introduction', 'Export from Portfolio and print to PDF', 'Proof it', 'Order or bind one copy'] },
 ];
 export const ROULETTE = {
