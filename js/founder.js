@@ -67,7 +67,7 @@ export function founderView(root, { signedIn }) {
     <section class="block"><div class="blockhead"><h2>Where it is going</h2></div>
       <ul class="plain">
         <li><b>Personal AI feedback on your photos</b><small>Planned, not built yet</small></li>
-        <li><b>Online accounts and cloud save</b><small>Built, not switched on yet</small></li>
+        <li><b>Online accounts and cloud save</b><small>New: under My Workspace, Account and cloud save</small></li>
         <li><b>Instructor classes online</b><small>Planned, not built yet</small></li>
         <li><b>More lessons</b><small>A longer curriculum is outlined</small></li>
       </ul></section>
