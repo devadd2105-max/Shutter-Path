@@ -49,8 +49,13 @@ with sync_playwright() as p:
     assert 'You have it' in pg.inner_text('.verdict'), pg.inner_text('.verdict')
     pg.goto(U + '#studio/calculators'); pg.wait_for_selector('.readout dd'); pg.fill('[name=d]', '3'); assert '2.73 m' in pg.inner_text('.readout'); pg.screenshot(path=f'{OUT}/s-calc.png', full_page=True)
     pg.fill('[name=d]', '0'); assert 'Check the numbers' in pg.inner_text('.readout')
+    pg.goto(U + '#studio/checklist'); pg.wait_for_selector('.tick input')
+    for c in pg.query_selector_all('.tick input'): c.check()
+    assert 'All set' in pg.inner_text('.verdict')
+    # the logo opens the founder page
+    pg.goto(U); pg.wait_for_selector('.feature'); pg.click('.brand'); pg.wait_for_selector('.founder'); assert 'Deva' in pg.inner_text('.founder h1'); pg.screenshot(path=f'{OUT}/f-founder.png', full_page=True)
     # library sections
-    for tab, sel in [('guides', '.shelf a'), ('guides/light', '.entries dt'), ('ideas', '.index li'), ('glossary', '.entries dt'), ('history', '.timeline li'), ('facts', '.facts article'), ('credits', '.plain li')]:
+    for tab, sel in [('guides', '.shelf a'), ('guides/light', '.entries dt'), ('ideas', '.index li'), ('glossary', '.entries dt'), ('history', '.timeline li'), ('facts', '.facts article'), ('sheets', '.sheets article'), ('editing', '.index li'), ('masters', '.sheets article'), ('colour', '.sheets .swatches'), ('credits', '.plain li')]:
         pg.goto(U + '#library/' + tab); pg.wait_for_selector(sel); pg.screenshot(path=f"{OUT}/l-{tab.replace('/', '-')}.png")
     pg.goto(U + '#library/glossary'); pg.fill('#term', 'zzzz'); assert 'No term' in pg.inner_text('#count'); pg.fill('#term', 'aperture'); assert pg.query_selector('.entries dt')
     ids = pg.evaluate("async () => (await import('/js/content.js')).LESSON_LIST.map(l => l.id)")
@@ -101,10 +106,10 @@ with sync_playwright() as p:
     q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'light'; q.screenshot(path=f'{OUT}/d-light.png', full_page=True); q.click('.theme')
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
-    for h in ['', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
+    for h in ['', '#founder', '#library/sheets', '#library/colour', '#studio/checklist', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
-    q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')
+    q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.click('.authcard .biglogo'); q2.wait_for_selector('.founder'); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')
     q2.set_viewport_size({'width': 320, 'height': 640}); assert q2.evaluate('document.documentElement.scrollWidth') <= 320, 'login'
     b.close()
 srv.terminate()

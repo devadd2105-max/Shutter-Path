@@ -11,6 +11,7 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 - **Library:** field guides, project ideas, a searchable glossary, a history timeline, fun facts and photo credits.
 - **Gallery and assignments:** a photo task per chapter, checked on the device with the analysis engine from [Focal](https://github.com/devadd2105-max/Focal) plus camera data.
 - A darkroom look (dark by default, light available) with a colour of the day.
+- A founder page (select the logo), cheat sheets, an editing guide, photographers to study and a pre-shoot checklist.
 - Instructor review by file, local profiles.
 
 ## Limits

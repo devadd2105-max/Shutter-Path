@@ -9,7 +9,8 @@ import { SENSORS, depthOfField, equivalent, shutterText } from './optics.js';
 import { simulator, GOALS } from './sims.js';
 import { DRILLS } from './tips.js';
 import { ICONS } from './icons.js';
-import { colourOfDay } from './colours.js';
+import { colourOfDay, PALETTES } from './colours.js';
+import { SHEETS, MASTERS, EDITING, CHECKLIST, masterOfDay } from './study.js';
 import { $, h, esc } from './util.js';
 
 const two = (n) => String(n).padStart(2, '0');
@@ -37,7 +38,7 @@ export function loginView(root, storage, { onIn, onGuest }) {
     root.innerHTML = `<div class="entry">
       <div class="coverpage">${plate('cover', 'fill')}<div class="covertext"><p class="kicker">Shutterpath · a photography course</p><h1>Learn to see before you shoot.</h1><p>Seven chapters, a camera you can experiment with, photo assignments and a field library.</p><button class="btn accent" type="button" id="guest">Begin the journey ${ICONS.arrow}</button></div></div>
       <div class="entryside">
-        <form class="authcard" novalidate><img class="biglogo" src="assets/logo.png" alt="Shutterpath, Frames by Deva" width="260" height="241"><div class="brandline"><b>Keep your own progress</b><button type="button" class="theme"></button></div>
+        <form class="authcard" novalidate><a href="#founder"><img class="biglogo" src="assets/logo.png" alt="Shutterpath, Frames by Deva: meet the founder" width="260" height="241"></a><div class="brandline"><b>Keep your own progress</b><button type="button" class="theme"></button></div>
           <div class="tabs" role="tablist"><button type="button" role="tab" data-m="in" aria-selected="${mode === 'in'}" ${users.length ? '' : 'disabled'}>Sign in</button><button type="button" role="tab" data-m="up" aria-selected="${mode === 'up'}">Create profile</button></div>
           ${mode === 'in'
     ? `<label class="field">Profile<select id="who">${users.map((u) => `<option value="${esc(u.id)}">${esc(u.name)}${u.role === 'instructor' ? ' (instructor)' : ''}</option>`).join('')}</select></label>`
@@ -113,6 +114,7 @@ export function todayView(root, { state, user, due, onPrefs, fact = Math.floor(D
       <section class="panel"><h2 class="label">Last seven days</h2>${weekBars(state)}</section>
       <section class="panel"><h2 class="label">Develop your skills</h2>${UNITS.map((u) => { const n = u.lessons.filter((l) => state.done[l.id]).length; return `<div class="slider"><div><span>${esc(u.title)}</span><span>${n} / ${u.lessons.length}</span></div><i style="--p:${n / u.lessons.length * 100}%"></i></div>`; }).join('')}</section>
       <section class="panel"><h2 class="label">Shot of the day</h2><p class="big">${esc(tip[0])}</p><p>${esc(tip[1])}</p><p class="muted">${p.gear === 'phone' ? 'On a phone: tap to focus, then drag to brighten or darken.' : 'Try it once in aperture priority and once in shutter priority.'}</p></section>
+      <section class="panel"><h2 class="label">Photographer to study</h2><p class="big">${masterOfDay()[0]}</p><p>${masterOfDay()[1]}</p><p class="muted">Try: ${masterOfDay()[2]}</p>${more('#library/masters', 'All photographers')}</section>
       <section class="panel"><h2 class="label">Fun fact · <span id="factcat">${FACTS[fact][0]}</span></h2><p class="factline" id="fact" aria-live="polite">${esc(FACTS[fact][1])}</p><div class="row"><button class="btn" type="button" id="nextfact">Another one</button>${more('#library/facts', 'All facts')}</div></section>
     </aside>
   </div>
@@ -152,7 +154,7 @@ export function journeyView(root, { state, focus }) {
 /* -------------------------------------------------------------- studio */
 const CHALLENGES = { blurbg: 'Blur the background', deep: 'Keep everything sharp', freeze: 'Freeze the rider', motion: 'Show motion', clean: 'Keep it clean', wb: 'Fix the colour' };
 export function studioView(root, { tab = 'playground', arg }) {
-  const tabs = [['playground', 'Playground'], ['challenges', 'Challenges'], ['calculators', 'Calculators']];
+  const tabs = [['playground', 'Playground'], ['challenges', 'Challenges'], ['calculators', 'Calculators'], ['checklist', 'Before you shoot']];
   if (!tabs.some(([id]) => id === tab)) tab = 'playground';
   root.innerHTML = `${head('Studio', 'Try the controls', 'A drawn scene that reacts the way a camera would. It is a teaching approximation, not a measurement.')}${subnav('studio', tabs, tab)}<div id="studio"></div>`;
   const box = $('#studio', root);
@@ -161,6 +163,10 @@ export function studioView(root, { tab = 'playground', arg }) {
     const id = GOALS[arg] ? arg : 'blurbg';
     box.innerHTML = `<div class="chips">${Object.entries(CHALLENGES).map(([k, t]) => `<a class="pill ${k === id ? 'on' : ''}" href="#studio/challenges/${k}"><span>${t}</span></a>`).join('')}</div><div class="darkroom"></div><p class="verdict" aria-live="polite"></p>`;
     $('.darkroom', box).append(simulator(id, (good) => { $('.verdict', box).textContent = good ? 'You have it. That setting meets the challenge.' : 'Not yet. Adjust the controls.'; }));
+  }
+  if (tab === 'checklist') {
+    box.innerHTML = `<section class="assign"><p class="muted">Tick through this before you leave. It starts fresh each visit.</p><div class="card">${CHECKLIST.map((c) => `<label class="tick"><input type="checkbox"> ${c}</label>`).join('')}</div><p class="verdict" aria-live="polite">0 of ${CHECKLIST.length} ready</p></section>`;
+    box.onchange = () => { const n = box.querySelectorAll('input:checked').length; $('.verdict', box).textContent = n === CHECKLIST.length ? 'All set. Go and shoot.' : `${n} of ${CHECKLIST.length} ready`; };
   }
   if (tab === 'calculators') {
     box.innerHTML = `<div class="columns">
@@ -181,7 +187,7 @@ export function studioView(root, { tab = 'playground', arg }) {
 
 /* ------------------------------------------------------------- library */
 export function libraryView(root, { tab = 'guides', arg, state }) {
-  const tabs = [['guides', 'Field guides'], ['ideas', 'Project ideas'], ['glossary', 'Glossary'], ['history', 'History'], ['facts', 'Fun facts'], ['credits', 'Photo credits']];
+  const tabs = [['guides', 'Field guides'], ['sheets', 'Cheat sheets'], ['editing', 'Editing room'], ['masters', 'Photographers'], ['colour', 'Colour'], ['ideas', 'Project ideas'], ['glossary', 'Glossary'], ['history', 'History'], ['facts', 'Fun facts'], ['credits', 'Photo credits']];
   if (!tabs.some(([id]) => id === tab)) tab = 'guides';
   root.innerHTML = `${head('Library', 'Look it up', 'Short, practical reference to keep beside you while shooting.')}${subnav('library', tabs, tab)}<div id="lib"></div>`;
   const box = $('#lib', root);
@@ -191,6 +197,10 @@ export function libraryView(root, { tab = 'guides', arg, state }) {
       ? `<article class="guide"><a class="back" href="#library/guides">All field guides</a>${plate(g.id === 'colour' ? 'cover' : g.photo, 'wideplate')}<h2>${g.title}</h2><p class="lead">${g.intro}</p><dl class="entries">${g.items.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></article>`
       : `<div class="shelf">${GUIDES.map((x) => `<a href="#library/guides/${x.id}">${plate(x.photo, '', false)}<h3>${x.title}</h3><p>${x.intro}</p></a>`).join('')}</div>`;
   }
+  if (tab === 'sheets') box.innerHTML = `<p class="muted">Places to start, then adjust to the light in front of you.</p><div class="sheets">${SHEETS.map(([n, a, s, i, t]) => `<article class="panel"><h2>${n}</h2><dl><dt>Aperture</dt><dd>${a}</dd><dt>Shutter</dt><dd>${s}</dd><dt>ISO</dt><dd>${i}</dd></dl><p>${t}</p></article>`).join('')}</div>`;
+  if (tab === 'editing') box.innerHTML = `<p class="lead">A calm order for a basic edit in Lightroom or similar.</p><ol class="index">${EDITING.map(([t, d], i) => `<li><div><span class="num">${two(i + 1)}</span><span><b>${t}</b><small>${d}</small></span></div></li>`).join('')}</ol>`;
+  if (tab === 'masters') box.innerHTML = `<div class="sheets">${MASTERS.map(([n, k, t]) => `<article class="panel"><h2>${n}</h2><p>${k}</p><p class="muted">Try: ${t}</p></article>`).join('')}</div>`;
+  if (tab === 'colour') box.innerHTML = `<p class="muted">Every palette in the colour of the day rotation.</p><div class="sheets">${PALETTES.map(colourCard).join('')}</div>`;
   if (tab === 'ideas') {
     const mine = P.prefs(state).genres;
     box.innerHTML = `<ol class="index">${IDEAS.map((i, n) => `<li><div><span class="num">${two(n + 1)}</span><span><b>${i[0]}</b><small>${i[1]}${i[2] === 'any' ? '' : ` · ${i[2]}`}${mine.includes(i[2]) ? ' · matches your interests' : ''}</small></span></div></li>`).join('')}</ol>`;

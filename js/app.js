@@ -6,6 +6,7 @@ import { RUBRIC, makeSubmission, readSubmission, makeFeedback, readFeedback } fr
 import * as A from './accounts.js';
 import { loginView, todayView, journeyView, studioView, libraryView, galleryView, profileView } from './views.js';
 import { queue } from './personal.js';
+import { founderView } from './founder.js';
 import { $, h, esc, shuffle, download } from './util.js';
 
 const storage = (() => { try { localStorage.getItem('x'); return localStorage; } catch { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; } }; } })();
@@ -151,9 +152,10 @@ const go = (hash) => { location.hash = hash; };
 function route() {
   const [page, arg] = location.hash.slice(1).split('/');
   window.scrollTo(0, 0);
-  document.body.classList.toggle('out', !user);
+  document.body.classList.toggle('out', !user && page !== 'founder');
   document.body.classList.toggle('playing', !!user && ['lesson', 'review'].includes(page));
   document.body.dataset.page = page || 'home';
+  if (page === 'founder') { header(); return founderView(view, { signedIn: !!user }); }
   if (!user) return loginView(view, storage, { onIn: (u) => { enter(u); route(); }, onGuest: () => { enter(GUEST); route(); } });
   header();
   const sub = location.hash.slice(1).split('/')[2];
