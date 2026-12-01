@@ -4,8 +4,8 @@ import { play } from './lesson.js';
 import { inspect, blocked } from './judge.js';
 import { RUBRIC, makeSubmission, readSubmission, makeFeedback, readFeedback } from './review.js';
 import * as A from './accounts.js';
-import { loginView, dashboardView, galleryView, nextLesson } from './views.js';
-import { cover, corners, lightCover } from './art.js';
+import { loginView, todayView, journeyView, studioView, libraryView, galleryView, profileView } from './views.js';
+import { queue } from './personal.js';
 import { $, h, esc, shuffle, download } from './util.js';
 
 const storage = (() => { try { localStorage.getItem('x'); return localStorage; } catch { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; } }; } })();
@@ -29,91 +29,48 @@ const exById = (qid) => { const [lid, n] = qid.split('#'), l = LESSON_LIST.find(
 const withIds = (l) => l.ex.map((e, n) => ({ ...e, qid: `${l.id}#${n}` }));
 
 function header() {
-  S.refill(state);
-  $('#streak').textContent = S.streak(state); $('#xp').textContent = state.xp; $('#hearts').textContent = state.hearts;
   const page = location.hash.slice(1).split('/')[0];
   document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === page));
   $('[data-nav=instructor]').hidden = user?.role !== 'instructor';
   $('#avatar').textContent = (user?.name || '?').slice(0, 1).toUpperCase();
 }
 
-/* ---------------------------------------------------------------- path */
-function path(focus) {
-  const next = nextLesson(state);
-  view.innerHTML = `<div class="head"><h1>The path</h1>${next ? `<a class="btn primary" href="#lesson/${next.l.id}">Continue</a>` : '<a class="btn primary" href="#review">Practise</a>'}</div>`;
-  UNITS.forEach((u, i) => {
-    const open = S.unitOpen(state, UNITS, i), nDone = u.lessons.filter((l) => state.done[l.id]).length;
-    const sec = h(`<section class="unit" id="unit-${u.id}" style="--u:${u.colour}"><header class="${lightCover(i) ? 'on-light' : ''}">${cover(i, 'banner')}${corners}<span class="tag">Level ${i + 1}</span><h2>${esc(u.title)}</h2><p>${esc(u.blurb)} · ${nDone}/${u.lessons.length}</p>${!open ? `<a class="btn small" href="#test/${u.id}">Already know this? Test in</a>` : ''}</header><ol class="path"></ol></section>`);
-    const list = $('.path', sec);
-    u.lessons.forEach((l, j) => {
-      const ok = S.lessonOpen(state, UNITS, i, j), done = !!state.done[l.id];
-      list.append(h(`<li style="--x:${[0, 46, 70, 46, 0][j % 5]}px"><a class="node ${done ? 'done' : ok ? 'open' : 'locked'}" ${ok ? `href="#lesson/${l.id}"` : 'aria-disabled="true"'}><span>${done ? '✓' : j + 1}</span></a><span class="nlabel">${esc(l.title)}${ok ? '' : ' (locked)'}</span></li>`));
-    });
-    const wo = S.workOpen(state, u), passed = S.passedWork(state, u.id);
-    list.append(h(`<li style="--x:${[0, 46, 70, 46, 0][u.lessons.length % 5]}px"><a class="node photo ${passed ? 'done' : wo ? 'open' : 'locked'}" ${wo ? `href="#assign/${u.id}"` : 'aria-disabled="true"'}><span>${passed ? '✓' : '◉'}</span></a><span class="nlabel"><b>Photo task:</b> ${esc(ASSIGNMENTS[u.id].title)}${wo ? '' : ' (finish the lessons first)'}</span></li>`));
-    view.append(sec);
-  });
-  if (focus) document.getElementById(`unit-${focus}`)?.scrollIntoView();
-}
-
 /* -------------------------------------------------------------- lessons */
 function results(title, lines, extra = '') {
-  view.innerHTML = `<section class="card finish"><div class="burst" aria-hidden="true">◉</div><h1>${esc(title)}</h1>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}<div class="row">${extra}<a class="btn primary" href="#path">Back to the path</a></div></section>`;
+  view.innerHTML = `<section class="finish"><p class="kicker">Shutterpath</p><h1 class="serif">${esc(title)}</h1>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}<div class="row">${extra || '<a class="btn primary" href="#">Back to today</a>'}</div></section>`;
   header();
-}
-function outOfHearts() {
-  results('Out of hearts', ['One heart returns every 30 minutes.', 'Or earn one back now with a practice round.'], '<a class="btn" href="#review">Practise</a>');
 }
 function runLesson(id) {
   const l = LESSON_LIST.find((x) => x.id === id); if (!l) return go('path');
-  const i = UNITS.indexOf(l.unit), j = l.unit.lessons.findIndex((x) => x.id === id);
-  if (!S.lessonOpen(state, UNITS, i, j)) return go('path');
-  S.refill(state); if (!state.hearts) return outOfHearts();
   play(view, withIds(l), {
-    hearts: () => state.hearts, onQuit: () => go('path'), onEmpty: outOfHearts,
-    onAnswer: (ex, ok) => { if (!ok) { S.loseHeart(state); S.missed(state, ex.qid); persist(); header(); } return state.hearts > 0; },
+    title: `${l.unit.title} · ${l.title}`, onQuit: () => go(`path/${l.unit.id}`),
+    onAnswer: (ex, ok) => { if (!ok) { S.missed(state, ex.qid); persist(); } return true; },
     onDone: ({ firstTry, total }) => {
-      const again = !!state.done[id], xp = (again ? 5 : 10) + (firstTry === total ? 5 : 0);
-      state.done[id] = true; S.addXp(state, xp); persist();
-      const unitDone = l.unit.lessons.every((x) => state.done[x.id]);
-      results('Lesson complete', [`+${xp} XP`, `${firstTry} of ${total} right first time`, `Streak: ${S.streak(state)} day${S.streak(state) === 1 ? '' : 's'}`], unitDone ? `<a class="btn" href="#assign/${l.unit.id}">Take the photo task</a>` : '');
+      state.done[id] = true; state.doneAt[id] = Date.now(); S.addXp(state, 10); persist();
+      const next = queue(state)[0], unitDone = l.unit.lessons.every((x) => state.done[x.id]);
+      results('Lesson complete', [`${firstTry} of ${total} right first time.`, ...(next ? [`Next: ${next.title}`] : ['You have finished every lesson.'])],
+        `${next ? `<a class="btn primary" href="#lesson/${next.id}">Next lesson</a>` : ''}${unitDone ? `<a class="btn" href="#assign/${l.unit.id}">Take the photo assignment</a>` : ''}<a class="btn" href="#">Back to today</a>`);
     },
   });
 }
 function runReview() {
-  let ids = S.dueReviews(state).filter(exById).slice(0, 8);
+  const ids = S.dueReviews(state).filter(exById).slice(0, 8);
   const pool = LESSON_LIST.filter((l) => state.done[l.id]).flatMap(withIds).filter((e) => e.t !== 'info');
   const base = pool.length ? pool : withIds(LESSON_LIST[0]).filter((e) => e.t !== 'info');
   const set = [...ids.map(exById), ...shuffle(base.filter((e) => !ids.includes(e.qid)))].slice(0, Math.max(6, ids.length));
   const seen = new Set();
   play(view, shuffle(set), {
-    onQuit: () => go('path'),
+    title: 'Practice', onQuit: () => go(''),
     onAnswer: (ex, ok) => { if (!seen.has(ex.qid)) { seen.add(ex.qid); if (ok) S.reviewed(state, ex.qid, true); else S.missed(state, ex.qid); persist(); } return true; },
-    onDone: () => { S.addXp(state, 5); const had = state.hearts; state.hearts = Math.min(S.MAX_HEARTS, state.hearts + 1); persist(); results('Practice done', ['+5 XP', had < S.MAX_HEARTS ? 'You earned a heart back.' : 'Your hearts are full.']); },
-  });
-}
-function runTest(uid) {
-  const i = UNITS.findIndex((u) => u.id === uid); if (i < 0) return go('');
-  if (S.unitOpen(state, UNITS, i)) return go('');
-  // test out: questions from every level before this one
-  const before = UNITS.slice(0, i), pool = before.flatMap((u) => u.lessons.flatMap(withIds)).filter((e) => ['mc', 'tf', 'order'].includes(e.t));
-  const set = shuffle(pool).slice(0, 10); let wrong = 0; const seen = new Set();
-  play(view, set, {
-    onQuit: () => go('path'), onEmpty: () => results('Not this time', ['You can miss at most 2. Work through the path and try again.']),
-    onAnswer: (ex, ok) => { if (!ok && !seen.has(ex.qid)) wrong++; seen.add(ex.qid); return wrong <= 2; },
-    onDone: () => {
-      for (const u of before) for (const l of u.lessons) state.done[l.id] = true;
-      state.skipped[uid] = true; S.addXp(state, 20); persist(); results('Tested in', [`Level ${i + 1} is open. +20 XP`, 'Photo tasks from earlier levels are still there when you want them.']);
-    },
+    onDone: () => { S.addXp(state, 5); persist(); results('Practice done', ['Questions you got right will come back less often.']); },
   });
 }
 
 /* ---------------------------------------------------------- assignments */
 function assignment(uid) {
   const u = unitById(uid), a = ASSIGNMENTS[uid]; if (!u || !a) return go('');
-  if (!S.workOpen(state, u)) return go('');
   const saved = state.work[uid], draft = a.slots.map((s, n) => saved?.photos?.[n] || null);
-  view.innerHTML = `<section class="assign"><a class="back" href="#path">← Path</a><span class="tag" style="--u:${u.colour}">Photo task</span><h1>${esc(a.title)}</h1><p>${esc(a.brief)}</p>
+  view.innerHTML = `<section class="assign"><a class="back" href="#path/${uid}">Back to the chapter</a><p class="kicker">Photo assignment · ${esc(u.title)}</p><h1>${esc(a.title)}</h1><p>${esc(a.brief)}</p>
     <p class="muted">Photos are checked on this device and never uploaded. Checks are guides: camera data is often missing, and composition detection can be wrong.</p>
     ${saved?.feedback ? feedbackHtml(saved.feedback) : ''}<div class="slots"></div>
     <fieldset class="card"><legend>Your own check</legend>${a.self.map((s, n) => `<label class="tick"><input type="checkbox" data-self="${n}" ${saved?.passed ? 'checked' : ''}> ${esc(s)}</label>`).join('')}
@@ -141,7 +98,7 @@ function assignment(uid) {
     const first = !S.passedWork(state, uid);
     state.work[uid] = { ...gather(), passed: true };
     if (first) S.addXp(state, 30);
-    persist(); results('Task submitted', [first ? '+30 XP' : 'Your new photos are saved.', framed ? 'Open the task again any time to swap photos.' : 'Want a person to look at it? Open the task again and save the file for your instructor.']);
+    persist(); results('Assignment submitted', [first ? 'Your photos are in your gallery.' : 'Your new photos are saved.', framed ? 'Open the task again any time to swap photos.' : 'Want a person to look at it? Open the task again and save the file for your instructor.']);
   };
   if (!framed) $('#export').onclick = () => {
     if (draft.some((p) => !p)) { $('#why').textContent = 'Add every photo before saving the file.'; return; }
@@ -164,7 +121,7 @@ const feedbackHtml = (f) => `<div class="card fbcard ${f.verdict}"><b>${esc(f.re
 
 /* ------------------------------------------------------------ instructor */
 function instructor() {
-  view.innerHTML = `<section class="assign"><a class="back" href="#">← Dashboard</a><h1>Instructor review</h1><p>Open the files your learners send you, score them, then send each feedback file back. Nothing leaves your device.</p>${framed ? '<p class="card">This preview cannot save files, so instructor review only works on the hosted copy of the app.</p>' : ''}<div class="row" ${framed ? 'hidden' : ''}><label class="btn primary">Open submissions<input type="file" id="subs" accept=".json" multiple hidden></label></div><div id="queue"></div></section>`;
+  view.innerHTML = `<section class="assign"><a class="back" href="#">Back to today</a><h1>Instructor review</h1><p>Open the files your learners send you, score them, then send each feedback file back. Nothing leaves your device.</p>${framed ? '<p class="card">This preview cannot save files, so instructor review only works on the hosted copy of the app.</p>' : ''}<div class="row" ${framed ? 'hidden' : ''}><label class="btn primary">Open submissions<input type="file" id="subs" accept=".json" multiple hidden></label></div><div id="queue"></div></section>`;
   const draw = () => {
     const q = $('#queue'); q.innerHTML = inbox.length ? `<p class="muted">${inbox.length} in this session. They clear when you reload.</p>` : '';
     for (const sub of inbox) {
@@ -189,32 +146,25 @@ function instructor() {
   draw();
 }
 
-/* -------------------------------------------------------------- profile */
-function profile() {
-  const badges = [['First lesson', Object.keys(state.done).length >= 1], ['3-day streak', S.streak(state) >= 3], ['7-day streak', S.streak(state) >= 7], ['First photo task', UNITS.some((u) => S.passedWork(state, u.id))], ['100 XP', state.xp >= 100], ['Course complete', LESSON_LIST.every((l) => state.done[l.id]) && UNITS.every((u) => S.passedWork(state, u.id))]];
-  view.innerHTML = `<section class="assign"><h1>${esc(user.name)}</h1><p class="muted">${user.role === 'instructor' ? 'Instructor' : 'Learner'} profile on this device</p><div class="card"><p><b>${Object.keys(state.done).length}</b> of ${LESSON_LIST.length} lessons · <b>${state.xp}</b> XP · <b>${S.streak(state)}</b>-day streak</p><label class="field">Daily goal<select id="goalsel">${[15, 30, 50].map((n) => `<option value="${n}" ${state.goal === n ? 'selected' : ''}>${n} XP</option>`).join('')}</select></label></div>
-  <h2>Badges</h2><ul class="badges">${badges.map(([n, got]) => `<li class="${got ? 'got' : ''}">${got ? '★' : '☆'} ${n}</li>`).join('')}</ul>
-  <div class="row"><a class="btn" href="#instructor">Instructor review</a><button class="btn" id="out">${user.id === 'guest' ? 'Create a profile or sign in' : 'Sign out'}</button><button class="btn danger" id="reset">Reset progress</button></div></section>`;
-  $('#out').onclick = leave;
-  $('#goalsel').onchange = (e) => { state.goal = +e.target.value; persist(); header(); };
-  $('#reset').onclick = (e) => {
-    if (!e.target.dataset.sure) { e.target.dataset.sure = '1'; e.target.textContent = 'Press again to erase everything'; return; }
-    state = S.fresh(); persist(); go('');
-  };
-}
-
 /* --------------------------------------------------------------- router */
 const go = (hash) => { location.hash = hash; };
 function route() {
   const [page, arg] = location.hash.slice(1).split('/');
   window.scrollTo(0, 0);
   document.body.classList.toggle('out', !user);
-  document.body.classList.toggle('playing', !!user && ['lesson', 'review', 'test'].includes(page));
+  document.body.classList.toggle('playing', !!user && ['lesson', 'review'].includes(page));
   document.body.dataset.page = page || 'home';
   if (!user) return loginView(view, storage, { onIn: (u) => { enter(u); route(); }, onGuest: () => { enter(GUEST); route(); } });
   header();
-  const dash = () => dashboardView(view, { state, user, due: S.dueReviews(state).filter(exById).length });
-  ({ lesson: () => runLesson(arg), review: runReview, test: () => runTest(arg), assign: () => assignment(arg), path: () => path(arg), gallery: () => galleryView(view, { state }), instructor, me: profile }[page] || dash)();
+  const sub = location.hash.slice(1).split('/')[2];
+  const onPrefs = (p) => { state.prefs = p; persist(); toast('Your plan is saved.'); route(); };
+  const today = () => todayView(view, { state, user, due: S.dueReviews(state).filter(exById).length, onPrefs });
+  ({
+    lesson: () => runLesson(arg), review: runReview, assign: () => assignment(arg), instructor,
+    path: () => journeyView(view, { state, focus: arg }), studio: () => studioView(view, { tab: arg, arg: sub }),
+    library: () => libraryView(view, { tab: arg, arg: sub, state }), gallery: () => galleryView(view, { state }),
+    me: () => profileView(view, { state, user, onPrefs, onLeave: leave, onReset: () => { state = S.fresh(); persist(); go(''); } }),
+  }[page] || today)();
 }
 addEventListener('hashchange', route);
 const remembered = A.currentUser(storage);

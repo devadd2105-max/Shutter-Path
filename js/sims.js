@@ -25,7 +25,9 @@ const rider = (x, o) => `<g transform="translate(${x} 0)" opacity="${o}" fill="n
 const card = '<rect x="22" y="146" width="46" height="34" rx="3" fill="#f4f4f4" stroke="#999"/><text x="45" y="167" font-size="9" text-anchor="middle" fill="#555">WHITE</text>';
 
 export function simulator(goal, onChange) {
-  const g = GOALS[goal], v = { ...START }; if (goal === 'wb') v.k = 6;
+  const free = goal === 'free';
+  const g = free ? { controls: ['a', 's', 'i', 'k'], hint: 'Move one control at a time and watch what changes.' } : GOALS[goal];
+  const v = { ...START }; if (goal === 'wb') v.k = 6; if (free) v.k = 1;
   const el = document.createElement('div'); el.className = 'sim';
   el.innerHTML = `<div class="scene" role="img" aria-label="Simulated camera view"><div class="lay bg">${trees}</div><div class="lay fg"></div><canvas class="lay grain" width="160" height="100"></canvas><div class="lay tint"></div></div>
   <div class="meter"><span>−3</span><div class="bar"><i></i></div><span>+3</span></div><p class="hint">${g.hint}</p>
@@ -42,12 +44,12 @@ export function simulator(goal, onChange) {
     $('.fg').innerHTML = `<svg viewBox="0 0 320 200" preserveAspectRatio="none">${copies}${card}</svg>`;
     grain.style.opacity = goal === 'wb' ? 0 : [0, 0.04, 0.09, 0.15, 0.22, 0.3, 0.4][v.i];
     $('.scene').style.filter = `brightness(${Math.min(2.6, Math.max(0.12, 2 ** (ev * 0.6)))})`;
-    const diff = goal === 'wb' ? (KELVINS[v.k] - SCENE_K) : 0; // above the light's K: warmer; below: bluer
+    const diff = goal === 'wb' || free ? (KELVINS[v.k] - SCENE_K) : 0; // above the light's K: warmer; below: bluer
     $('.tint').style.background = diff > 0 ? `rgba(255,140,20,${Math.min(0.55, diff / 6000)})` : `rgba(40,110,255,${Math.min(0.4, -diff / 1500)})`;
     $('.meter i').style.left = `${50 + Math.max(-3, Math.min(3, ev)) * 50 / 3}%`;
     $('.meter').hidden = goal === 'wb';
     for (const c of g.controls) $(`[data-v="${c}"]`).textContent = NAMES[c][1](v[c]);
-    onChange(g.test(v));
+    onChange(g.test ? g.test(v) : false);
   };
   el.addEventListener('input', (e) => { const c = e.target.dataset.c; if (c) { v[c] = +e.target.value; draw(); } });
   draw();

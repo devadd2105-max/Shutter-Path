@@ -1,31 +1,46 @@
-// The login screen, dashboard and gallery. Pure rendering: app.js passes in what to show.
+// Screens that only render. app.js passes in the state and handles routing.
 import { UNITS, ASSIGNMENTS, LESSON_LIST } from './content.js';
 import * as S from './store.js';
 import * as A from './accounts.js';
-import { cover, corners } from './art.js';
+import * as P from './personal.js';
+import { plate, credits } from './photos.js';
+import { FACTS, GUIDES, HISTORY, GLOSSARY, IDEAS, GENRES } from './library.js';
+import { SENSORS, depthOfField, equivalent, shutterText } from './optics.js';
+import { simulator, GOALS } from './sims.js';
 import { DRILLS } from './tips.js';
+import { ICONS } from './icons.js';
 import { $, h, esc } from './util.js';
 
-/* --------------------------------------------------------------- login */
+const two = (n) => String(n).padStart(2, '0');
+const kicker = (text) => `<p class="kicker">${text}</p>`;
+const head = (k, title, lead = '') => `<header class="pagehead">${kicker(k)}<h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</header>`;
+const section = (title, body, link = '') => `<section class="block"><div class="blockhead"><h2>${title}</h2>${link}</div>${body}</section>`;
+const more = (href, text) => `<a class="more" href="${href}">${text} ${ICONS.arrow}</a>`;
+const subnav = (base, items, on) => `<nav class="subnav" aria-label="Sections">${items.map(([id, name]) => `<a href="#${base}/${id}" ${id === on ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`;
+const photosOf = (state) => UNITS.flatMap((u) => (state.work[u.id]?.photos || []).filter(Boolean).map((p) => ({ ...p, unit: u })));
+const progress = (done, total, label) => `<div class="progressline" role="img" aria-label="${label}: ${done} of ${total}"><i style="width:${total ? Math.min(100, done / total * 100) : 0}%"></i></div>`;
+
+/* --------------------------------------------------------------- entry */
 export function loginView(root, storage, { onIn, onGuest }) {
   const users = A.loadAccounts(storage).users;
   let mode = users.length ? 'in' : 'up';
   const draw = (error = '') => {
-    root.innerHTML = `<section class="login">
-      <div class="hero">${cover(1, 'hero-art')}${corners}<div class="herotext"><p class="exif">f/2.8 · 1/250 s · ISO 100</p><h1>See light.<br>Then catch it.</h1><p>Short lessons, a camera you can play with, and real photo assignments.</p></div></div>
-      <form class="card authcard" novalidate><div class="brandline"><img src="assets/icon.svg" alt="" width="36" height="36"><b>Shutterpath</b><button type="button" class="theme"></button></div>
-        <div class="tabs" role="tablist"><button type="button" role="tab" data-m="in" aria-selected="${mode === 'in'}" ${users.length ? '' : 'disabled'}>Sign in</button><button type="button" role="tab" data-m="up" aria-selected="${mode === 'up'}">Create profile</button></div>
-        ${mode === 'in'
+    root.innerHTML = `<div class="entry">
+      <div class="coverpage">${plate('cover', 'fill')}<div class="covertext"><p class="kicker">Shutterpath · a photography course</p><h1>Learn to see before you shoot.</h1><p>Seven chapters, a camera you can experiment with, photo assignments and a field library.</p><button class="btn accent" type="button" id="guest">Begin the journey ${ICONS.arrow}</button></div></div>
+      <div class="entryside">
+        <form class="authcard" novalidate><div class="brandline"><b>Keep your own progress</b><button type="button" class="theme"></button></div>
+          <div class="tabs" role="tablist"><button type="button" role="tab" data-m="in" aria-selected="${mode === 'in'}" ${users.length ? '' : 'disabled'}>Sign in</button><button type="button" role="tab" data-m="up" aria-selected="${mode === 'up'}">Create profile</button></div>
+          ${mode === 'in'
     ? `<label class="field">Profile<select id="who">${users.map((u) => `<option value="${esc(u.id)}">${esc(u.name)}${u.role === 'instructor' ? ' (instructor)' : ''}</option>`).join('')}</select></label>`
     : `<label class="field">Your name<input id="name" maxlength="40" autocomplete="username"></label>
-           <label class="field">I am<select id="role"><option value="learner">Learning photography</option><option value="instructor">Teaching it (instructor)</option></select></label>`}
-        ${A.canHash() ? `<label class="field">Passcode${mode === 'up' ? ' (6 characters or more)' : ''}<input id="pass" type="password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}"></label>` : '<p class="muted">Passcodes need an https address, so this profile will have none.</p>'}
-        <p class="error" role="alert">${esc(error)}</p>
-        <button class="btn primary wide" type="submit">${mode === 'in' ? 'Sign in' : 'Create profile'}</button>
-        <button class="btn wide" type="button" id="guest">Look around as a guest</button>
-        <p class="muted small">Profiles stay in this browser. They keep people's progress apart and are not a secure online account, so do not reuse a real password. A forgotten passcode cannot be recovered.</p>
-        ${mode === 'in' ? '<button type="button" class="link" id="forget">Delete this profile</button>' : ''}
-      </form></section>`;
+             <label class="field">I am<select id="role"><option value="learner">Learning photography</option><option value="instructor">Teaching it (instructor)</option></select></label>`}
+          ${A.canHash() ? `<label class="field">Passcode${mode === 'up' ? ' (6 characters or more)' : ''}<input id="pass" type="password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}"></label>` : '<p class="muted">Passcodes need an https address, so this profile will have none.</p>'}
+          <p class="error" role="alert">${esc(error)}</p>
+          <button class="btn primary wide" type="submit">${mode === 'in' ? 'Sign in' : 'Create profile'}</button>
+          <p class="muted small">Profiles stay in this browser. They are not a secure online account, so do not reuse a real password. A forgotten passcode cannot be recovered.</p>
+          ${mode === 'in' ? '<button type="button" class="link" id="forget">Delete this profile</button>' : ''}
+        </form>
+      </div></div>`;
     root.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { mode = b.dataset.m; draw(); }; });
     $('#guest', root).onclick = onGuest;
     const del = $('#forget', root);
@@ -37,52 +52,171 @@ export function loginView(root, storage, { onIn, onGuest }) {
       e.preventDefault(); const go = $('[type=submit]', root); go.disabled = true;
       const pass = $('#pass', root)?.value;
       try { onIn(mode === 'in' ? await A.signIn(storage, $('#who', root).value, pass) : await A.signUp(storage, { name: $('#name', root).value, role: $('#role', root).value, pass })); }
-      catch (err) { const msg = err.name === 'QuotaExceededError' ? 'Browser storage is full.' : err.message; const el = $('.error', root); el.textContent = msg; go.disabled = false; }
+      catch (err) { const msg = err.name === 'QuotaExceededError' ? 'Browser storage is full.' : err.message; $('.error', root).textContent = msg; go.disabled = false; }
     };
   };
   draw();
 }
 
-/* ----------------------------------------------------------- dashboard */
-const ring = (frac, big, small) => `<div class="dial" style="--p:${Math.round(Math.min(1, frac) * 360)}deg"><div><b>${big}</b><span>${small}</span></div></div>`;
-
-export function week(state, now = Date.now()) {
-  return [...Array(7)].map((_, i) => { const d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return { label: 'SMTWTFS'[d.getDay()], full: d.toDateString(), xp: state.days[S.dayKey(d)] || 0 }; });
+/* ------------------------------------------------------- personalising */
+function prefsForm(state, onSave) {
+  const p = P.prefs(state);
+  const opt = (v, now, text) => `<option value="${v}" ${v === now ? 'selected' : ''}>${text}</option>`;
+  const el = h(`<form class="prefs">
+    <label class="field">Experience<select name="level">${opt('new', p.level, 'New to photography')}${opt('some', p.level, 'I know the basics of cameras and exposure')}${opt('confident', p.level, 'Confident: start at lenses')}</select></label>
+    <label class="field">I shoot with<select name="gear">${opt('phone', p.gear, 'A phone')}${opt('camera', p.gear, 'A camera with manual controls')}</select></label>
+    <label class="field">Time each week<select name="minutes">${[[30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [180, '3 hours or more']].map(([v, t]) => opt(v, p.minutes, t)).join('')}</select></label>
+    <fieldset><legend>What interests you</legend><div class="chips">${GENRES.map((g) => `<label class="pill"><input type="checkbox" name="genres" value="${g}" ${p.genres.includes(g) ? 'checked' : ''}><span>${g}</span></label>`).join('')}</div></fieldset>
+    <button class="btn primary" type="submit">Save my plan</button></form>`);
+  el.onsubmit = (e) => {
+    e.preventDefault(); const f = new FormData(el);
+    onSave({ level: f.get('level'), gear: f.get('gear'), minutes: +f.get('minutes'), genres: f.getAll('genres') });
+  };
+  return el;
 }
-export const nextLesson = (state) => UNITS.flatMap((u, i) => u.lessons.map((l, j) => ({ u, l, i, j }))).find(({ l, i, j }) => !state.done[l.id] && S.lessonOpen(state, UNITS, i, j));
-const photosOf = (state) => UNITS.flatMap((u, i) => (state.work[u.id]?.photos || []).filter(Boolean).map((p) => ({ ...p, unit: u, n: i })));
 
-export function dashboardView(root, { state, user, due }) {
-  const next = nextLesson(state), today = state.days[S.dayKey(Date.now())] || 0, days = week(state), max = Math.max(state.goal, ...days.map((d) => d.xp));
-  const done = LESSON_LIST.filter((l) => state.done[l.id]).length, passed = UNITS.filter((u) => S.passedWork(state, u.id)).length, photos = photosOf(state).slice(-6).reverse();
-  const task = UNITS.find((u) => S.workOpen(state, u) && !S.passedWork(state, u.id));
+/* ----------------------------------------------------------- dashboard */
+export function todayView(root, { state, user, due, onPrefs, fact = Math.floor(Date.now() / S.DAY) % FACTS.length }) {
+  const q = P.queue(state), next = q[0], p = P.prefs(state);
+  const done = LESSON_LIST.filter((l) => state.done[l.id]).length, passed = UNITS.filter((u) => S.passedWork(state, u.id)).length;
+  const week = P.weekCount(state), target = P.weekTarget(state), streak = S.streak(state), revisit = P.revisit(state).slice(0, 3);
+  const task = UNITS.find((u) => u.lessons.every((l) => state.done[l.id]) && !S.passedWork(state, u.id)) || (next ? next.unit : UNITS[0]);
+  const photos = photosOf(state).slice(-4).reverse(), tip = DRILLS[Math.floor(Date.now() / S.DAY) % DRILLS.length];
   const hour = new Date().getHours(), hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  const tip = DRILLS[Math.floor(Date.now() / S.DAY) % DRILLS.length];
-  root.innerHTML = `<h1 class="hello">${hello}, ${esc(user.name)}</h1>
-  <div class="dash">
-    <a class="tile resume span2" href="${next ? `#lesson/${next.l.id}` : '#review'}">${cover(0, 'big')}${corners}<div class="over"><span class="exif">${next ? `LEVEL ${next.i + 1} · ${esc(next.u.title.toUpperCase())}` : 'ALL LESSONS DONE'}</span><h2>${next ? esc(next.l.title) : 'Keep your eye sharp'}</h2><span class="btn primary">${next ? (done ? 'Continue' : 'Start learning') : 'Practise'}</span></div></a>
-    <section class="tile center"><h3>Today</h3>${ring(today / state.goal, today, `of ${state.goal} XP`)}<p class="muted">${today >= state.goal ? 'Goal reached.' : `${state.goal - today} XP to go`}</p></section>
-    <section class="tile"><h3>This week</h3><div class="chart" role="img" aria-label="XP for the last 7 days: ${days.map((d) => `${d.full} ${d.xp}`).join(', ')}">${days.map((d) => `<div title="${d.full}: ${d.xp} XP"><i style="height:${d.xp / max * 100}%"></i><span>${d.label}</span></div>`).join('')}</div></section>
-    <section class="tile stats4"><div><b>${S.streak(state)}</b><span>day streak</span></div><div><b>${state.xp}</b><span>total XP</span></div><div><b>${done}/${LESSON_LIST.length}</b><span>lessons</span></div><div><b>${passed}/${UNITS.length}</b><span>photo tasks</span></div></section>
-    <section class="tile"><h3>Up next</h3>${task ? `<p><b>Photo task:</b> ${esc(ASSIGNMENTS[task.id].title)}</p><a class="btn" href="#assign/${task.id}">Open task</a>` : '<p class="muted">Finish a level to unlock its photo task.</p>'}${due ? `<p class="gap"><b>${due}</b> question${due > 1 ? 's' : ''} to review</p><a class="btn" href="#review">Review</a>` : ''}</section>
-    <section class="tile span3"><div class="head"><h3>Your course</h3><a href="#path">Open the path</a></div><div class="rolls">${UNITS.map((u, i) => {
-    const open = S.unitOpen(state, UNITS, i), n = u.lessons.filter((l) => state.done[l.id]).length;
-    return `<a class="roll ${open ? '' : 'locked'}" href="#path/${u.id}" style="--u:${u.colour}">${cover(i)}<div><span class="exif">LEVEL ${i + 1}${open ? '' : ' · LOCKED'}</span><b>${esc(u.title)}</b><div class="frames" aria-label="${n} of ${u.lessons.length} lessons done">${u.lessons.map((l) => `<i class="${state.done[l.id] ? 'on' : ''}"></i>`).join('')}</div></div></a>`;
-  }).join('')}</div></section>
-    <section class="tile span2"><div class="head"><h3>Latest frames</h3><a href="#gallery">Gallery</a></div>${photos.length ? `<div class="strip">${photos.map((p) => `<img src="${esc(p.img)}" alt="${esc(p.label)}">`).join('')}</div>` : '<p class="muted">Your assignment photos will appear here.</p>'}</section>
-    <section class="tile daily"><h3>Shot of the day</h3><p><b>${esc(tip[0])}</b></p><p class="muted">${esc(tip[1])}</p></section>
-    ${user.role === 'instructor' ? '<section class="tile span3"><div class="head"><h3>Instructor desk</h3></div><p class="muted">Open your learners\' submission files, score them and send feedback back.</p><a class="btn" href="#instructor">Review submissions</a></section>' : ''}
-  </div>`;
+  root.innerHTML = `${head(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), `${hello}, ${esc(user.name)}.`)}
+  ${state.prefs ? '' : `<section class="setup"><div>${kicker('Make it yours')}<h2>Four questions, then a plan built around you</h2></div><div id="setup"></div></section>`}
+  <section class="feature">
+    ${plate(next ? next.unit.id : 'cover')}
+    <div class="featuretext">${kicker(next ? `Continue · Chapter ${two(next.n + 1)}, ${esc(next.unit.title)}` : 'Course complete')}<h2 class="serif">${next ? esc(next.title) : 'Keep your eye sharp'}</h2>
+      <p class="muted">${next ? esc(next.unit.blurb) : 'Revisit questions, try the Studio, or build your portfolio.'}</p>
+      <a class="btn primary" href="${next ? `#lesson/${next.id}` : '#review'}">${next ? (done ? 'Continue lesson' : 'Start first lesson') : 'Practise'} ${ICONS.arrow}</a></div>
+  </section>
+  <div class="figures">
+    <div><b>${week}<small>/${target}</small></b><span>lessons this week</span>${progress(week, target, 'Weekly goal')}</div>
+    <div><b>${done}<small>/${LESSON_LIST.length}</small></b><span>lessons complete</span>${progress(done, LESSON_LIST.length, 'Course')}</div>
+    <div><b>${passed}<small>/${UNITS.length}</small></b><span>photo assignments</span>${progress(passed, UNITS.length, 'Assignments')}</div>
+    <div><b>${streak}</b><span>day${streak === 1 ? '' : 's'} in a row</span></div>
+  </div>
+  <div class="columns">
+    ${section('Your plan this week', `<ol class="index">${q.slice(0, Math.min(4, target)).map((l, i) => `<li><a href="#lesson/${l.id}"><span class="num">${two(i + 1)}</span><span><b>${esc(l.title)}</b><small>${esc(l.unit.title)} · about ${P.LESSON_MINUTES} min</small></span>${ICONS.arrow}</a></li>`).join('') || '<li class="muted">Every lesson is done.</li>'}</ol>`, more('#me', 'Adjust plan'))}
+    ${section('Worth revisiting', revisit.length ? `<ol class="index">${revisit.map((r) => `<li><a href="#review"><span class="num">${r.n}</span><span><b>${esc(r.lesson.title)}</b><small>question${r.n > 1 ? 's' : ''} you missed</small></span>${ICONS.arrow}</a></li>`).join('')}</ol>${due ? `<a class="btn" href="#review">Practise ${due} now</a>` : ''}` : '<p class="muted">Questions you miss will collect here, so you can come back to them.</p>')}
+  </div>
+  <div class="columns">
+    ${section('Your next assignment', `<article class="assignmentcard">${plate(task.id)}<div>${kicker(esc(task.title))}<h3 class="serif">${esc(ASSIGNMENTS[task.id].title)}</h3><p>${esc(ASSIGNMENTS[task.id].brief)}</p><a class="btn" href="#assign/${task.id}">Open assignment</a></div></article>`)}
+    ${section('Darkroom notes', `<aside class="factcard">${kicker('Fun fact · <span id="factcat">' + FACTS[fact][0] + '</span>')}<p class="serif" id="fact" aria-live="polite">${esc(FACTS[fact][1])}</p><button class="btn" type="button" id="nextfact">Another one</button></aside>`, more('#library/facts', 'All facts'))}
+  </div>
+  <div class="columns">
+    ${section('Shot of the day', `<p class="serif big">${esc(tip[0])}</p><p>${esc(tip[1])}</p>${p.gear === 'phone' ? '<p class="muted">On a phone: tap to focus, then drag to brighten or darken before you shoot.</p>' : '<p class="muted">On your camera: try it once in aperture priority and once in shutter priority.</p>'}`)}
+    ${section('Project ideas for you', `<ul class="plain">${P.ideasFor(state).map((i) => `<li><b>${i[0]}</b><small>${i[1]}</small></li>`).join('')}</ul>`, more('#library/ideas', 'All ideas'))}
+  </div>
+  ${section('Your latest frames', photos.length ? `<div class="strip">${photos.map((x) => `<img src="${esc(x.img)}" alt="${esc(x.label)}">`).join('')}</div>` : '<p class="muted">Photos from your assignments will appear here.</p>', more('#gallery', 'Gallery'))}
+  ${section('Explore', `<div class="doors">${[['#path', 'Journey', 'Seven chapters from first shots to a portfolio'], ['#studio', 'Studio', 'Camera controls, challenges and calculators'], ['#library', 'Library', 'Field guides, glossary, history and fun facts']].map(([href, t, d]) => `<a href="${href}"><h3 class="serif">${t}</h3><p>${d}</p>${ICONS.arrow}</a>`).join('')}</div>`)}
+  ${user.role === 'instructor' ? section('Instructor desk', '<p>Open your learners\' submission files, score them and send feedback back.</p><a class="btn" href="#instructor">Review submissions</a>') : ''}`;
+  if (!state.prefs) $('#setup', root).append(prefsForm(state, onPrefs));
+  let n = fact;
+  $('#nextfact', root).onclick = () => { n = (n + 1) % FACTS.length; $('#factcat', root).textContent = FACTS[n][0]; $('#fact', root).textContent = FACTS[n][1]; };
+}
+
+/* ------------------------------------------------------------- journey */
+export function journeyView(root, { state, focus }) {
+  const next = P.queue(state)[0];
+  root.innerHTML = `${head('The journey', 'Seven chapters', 'Read them in order, or open whatever you need today. Nothing is locked.')}
+  <nav class="subnav" aria-label="Chapters">${UNITS.map((u, i) => `<button type="button" data-go="${u.id}">${two(i + 1)} ${esc(u.title)}</button>`).join('')}</nav>
+  ${UNITS.map((u, i) => {
+    const n = u.lessons.filter((l) => state.done[l.id]).length, passed = S.passedWork(state, u.id);
+    return `<article class="chapter" id="unit-${u.id}">${plate(u.id)}
+      <div class="chaptertext">${kicker(`Chapter ${two(i + 1)} · ${n} of ${u.lessons.length} done`)}<h2 class="serif">${esc(u.title)}</h2><p class="muted">${esc(u.blurb)}</p>
+      <ol class="index">${u.lessons.map((l, j) => `<li class="${state.done[l.id] ? 'done' : ''}"><a href="#lesson/${l.id}"><span class="num">${state.done[l.id] ? ICONS.check : `${i + 1}.${j + 1}`}</span><span><b>${esc(l.title)}</b><small>${state.done[l.id] ? 'Completed' : next?.id === l.id ? 'Up next for you' : `About ${P.LESSON_MINUTES} min`}</small></span>${ICONS.arrow}</a></li>`).join('')}
+      <li class="task ${passed ? 'done' : ''}"><a href="#assign/${u.id}"><span class="num">${passed ? ICONS.check : ICONS.camera}</span><span><b>${esc(ASSIGNMENTS[u.id].title)}</b><small>Photo assignment</small></span>${ICONS.arrow}</a></li></ol></div></article>`;
+  }).join('')}`;
+  const jump = (id) => document.getElementById(`unit-${id}`)?.scrollIntoView();
+  root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => jump(b.dataset.go); });
+  if (focus) jump(focus);
+}
+
+/* -------------------------------------------------------------- studio */
+const CHALLENGES = { blurbg: 'Blur the background', deep: 'Keep everything sharp', freeze: 'Freeze the rider', motion: 'Show motion', clean: 'Keep it clean', wb: 'Fix the colour' };
+export function studioView(root, { tab = 'playground', arg }) {
+  const tabs = [['playground', 'Playground'], ['challenges', 'Challenges'], ['calculators', 'Calculators']];
+  if (!tabs.some(([id]) => id === tab)) tab = 'playground';
+  root.innerHTML = `${head('Studio', 'Try the controls', 'A drawn scene that reacts the way a camera would. It is a teaching approximation, not a measurement.')}${subnav('studio', tabs, tab)}<div id="studio"></div>`;
+  const box = $('#studio', root);
+  if (tab === 'playground') box.append(h('<div class="darkroom"></div>')), box.firstChild.append(simulator('free', () => {}));
+  if (tab === 'challenges') {
+    const id = GOALS[arg] ? arg : 'blurbg';
+    box.innerHTML = `<div class="chips">${Object.entries(CHALLENGES).map(([k, t]) => `<a class="pill ${k === id ? 'on' : ''}" href="#studio/challenges/${k}"><span>${t}</span></a>`).join('')}</div><div class="darkroom"></div><p class="verdict" aria-live="polite"></p>`;
+    $('.darkroom', box).append(simulator(id, (good) => { $('.verdict', box).textContent = good ? 'You have it. That setting meets the challenge.' : 'Not yet. Adjust the controls.'; }));
+  }
+  if (tab === 'calculators') {
+    box.innerHTML = `<div class="columns">
+      ${section('Depth of field', `<form class="calc" id="dof"><label class="field">Sensor<select name="sensor">${Object.keys(SENSORS).map((k) => `<option>${k}</option>`).join('')}</select></label><label class="field">Focal length (mm)<input name="focal" type="number" value="50" min="8" max="800"></label><label class="field">Aperture (f/)<input name="f" type="number" value="2.8" min="0.95" max="64" step="0.1"></label><label class="field">Subject distance (m)<input name="d" type="number" value="3" min="0.1" max="1000" step="0.1"></label></form><dl class="readout" aria-live="polite"></dl><p class="muted small">Thin-lens approximation. How sharp something looks also depends on viewing size.</p>`)}
+      ${section('Same exposure, different look', `<form class="calc" id="eq"><label class="field">Aperture (f/)<select name="f">${[1.4, 2, 2.8, 4, 5.6, 8, 11, 16].map((f) => `<option ${f === 4 ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="field">Shutter<select name="s">${[2000, 1000, 500, 250, 125, 60, 30, 15, 8, 4, 2, 1].map((s) => `<option value="${1 / s}" ${s === 250 ? 'selected' : ''}>${s === 1 ? '1 s' : `1/${s} s`}</option>`).join('')}</select></label></form><table class="table"><thead><tr><th>Aperture</th><th>Shutter</th></tr></thead><tbody></tbody></table><p class="muted small">ISO unchanged. Times are approximate to the nearest marked step.</p>`)}</div>`;
+    const dof = $('#dof', box), eq = $('#eq', box);
+    const m = (v) => (v === Infinity ? 'infinity' : `${v < 10 ? v.toFixed(2) : v.toFixed(1)} m`);
+    const drawDof = () => {
+      const d = new FormData(dof), focal = +d.get('focal'), f = +d.get('f'), dist = +d.get('d');
+      if (!(focal > 0 && f > 0 && dist * 1000 > focal)) { $('.readout', box).innerHTML = '<dt>Check the numbers</dt><dd>The subject must be farther than the focal length.</dd>'; return; }
+      const r = depthOfField(focal, f, dist, SENSORS[d.get('sensor')]);
+      $('.readout', box).innerHTML = `<dt>Sharp from</dt><dd>${m(r.near)}</dd><dt>Sharp to</dt><dd>${m(r.far)}</dd><dt>Hyperfocal distance</dt><dd>${m(r.hyperfocal)}</dd>`;
+    };
+    const drawEq = () => { const d = new FormData(eq); $('tbody', box).innerHTML = equivalent(+d.get('f'), +d.get('s')).map((r) => `<tr class="${r.f === +d.get('f') ? 'on' : ''}"><td>f/${r.f}</td><td>${shutterText(r.seconds)}</td></tr>`).join(''); };
+    for (const [form, draw] of [[dof, drawDof], [eq, drawEq]]) { form.oninput = draw; form.onsubmit = (e) => e.preventDefault(); draw(); }
+  }
+}
+
+/* ------------------------------------------------------------- library */
+export function libraryView(root, { tab = 'guides', arg, state }) {
+  const tabs = [['guides', 'Field guides'], ['ideas', 'Project ideas'], ['glossary', 'Glossary'], ['history', 'History'], ['facts', 'Fun facts'], ['credits', 'Photo credits']];
+  if (!tabs.some(([id]) => id === tab)) tab = 'guides';
+  root.innerHTML = `${head('Library', 'Look it up', 'Short, practical reference to keep beside you while shooting.')}${subnav('library', tabs, tab)}<div id="lib"></div>`;
+  const box = $('#lib', root);
+  if (tab === 'guides') {
+    const g = GUIDES.find((x) => x.id === arg);
+    box.innerHTML = g
+      ? `<article class="guide"><a class="back" href="#library/guides">All field guides</a>${plate(g.id === 'colour' ? 'cover' : g.photo, 'wideplate')}<h2 class="serif">${g.title}</h2><p class="lead">${g.intro}</p><dl class="entries">${g.items.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></article>`
+      : `<div class="shelf">${GUIDES.map((x) => `<a href="#library/guides/${x.id}">${plate(x.photo, '', false)}<h3 class="serif">${x.title}</h3><p>${x.intro}</p></a>`).join('')}</div>`;
+  }
+  if (tab === 'ideas') {
+    const mine = P.prefs(state).genres;
+    box.innerHTML = `<ol class="index">${IDEAS.map((i, n) => `<li><div><span class="num">${two(n + 1)}</span><span><b>${i[0]}</b><small>${i[1]}${i[2] === 'any' ? '' : ` · ${i[2]}`}${mine.includes(i[2]) ? ' · matches your interests' : ''}</small></span></div></li>`).join('')}</ol>`;
+  }
+  if (tab === 'glossary') {
+    box.innerHTML = '<label class="field">Search the glossary<input id="term" type="search" autocomplete="off"></label><p class="muted" id="count" aria-live="polite"></p><dl class="entries"></dl>';
+    const draw = () => {
+      const s = $('#term', box).value.trim().toLowerCase(), hit = GLOSSARY.filter(([t, d]) => `${t} ${d}`.toLowerCase().includes(s));
+      $('.entries', box).innerHTML = hit.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
+      $('#count', box).textContent = hit.length ? `${hit.length} term${hit.length > 1 ? 's' : ''}` : 'No term matches that.';
+    };
+    $('#term', box).oninput = draw; draw();
+  }
+  if (tab === 'history') box.innerHTML = `<ol class="timeline">${HISTORY.map(([y, t]) => `<li><b>${y}</b><p>${t}</p></li>`).join('')}</ol>`;
+  if (tab === 'facts') box.innerHTML = `<div class="facts">${FACTS.map(([c, t]) => `<article>${kicker(c)}<p class="serif">${esc(t)}</p></article>`).join('')}</div>`;
+  if (tab === 'credits') box.innerHTML = `<ul class="plain">${credits()}</ul>`;
 }
 
 /* ------------------------------------------------------------- gallery */
 export function galleryView(root, { state }) {
   const photos = photosOf(state);
-  root.innerHTML = `<h1>Gallery</h1><p class="muted">${photos.length ? 'Every frame from your photo tasks. Select one to see it larger.' : 'Nothing here yet. Finish a level and shoot its photo task.'}</p><div class="contact"></div>${photos.length ? '' : '<a class="btn primary" href="#path">Go to the path</a>'}<dialog class="light"><img alt=""><p></p><form method="dialog"><button class="btn">Close</button></form></dialog>`;
+  root.innerHTML = `${head('Gallery', 'Your frames', photos.length ? 'Every photo from your assignments. Select one to see it larger.' : 'Nothing here yet. Your assignment photos will appear here.')}<div class="contact"></div>${photos.length ? '' : '<a class="btn primary" href="#path">Find an assignment</a>'}<dialog class="light"><img alt=""><p></p><form method="dialog"><button class="btn">Close</button></form></dialog>`;
   const dlg = $('dialog', root);
   photos.forEach((p, i) => {
-    const b = h(`<button class="frame"><img src="${esc(p.img)}" alt="${esc(p.label)}"><span class="exif">${String(i + 1).padStart(2, '0')} · ${esc(p.unit.title)} · ${esc(p.label)}</span></button>`);
+    const b = h(`<button class="frame"><img src="${esc(p.img)}" alt="${esc(p.label)}"><span class="mono">${two(i + 1)} · ${esc(p.unit.title)} · ${esc(p.label)}</span></button>`);
     b.onclick = () => { $('img', dlg).src = p.img; $('img', dlg).alt = p.label; $('p', dlg).textContent = [p.label, p.settings].filter(Boolean).join(' · '); dlg.showModal(); };
     $('.contact', root).append(b);
   });
+}
+
+/* ------------------------------------------------------------- profile */
+export function profileView(root, { state, user, onPrefs, onLeave, onReset }) {
+  const done = LESSON_LIST.filter((l) => state.done[l.id]).length;
+  root.innerHTML = `${head(`${user.role === 'instructor' ? 'Instructor' : 'Learner'} profile on this device`, esc(user.name), `${done} of ${LESSON_LIST.length} lessons complete.`)}
+  <div class="columns">${section('Your plan', '<div id="setup"></div>')}
+  ${section('Chapter progress', `<ul class="plain">${UNITS.map((u) => { const n = u.lessons.filter((l) => state.done[l.id]).length; return `<li><b>${esc(u.title)}</b><small>${n} of ${u.lessons.length} lessons${S.passedWork(state, u.id) ? ' · assignment done' : ''}</small>${progress(n, u.lessons.length, u.title)}</li>`; }).join('')}</ul>`)}</div>
+  <div class="row"><a class="btn" href="#instructor">Instructor review</a><button class="btn" id="out">${user.id === 'guest' ? 'Create a profile or sign in' : 'Sign out'}</button><button class="btn danger" id="reset">Reset progress</button></div>`;
+  $('#setup', root).append(prefsForm(state, onPrefs));
+  $('#out', root).onclick = onLeave;
+  $('#reset', root).onclick = (e) => {
+    if (!e.target.dataset.sure) { e.target.dataset.sure = '1'; e.target.textContent = 'Press again to erase everything'; return; }
+    onReset();
+  };
 }

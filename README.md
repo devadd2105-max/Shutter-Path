@@ -5,13 +5,12 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 **Live site:** https://devadd2105-max.github.io/Shutter-Path/ (once GitHub Pages is turned on)
 
 ## What is in it
-- A login screen with separate profiles per device, a dashboard and a photo gallery.
-- 7 levels, 22 lessons: first shots, exposure, composition, light and colour, lenses and gear, genres, advanced craft.
-- Exercises: multiple choice, true or false, matching, ordering, tap-the-frame, picture choice, and a camera simulator.
-- XP, daily goal, streaks, hearts, badges, spaced review of missed questions, and "test in" to skip ahead.
-- Light and dark modes: follows your device until you pick one with the button in the top bar.
-- A photo task per level, checked on the device with the analysis engine from [Focal](https://github.com/devadd2105-max/Focal) plus camera data.
-- Instructor review by file: learner saves a file, instructor scores it and sends a feedback file back.
+- **Today:** a personal dashboard built from your experience, camera, weekly time and interests: next lesson, weekly plan, questions to revisit, next assignment, shot of the day, project ideas and a fun fact.
+- **Journey:** 7 chapters, 22 lessons, nothing locked. Multiple choice, true or false, matching, ordering, tap-the-frame, picture choice and a camera simulator, with spaced review of missed questions.
+- **Studio:** a free exposure playground, six challenges, and depth-of-field and equivalent-exposure calculators.
+- **Library:** field guides, project ideas, a searchable glossary, a history timeline, fun facts and photo credits.
+- **Gallery and assignments:** a photo task per chapter, checked on the device with the analysis engine from [Focal](https://github.com/devadd2105-max/Focal) plus camera data.
+- Instructor review by file, local profiles, light and dark modes.
 
 ## Limits
 - Automatic checks are rules, not an AI judge. They cannot judge story, expression or originality.
@@ -19,6 +18,9 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 - Logins are local profiles, not online accounts. The passcode is stored as a salted PBKDF2 hash, but the progress data is not encrypted.
 - Progress lives in one browser. Clearing site data erases it.
 - Instructor mode has no classes or logins. Files are not signed, so they are not proof of a grade.
+- The simulator and calculators are teaching approximations.
+- Library text was written from general knowledge and has not been checked line by line against sources.
+- Chapter photographs load from Wikimedia Commons and three typefaces from Google Fonts, so those services see visitors' requests, and the photographs are missing offline.
 - Photos of real cameras have not been tested yet.
 
 ## Run
@@ -29,4 +31,4 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 After changing files run `python3 tools/build-sw.py`. To host it, turn on GitHub Pages for the main branch.
 
 ## Licence
-MIT. The files in `js/focal/` come from Focal. Inter is under the SIL Open Font License.
+MIT for the code. The files in `js/focal/` come from Focal. Inter, Manrope, Playfair Display and IBM Plex Mono are under the SIL Open Font License. Photographs keep their own Creative Commons licences, listed in `js/photos.js` and in the app under Library, Photo credits.

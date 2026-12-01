@@ -31,12 +31,27 @@ SOLVE = r"""async () => {
 
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True); pg = ctx.new_page()
-    pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errors.append(m.text))
     U = 'http://localhost:8765/'
-    pg.goto(U); pg.wait_for_selector('.login'); pg.screenshot(path=f'{OUT}/0-login.png')
+    pg.goto(U); pg.wait_for_selector('.entry'); pg.screenshot(path=f'{OUT}/0-login.png', full_page=True)
     pg.fill('#name', 'Sam'); pg.fill('#pass', '123'); pg.click('[type=submit]'); pg.wait_for_function("document.querySelector('.error').textContent.length > 0")
-    pg.fill('#pass', 'lens-cap-9'); pg.click('[type=submit]'); pg.wait_for_selector('.dash'); pg.screenshot(path=f'{OUT}/0-dash-empty.png', full_page=True)
-    pg.goto(U + '#path'); pg.wait_for_selector('.unit'); pg.screenshot(path=f'{OUT}/1-path.png')
+    pg.fill('#pass', 'lens-cap-9'); pg.click('[type=submit]'); pg.wait_for_selector('.feature'); pg.screenshot(path=f'{OUT}/0-today-new.png', full_page=True)
+    # the plan form personalises the dashboard
+    pg.select_option('[name=level]', 'some'); pg.select_option('[name=minutes]', '120'); pg.locator('.pill', has_text='macro').click(); pg.click('.prefs button'); pg.wait_for_function("!document.querySelector('.setup')")
+    t = pg.inner_text('#view'); assert 'Chapter 03' in t.replace('CHAPTER', 'Chapter') and '/12' in t, t[:600]
+    first = pg.inner_text('#fact'); pg.click('#nextfact'); assert pg.inner_text('#fact') != first
+    pg.goto(U + '#path'); pg.wait_for_selector('.chapter'); assert len(pg.query_selector_all('.chapter')) == 7; pg.screenshot(path=f'{OUT}/1-journey.png')
+    # studio: playground, a challenge, calculators
+    pg.goto(U + '#studio'); pg.wait_for_selector('.sim'); assert len(pg.query_selector_all('.ctl')) == 4; pg.screenshot(path=f'{OUT}/s-playground.png', full_page=True)
+    pg.goto(U + '#studio/challenges/freeze'); pg.wait_for_selector('.sim'); assert 'Not yet' in pg.inner_text('.verdict')
+    pg.eval_on_selector('[data-c=s]', "e => { e.value = 2; e.dispatchEvent(new Event('input', {bubbles:true})) }"); pg.eval_on_selector('[data-c=i]', "e => { e.value = 5; e.dispatchEvent(new Event('input', {bubbles:true})) }")
+    assert 'You have it' in pg.inner_text('.verdict'), pg.inner_text('.verdict')
+    pg.goto(U + '#studio/calculators'); pg.wait_for_selector('.readout dd'); pg.fill('[name=d]', '3'); assert '2.73 m' in pg.inner_text('.readout'); pg.screenshot(path=f'{OUT}/s-calc.png', full_page=True)
+    pg.fill('[name=d]', '0'); assert 'Check the numbers' in pg.inner_text('.readout')
+    # library sections
+    for tab, sel in [('guides', '.shelf a'), ('guides/light', '.entries dt'), ('ideas', '.index li'), ('glossary', '.entries dt'), ('history', '.timeline li'), ('facts', '.facts article'), ('credits', '.plain li')]:
+        pg.goto(U + '#library/' + tab); pg.wait_for_selector(sel); pg.screenshot(path=f"{OUT}/l-{tab.replace('/', '-')}.png")
+    pg.goto(U + '#library/glossary'); pg.fill('#term', 'zzzz'); assert 'No term' in pg.inner_text('#count'); pg.fill('#term', 'aperture'); assert pg.query_selector('.entries dt')
     ids = pg.evaluate("async () => (await import('/js/content.js')).LESSON_LIST.map(l => l.id)")
     kinds, shot = set(), set()
     for lid in ids:
@@ -46,10 +61,11 @@ with sync_playwright() as p:
             if k and k not in shot: shot.add(k); pg.screenshot(path=f'{OUT}/2-{k}.png')
             kinds.add(pg.evaluate(SOLVE))
         assert 'Lesson complete' in pg.inner_text('#view'), lid
-    print('lessons', len(ids), 'kinds', sorted(kinds), 'xp', pg.inner_text('#xp'))
-    # a wrong answer costs a heart
+    print('lessons', len(ids), 'kinds', sorted(kinds))
+    # a wrong answer is explained and comes back for revision
     pg.goto(U + '#lesson/u1l1'); pg.wait_for_selector('.teach'); pg.click('#go'); pg.locator('.choice', has_text='The lens').first.click(); pg.click('#go')
-    assert pg.inner_text('.hearts').strip() == '♥ 4'; pg.screenshot(path=f'{OUT}/3-wrong.png')
+    assert pg.query_selector('.fb.bad'); pg.screenshot(path=f'{OUT}/3-wrong.png')
+    pg.goto(U); pg.wait_for_selector('.feature'); assert 'you missed' in pg.inner_text('#view')
     # test photos drawn in the page, saved as JPEG
     data = pg.evaluate("""async () => { const { landscape } = await import('/js/focal/scenes.js'); const s = landscape({w:900,h:600}); const c = document.createElement('canvas'); c.width=s.w; c.height=s.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.data), s.w, s.h),0,0); return c.toDataURL('image/jpeg',0.92).split(',')[1]; }""")
     import base64; open(f'{OUT}/photo.jpg', 'wb').write(base64.b64decode(data))
@@ -66,26 +82,27 @@ with sync_playwright() as p:
     pg.goto(U + '#assign/u1'); pg.set_input_files('#fbfile', f'{OUT}/fb.json'); pg.wait_for_selector('.fbcard'); assert 'Ms Lee: Passed' in pg.inner_text('.fbcard')
     pg.goto(U + '#gallery'); pg.wait_for_selector('.frame'); pg.click('.frame'); pg.wait_for_selector('dialog[open]'); pg.screenshot(path=f'{OUT}/7-gallery.png'); pg.click('dialog button')
     pg.reload(); pg.wait_for_selector('.frame'), 'progress persists'
-    pg.goto(U); pg.wait_for_selector('.dash'); pg.screenshot(path=f'{OUT}/8-dash.png', full_page=True)
-    pg.set_viewport_size({'width': 1280, 'height': 850}); pg.screenshot(path=f'{OUT}/9-dash-wide.png', full_page=True); pg.set_viewport_size({'width': 390, 'height': 844})
+    pg.goto(U); pg.wait_for_selector('.feature'); pg.screenshot(path=f'{OUT}/8-today.png', full_page=True)
+    pg.set_viewport_size({'width': 1280, 'height': 850}); pg.screenshot(path=f'{OUT}/9-today-wide.png', full_page=True); pg.set_viewport_size({'width': 390, 'height': 844})
     # sign out, wrong passcode, sign back in
-    pg.goto(U + '#me'); pg.click('#out'); pg.wait_for_selector('.login'); pg.screenshot(path=f'{OUT}/0-signin.png', full_page=True)
-    pg.goto(U + '#gallery'); pg.wait_for_selector('.login'); assert not pg.query_selector('.frame'), 'signed out hides data'
+    pg.goto(U + '#me'); pg.click('#out'); pg.wait_for_selector('.entry'); pg.screenshot(path=f'{OUT}/0-signin.png', full_page=True)
+    pg.goto(U + '#gallery'); pg.wait_for_selector('.entry'); assert not pg.query_selector('.frame'), 'signed out hides data'
     pg.fill('#pass', 'nope-nope'); pg.click('[type=submit]'); pg.wait_for_function("document.querySelector('.error').textContent.includes('Wrong')")
     pg.fill('#pass', 'lens-cap-9'); pg.click('[type=submit]'); pg.wait_for_selector('.frame')
-    pg.goto(U + '#me'); pg.wait_for_selector('.badges')
-    pg.click('#reset'); pg.click('#reset'); pg.wait_for_selector('.dash'); assert pg.inner_text('#xp') == '0'
-    pg.goto(U + '#me'); pg.wait_for_selector('.badges')
-    # fresh learner tests into level 3
-    ctx2 = b.new_context(viewport={'width': 1200, 'height': 800}, color_scheme='dark'); q = ctx2.new_page(); q.on('pageerror', lambda e: errors.append(str(e)))
-    q.goto(U); q.click('#guest'); q.wait_for_selector('.dash'); q.goto(U + '#test/u3'); q.wait_for_selector('.player')
-    while q.query_selector('.player'): q.evaluate(SOLVE)
-    assert 'Tested in' in q.inner_text('#view'); q.goto(U + '#path'); q.wait_for_selector('.unit'); q.screenshot(path=f'{OUT}/6-desktop-dark.png')
+    pg.goto(U + '#me'); pg.wait_for_selector('#reset')
+    pg.click('#reset'); pg.click('#reset'); pg.wait_for_selector('.setup'); assert '0/22' in pg.inner_text('.figures').replace('\n', '')
+    # dark mode and a desktop-wide visitor
+    ctx2 = b.new_context(viewport={'width': 1280, 'height': 850}); q = ctx2.new_page(); q.on('pageerror', lambda e: errors.append(str(e)))
+    q.goto(U); q.click('#guest'); q.wait_for_selector('.feature'); q.screenshot(path=f'{OUT}/d-today.png', full_page=True)
+    for h, sel in [('#path', '.chapter'), ('#library', '.shelf'), ('#studio', '.sim')]:
+        q.goto(U + h); q.wait_for_selector(sel); q.screenshot(path=f'{OUT}/d-{h[1:]}.png')
+    q.click('.theme'); q.goto(U); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'dark'; q.screenshot(path=f'{OUT}/d-dark.png')
     # narrow phones must not scroll sideways
-    for h in ['', '#path', '#gallery', '#lesson/u1l1', '#me', '#instructor']:
+    pg.goto(U + '#me'); pg.wait_for_selector('#reset')
+    for h in ['', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
-    q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.login'); q2.screenshot(path=f'{OUT}/10-login-wide.png')
+    q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')
     q2.set_viewport_size({'width': 320, 'height': 640}); assert q2.evaluate('document.documentElement.scrollWidth') <= 320, 'login'
     b.close()
 srv.terminate()

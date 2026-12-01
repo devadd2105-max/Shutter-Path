@@ -1,9 +1,10 @@
 import { simulator, PICS, thirdsHit, tapScene } from './sims.js';
+import { ICONS } from './icons.js';
 import { $, h, esc, shuffle } from './util.js';
 
 /**
  * Plays a list of exercises. A wrong answer comes back at the end until it is answered correctly.
- * opts: { onAnswer(ex, ok) -> false to stop, onDone({firstTry, total}), onQuit() }
+ * opts: { title, onAnswer(ex, ok), onDone({firstTry, total}), onQuit() }
  */
 export function play(root, exercises, opts) {
   const queue = exercises.map((e) => ({ ...e })), total = queue.filter((e) => e.t !== 'info').length;
@@ -14,7 +15,7 @@ export function play(root, exercises, opts) {
     render(ex);
   };
   function render(ex) {
-    root.innerHTML = `<div class="player"><div class="ptop"><button class="x" aria-label="Leave lesson">✕</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${count}" aria-valuenow="${done}"><i style="width:${done / count * 100}%"></i></div><span class="hearts">${opts.hearts ? '♥ ' + opts.hearts() : ''}</span></div>
+    root.innerHTML = `<div class="player"><div class="ptop"><button class="x" aria-label="Leave lesson">${ICONS.close}</button><span class="mono">${esc(opts.title || '')}</span><span class="mono">${Math.min(done + 1, count)} / ${count}</span></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${count}" aria-valuenow="${done}"><i style="width:${done / count * 100}%"></i></div>
     <div class="stage"></div><div class="foot"><div class="fb" aria-live="polite"></div><button class="btn primary" id="go" disabled>Check</button></div></div>`;
     $('.x', root).onclick = opts.onQuit;
     const stage = $('.stage', root), go = $('#go', root), fb = $('.fb', root);
@@ -26,7 +27,7 @@ export function play(root, exercises, opts) {
       stage.append(box); check = () => sel === correct;
     };
     if (ex.t === 'info') {
-      stage.append(h(`<div class="card teach"><span class="tag">Learn</span><h2>${esc(ex.title)}</h2><p>${esc(ex.text)}</p></div>`));
+      stage.append(h(`<div class="card teach"><p class="kicker">Read</p><h2>${esc(ex.title)}</h2><p>${esc(ex.text)}</p></div>`));
       go.textContent = 'Continue'; ready(); go.onclick = () => { done++; next(); }; go.focus(); return;
     }
     stage.append(h(`<h2 class="q">${esc(ex.t === 'tf' ? 'True or false?' : ex.q)}</h2>`));
@@ -70,12 +71,11 @@ export function play(root, exercises, opts) {
       stage.classList.add('locked');
       stage.querySelectorAll('button,input').forEach((b) => { b.disabled = true; });
       if (ok) { if (!ex.retry) firstTry++; done++; } else queue.push({ ...ex, retry: true });
-      const keep = opts.onAnswer(ex, ok);
+      opts.onAnswer(ex, ok);
       fb.className = 'fb ' + (ok ? 'good' : 'bad');
-      fb.innerHTML = `<b>${ok ? 'Nice shot.' : 'Not quite.'}</b> ${!ok && answerText ? `Answer: ${esc(answerText)}. ` : ''}${esc(ex.why || '')}${ex.t === 'match' && !ok ? ' You will see this one again.' : ''}`;
-      const hs = $('.hearts', root); if (opts.hearts) hs.textContent = '♥ ' + opts.hearts();
+      fb.innerHTML = `<b>${ok ? 'Correct.' : 'Not quite.'}</b> ${!ok && answerText ? `Answer: ${esc(answerText)}. ` : ''}${esc(ex.why || '')}${ex.t === 'match' && !ok ? ' You will see this one again.' : ''}`;
       go.disabled = false; go.textContent = 'Continue'; go.focus();
-      go.onclick = keep === false ? opts.onEmpty : next;
+      go.onclick = next;
     };
   }
   next();

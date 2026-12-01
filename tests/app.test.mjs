@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { UNITS, ASSIGNMENTS, LESSON_LIST } from '../js/content.js';
 import * as S from '../js/store.js';
 import * as A from '../js/accounts.js';
+import * as P from '../js/personal.js';
+import { depthOfField, equivalent, shutterText } from '../js/optics.js';
+import { GUIDES } from '../js/library.js';
+import { PHOTOS } from '../js/photos.js';
 import { GOALS, START, stops, PICS, SHUTTERS, APERTURES, ISOS, KELVINS, thirdsHit } from '../js/sims.js';
 import { CHECKS, judge, blocked } from '../js/judge.js';
 import { makeSubmission, readSubmission, readFeedback, makeFeedback } from '../js/review.js';
@@ -36,17 +40,28 @@ test('every simulator task can be solved and does not start solved', () => {
   assert.equal(stops({ ...START, i: START.i + 1 }), 1);
 });
 test('thirds tap accepts crossings only', () => { assert.ok(thirdsHit(0.34, 0.66)); assert.ok(!thirdsHit(0.5, 0.5)); assert.ok(!thirdsHit(0.02, 0.02)); });
-test('streaks, hearts and review scheduling', () => {
+test('streaks and review scheduling', () => {
   const s = S.fresh(), now = new Date(2026, 11, 10, 9).getTime();
   S.addXp(s, 10, now - 2 * S.DAY); S.addXp(s, 10, now - S.DAY);
   assert.equal(S.streak(s, now), 2); S.addXp(s, 10, now); assert.equal(S.streak(s, now), 3); assert.equal(S.streak(s, now + 3 * S.DAY), 0);
-  S.loseHeart(s, now); S.loseHeart(s, now); assert.equal(s.hearts, 3); S.refill(s, now + S.HEART_MS); assert.equal(s.hearts, 4); S.refill(s, now + 99 * S.HEART_MS); assert.equal(s.hearts, 5);
   S.missed(s, 'q', now); assert.deepEqual(S.dueReviews(s, now), ['q']); S.reviewed(s, 'q', true, now); assert.deepEqual(S.dueReviews(s, now), []);
   for (let i = 0; i < 3; i++) S.reviewed(s, 'q', true, now); assert.equal(s.review.q, undefined);
 });
-test('units unlock in order', () => {
-  const s = S.fresh(); assert.ok(S.lessonOpen(s, UNITS, 0, 0)); assert.ok(!S.lessonOpen(s, UNITS, 0, 1)); assert.ok(!S.unitOpen(s, UNITS, 1));
-  for (const l of UNITS[0].lessons) s.done[l.id] = true; assert.ok(S.unitOpen(s, UNITS, 1)); assert.ok(S.workOpen(s, UNITS[0]));
+test('the plan follows experience, time and interests', () => {
+  const s = S.fresh(), now = Date.now();
+  assert.equal(P.queue(s)[0].id, 'u1l1'); assert.equal(P.queue(s).length, LESSON_LIST.length);
+  s.prefs = { level: 'some', minutes: 120, genres: ['macro'] };
+  assert.equal(P.queue(s)[0].id, 'u3l1'); assert.equal(P.queue(s).length, LESSON_LIST.length); assert.equal(P.weekTarget(s), 12);
+  assert.equal(P.ideasFor(s)[0][2], 'macro'); assert.equal(P.ideasFor(S.fresh())[0][2], 'any');
+  s.doneAt = { u1l1: now - 1000, u1l2: now - 8 * S.DAY }; assert.equal(P.weekCount(s, now), 1);
+  s.review = { 'u2l1#1': {}, 'u2l1#2': {}, 'u1l1#1': {}, 'gone#1': {} };
+  assert.deepEqual(P.revisit(s).map((r) => [r.lesson.id, r.n]), [['u2l1', 2], ['u1l1', 1]]);
+});
+test('depth of field and equivalent exposure', () => {
+  const r = depthOfField(50, 2.8, 3, 0.03); // 50 mm, f/2.8, 3 m, full frame
+  assert.ok(Math.abs(r.near - 2.73) < 0.02, r.near); assert.ok(Math.abs(r.far - 3.33) < 0.02, r.far); assert.ok(Math.abs(r.hyperfocal - 29.8) < 0.1);
+  assert.equal(depthOfField(24, 8, 10, 0.03).far, Infinity);
+  assert.deepEqual(equivalent(4, 1 / 250, [2.8, 4, 5.6]).map((x) => shutterText(x.seconds)), ['1/500 s', '1/250 s', '1/125 s']);
 });
 test('assignment checks: blur blocks, missing camera data never does', () => {
   const sharp = evaluate(analyze(landscape({}))), soft = evaluate(analyze(blurImg(landscape({}), 6)));
@@ -81,4 +96,7 @@ test('profiles: sign up, wrong passcode, separate progress, old progress moves o
   await assert.rejects(A.signIn(store, one.id, 'wrong!!')); assert.equal(A.currentUser(store), null);
   await A.signIn(store, one.id, 'secret1'); assert.equal(A.currentUser(store).name, 'Ann');
   A.removeProfile(store, one.id); assert.equal(store.getItem(A.progressKey(one.id)), null);
+});
+test('every unit and field guide has a credited photograph', () => {
+  for (const key of [...UNITS.map((u) => u.id), ...GUIDES.map((g) => g.photo), 'cover']) assert.ok(PHOTOS[key]?.author && PHOTOS[key].licence && PHOTOS[key].page, key);
 });

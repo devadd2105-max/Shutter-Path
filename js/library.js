@@ -1,0 +1,96 @@
+// Reference material: fun facts, field guides, history and glossary.
+export const FACTS = [
+  ['History', 'The oldest surviving camera photograph is Nicéphore Niépce\'s view from a window at Le Gras, made in the 1820s.'],
+  ['History', 'The word "photography" comes from Greek words for light and drawing.'],
+  ['History', 'Daguerre\'s 1838 view of a Paris boulevard includes one of the first people ever photographed: a man who stood still long enough to register.'],
+  ['History', 'Anna Atkins published a book illustrated with photographs in 1843, using blue cyanotype prints of algae.'],
+  ['Colour', 'James Clerk Maxwell\'s team showed a colour photograph in 1861 by combining red, green and blue views of a tartan ribbon.'],
+  ['Motion', 'In the 1870s Eadweard Muybridge used rows of cameras to show that a galloping horse can have all four hooves off the ground.'],
+  ['Business', 'Kodak sold its 1888 camera with the promise "You press the button, we do the rest."'],
+  ['Digital', 'Steve Sasson\'s 1975 digital camera prototype at Kodak recorded about 0.01 megapixels to a cassette tape.'],
+  ['Digital', 'That same 1975 prototype took about 23 seconds to record one black and white image.'],
+  ['Space', '"Earthrise", showing Earth above the Moon\'s horizon, was taken by William Anders on Apollo 8 in 1968.'],
+  ['Space', 'Apollo astronauts left several camera bodies on the Moon to save weight and brought the film home.'],
+  ['Optics', 'The camera obscura, a dark room or box with a small hole, projected images long before anyone could record them.'],
+  ['Optics', 'An f-number is the focal length divided by the width of the aperture as seen from the front. That is why a smaller number means a bigger opening.'],
+  ['Exposure', 'One "stop" always means double or half the light, whether you change shutter speed, aperture or ISO.'],
+  ['Light', 'Late and early sun looks warm because it passes through more atmosphere, which scatters away much of the blue.'],
+];
+export const GUIDES = [
+  { id: 'framing', title: 'Composition and framing', photo: 'u3', intro: 'Choices, not rules. Try one at a time and ask what it does to the picture.', items: [
+    ['Rule of thirds', 'Place the subject or horizon about a third of the way in. It leaves the subject somewhere to look or move.'],
+    ['Centre and symmetry', 'Reflections, doorways and corridors can be strongest dead centre. Check both sides match.'],
+    ['Frame within a frame', 'Shoot through a window, arch or branches. It adds depth and tells the eye where to stop.'],
+    ['Leading lines', 'Roads, rails and shadows can carry the eye to the subject. Make sure they arrive somewhere.'],
+    ['Negative space', 'A large calm area gives the subject room and can suggest scale or quiet.'],
+    ['Fill the frame', 'Move closer until only what matters is left.'],
+    ['Layers', 'Something near, something middle and something far make a flat picture feel deep.'],
+    ['Edges first', 'Run your eye around all four edges before shooting. Most distractions live there.'],
+  ] },
+  { id: 'light', title: 'Light', photo: 'u4', intro: 'Look at direction, hardness and colour before touching a setting.', items: [
+    ['Soft light', 'A large source relative to the subject, such as cloud or a big window, gives gentle shadow edges.'],
+    ['Hard light', 'A small source, such as midday sun or a bare bulb, gives crisp shadows and strong texture.'],
+    ['Front light', 'Even and clear, but it can look flat.'],
+    ['Side light', 'Reveals shape and texture. Try turning a subject beside a window.'],
+    ['Back light', 'Rim light or silhouette. Meter for what you want to keep.'],
+    ['Golden and blue hour', 'Low sun gives warm side light. After sunset the sky turns blue and balances with lamps.'],
+  ] },
+  { id: 'colour', title: 'Colour', photo: 'cover', intro: 'Decide what colour is doing before you decide to keep it.', items: [
+    ['Complementary', 'Opposites on the colour wheel, such as blue and orange, push each other forward.'],
+    ['Analogous', 'Neighbouring hues, such as yellow, orange and red, feel calm and unified.'],
+    ['Triadic', 'Three hues spaced evenly around the wheel. Let one lead.'],
+    ['Split complementary', 'One hue with the two neighbours of its opposite: contrast with less tension.'],
+    ['One accent', 'A small warm shape in a cool frame draws the eye first.'],
+    ['Black and white', 'Remove colour when shape, tone and gesture carry the picture.'],
+  ] },
+  { id: 'settings', title: 'Settings starting points', photo: 'u2', intro: 'Starting points to test, not answers. Light, lens and subject change them.', items: [
+    ['Handheld, still subject', 'Shutter at least 1 / focal length (1/50 s at 50 mm). This covers camera shake, not subject movement.'],
+    ['People moving', 'Begin around 1/250 s and go faster if limbs blur.'],
+    ['Sport and fast action', 'Begin around 1/1000 s and check at full size.'],
+    ['Silky water', 'Try 1/4 s to 2 s on a tripod, then compare.'],
+    ['Portrait', 'A wide aperture softens the background. Keep the near eye sharp.'],
+    ['Landscape', 'Try f/8 to f/11, low ISO, and a tripod when light is low.'],
+    ['Night street', 'Open the aperture, hold a safe shutter speed, then raise ISO as needed.'],
+  ] },
+  { id: 'genres', title: 'Genres', photo: 'u6', intro: 'Each genre asks a different first question.', items: [
+    ['Portrait', 'Is the person comfortable, and where is the light on their face?'],
+    ['Street', 'What is about to happen, and is it respectful to photograph it?'],
+    ['Landscape', 'What is the subject, beyond "a nice view"?'],
+    ['Macro', 'Which plane must be sharp? Depth of field is very thin up close.'],
+    ['Sport', 'Where will the peak moment happen? Be ready there.'],
+    ['Architecture and property', 'Are the vertical lines upright, and is the room tidy?'],
+    ['Events', 'Which moments cannot be repeated? Know them in advance.'],
+  ] },
+  { id: 'ethics', title: 'Editing and ethics', photo: 'u7', intro: 'What you change and whom you photograph are both choices to answer for.', items: [
+    ['Keep the original', 'Edit a copy, or use software that never overwrites the file.'],
+    ['Global before local', 'Set white balance, exposure and contrast before touching small areas.'],
+    ['Say what changed', 'In news and documentary work, adding or removing content misleads.'],
+    ['Consent', 'Ask where you can, especially for close portraits and anyone vulnerable.'],
+    ['Location data', 'Photos can carry where they were taken. Check before sharing.'],
+    ['Credit', 'Do not present another person\'s work, or heavy generation, as your own capture.'],
+  ] },
+];
+export const HISTORY = [
+  ['1820s', 'Niépce records a view from his window.'], ['1839', 'The daguerreotype is announced to the public.'], ['1843', 'Anna Atkins publishes photographic cyanotypes in book form.'],
+  ['1861', 'Maxwell demonstrates three-colour photography.'], ['1878', 'Muybridge photographs a horse in motion.'], ['1888', 'The Kodak camera brings roll film to a wide public.'],
+  ['1925', 'The Leica I helps popularise 35 mm photography.'], ['1935', 'Kodachrome colour film goes on sale.'], ['1975', 'The first self-contained digital camera prototype is built at Kodak.'],
+];
+export const GLOSSARY = [
+  ['Aperture', 'The opening in the lens. Written as an f-number.'], ['Aperture priority', 'You choose aperture; the camera chooses shutter speed.'], ['Back light', 'Light coming from behind the subject.'],
+  ['Bokeh', 'The look of the out-of-focus areas.'], ['Bracketing', 'Taking several frames at different exposures.'], ['Burst', 'Several frames in quick succession.'],
+  ['Colour temperature', 'How warm or cool a light is, measured in kelvin.'], ['Composition', 'How things are arranged in the frame.'], ['Depth of field', 'The range of distances that looks acceptably sharp.'],
+  ['Dynamic range', 'The span between the darkest and brightest detail a camera can hold.'], ['EXIF', 'Information saved inside a photo file, such as settings.'], ['Exposure', 'How bright the recorded picture is.'],
+  ['Exposure compensation', 'Telling an automatic mode to go brighter or darker.'], ['Focal length', 'A lens property, in millimetres, that sets the angle of view with a given sensor.'], ['Golden hour', 'The warm, low sun after sunrise and before sunset.'],
+  ['Highlight clipping', 'Bright areas recorded as pure white with no detail.'], ['Histogram', 'A graph of how many pixels are at each brightness.'], ['ISO', 'The setting that brightens the signal; higher values show more noise.'],
+  ['JPEG', 'A compressed, ready-to-share image file.'], ['Metering', 'How the camera measures light.'], ['Noise', 'Grainy speckles, strongest in dim light.'],
+  ['Prime lens', 'A lens with a single focal length.'], ['RAW', 'A file keeping sensor data for editing.'], ['Rule of thirds', 'A placement guide using a three by three grid.'],
+  ['Shutter speed', 'How long the sensor is exposed.'], ['Stop', 'A doubling or halving of light.'], ['Telephoto', 'A long focal length with a narrow view.'],
+  ['Vignette', 'Darkening toward the corners.'], ['White balance', 'Correcting the colour of the light so whites look neutral.'], ['Wide angle', 'A short focal length with a broad view.'],
+];
+export const IDEAS = [
+  ['One sharp subject', 'First shots', 'any'], ['Look up', 'First shots', 'architecture'], ['Freeze a moving subject', 'Exposure', 'sport'], ['Blur motion on purpose', 'Exposure', 'sport'],
+  ['Same scene, three apertures', 'Exposure', 'portrait'], ['One subject, three compositions', 'Composition', 'any'], ['A frame within the frame', 'Composition', 'street'], ['Lead the eye', 'Composition', 'architecture'],
+  ['Fill it or leave space', 'Composition', 'macro'], ['One subject, two lights', 'Light and colour', 'portrait'], ['Two colour relationships', 'Light and colour', 'landscape'], ['Wide and long', 'Lenses', 'landscape'],
+  ['Five-photo story', 'Genres', 'street'], ['Small world: five close-ups', 'Genres', 'macro'], ['Ten-photo portfolio', 'Advanced', 'any'], ['Critique and reshoot', 'Advanced', 'any'],
+];
+export const GENRES = ['portrait', 'street', 'landscape', 'sport', 'macro', 'architecture'];
