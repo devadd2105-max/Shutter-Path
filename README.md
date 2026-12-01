@@ -6,7 +6,9 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 
 ## What is in it
 - **Today:** a personal dashboard built from your experience, camera, weekly time and interests: next lesson, weekly plan, questions to revisit, next assignment, shot of the day, project ideas and a fun fact.
-- **Journey:** 7 chapters, 22 lessons, nothing locked. Multiple choice, true or false, matching, ordering, tap-the-frame, picture choice and a camera simulator, with spaced review of missed questions.
+- **Daily:** a photo of the day with its story (12 public-domain historic photographs in rotation), Wikimedia Commons' live picture of the day, and a hand-picked, dated list of stories from photography publications (`js/news.js`; update it by hand).
+- **Streak and notifications:** current and longest streak, a month calendar, milestones, an in-app notification list and a downloadable daily calendar reminder. There is no server, so nothing is pushed while the app is closed.
+- **Journey:** 7 chapters, 29 lessons, nothing locked. Multiple choice, true or false, matching, ordering, tap-the-frame, picture choice and a camera simulator, with spaced review of missed questions.
 - **Studio:** a free exposure playground, six challenges, and depth-of-field and equivalent-exposure calculators.
 - **Library:** field guides, project ideas, a searchable glossary, a history timeline, fun facts and photo credits.
 - **Gallery and assignments:** a photo task per chapter, checked on the device with the analysis engine from [Focal](https://github.com/devadd2105-max/Focal) plus camera data.
@@ -22,7 +24,8 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 - Instructor mode has no classes or logins. Files are not signed, so they are not proof of a grade.
 - The simulator and calculators are teaching approximations.
 - Library text was written from general knowledge and has not been checked line by line against sources.
-- Chapter photographs load from Wikimedia Commons and the typeface from Google Fonts, so those services see visitors' requests, and the photographs are missing offline.
+- Chapter photographs and the photo of the day load from Wikimedia Commons (the daily picture through api.wikimedia.org) and the typeface from Google Fonts, so those services see visitors' requests. Offline, the pictures are missing.
+- The publications list is updated by hand, so it ages; the date it was checked is shown in the app.
 - Photos of real cameras have not been tested yet.
 
 ## Run

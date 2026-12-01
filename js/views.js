@@ -11,6 +11,8 @@ import { DRILLS } from './tips.js';
 import { ICONS } from './icons.js';
 import { colourOfDay, PALETTES } from './colours.js';
 import { SHEETS, MASTERS, EDITING, CHECKLIST, masterOfDay } from './study.js';
+import { storyCard, newsItem, fillLive } from './extras.js';
+import { NEWS, NEWS_CHECKED } from './news.js';
 import { $, h, esc } from './util.js';
 
 const two = (n) => String(n).padStart(2, '0');
@@ -101,12 +103,13 @@ export function todayView(root, { state, user, due, onPrefs, fact = Math.floor(D
         <div class="featuretext"><div>${kicker(next ? `Continue · Chapter ${two(next.n + 1)} ${esc(next.unit.title)}` : 'All lessons done')}<h2>${next ? esc(next.title) : 'Keep your eye sharp'}</h2></div>
           <a class="btn primary" href="${next ? `#lesson/${next.id}` : '#review'}">${next ? (done ? 'Resume lesson' : 'Start first lesson') : 'Practise'} ${ICONS.arrow}</a></div></section>
       ${film}
+      ${storyCard()}
       ${state.prefs ? '' : `<section class="setup"><div>${kicker('Make it yours')}<h2>Four questions, then a plan built around you</h2></div><div id="setup"></div></section>`}
       <div class="figures">
         <div><b>${week}<small>/${target}</small></b><span>lessons this week</span>${progress(week, target, 'Weekly goal')}</div>
         <div><b>${done}<small>/${LESSON_LIST.length}</small></b><span>lessons complete</span>${progress(done, LESSON_LIST.length, 'Course')}</div>
         <div><b>${passed}<small>/${UNITS.length}</small></b><span>photo assignments</span>${progress(passed, UNITS.length, 'Assignments')}</div>
-        <div><b>${streak}</b><span>day${streak === 1 ? '' : 's'} in a row</span></div>
+        <div><b>${streak}</b><span><a href="#streak">day${streak === 1 ? '' : 's'} in a row</a></span></div>
       </div>
     </div>
     <aside class="deskside">
@@ -127,6 +130,7 @@ export function todayView(root, { state, user, due, onPrefs, fact = Math.floor(D
     ${section('Project ideas for you', `<ul class="plain">${P.ideasFor(state).map((i) => `<li><b>${i[0]}</b><small>${i[1]}</small></li>`).join('')}</ul>`, more('#library/ideas', 'All ideas'))}
   </div>
   ${section('Your latest frames', photos.length ? `<div class="strip">${photos.map((x) => `<img src="${esc(x.img)}" alt="${esc(x.label)}">`).join('')}</div>` : '<p class="muted">Photos from your assignments will appear here.</p>', more('#gallery', 'Gallery'))}
+  ${section('From the publications', `<div class="headlines">${NEWS.slice(0, 3).map((n) => newsItem(n, false)).join('')}</div><p class="muted">Checked ${new Date(`${NEWS_CHECKED}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.</p>`, more('#daily/news', 'All stories'))}
   ${section('Explore', `<div class="doors">${[['#path', 'Journey', 'Seven chapters from first shots to a portfolio'], ['#studio', 'Studio', 'Camera controls, challenges and calculators'], ['#library', 'Library', 'Field guides, glossary, history and fun facts']].map(([href, t, d]) => `<a href="${href}"><h3>${t}</h3><p>${d}</p>${ICONS.arrow}</a>`).join('')}</div>`)}
   ${user.role === 'instructor' ? section('Instructor desk', '<p>Open your learners\' submission files, score them and send feedback back.</p><a class="btn" href="#instructor">Review submissions</a>') : ''}`;
   if (!state.prefs) $('#setup', root).append(prefsForm(state, onPrefs));
@@ -208,7 +212,7 @@ export function libraryView(root, { tab = 'guides', arg, state }) {
   if (tab === 'glossary') {
     box.innerHTML = '<label class="field">Search the glossary<input id="term" type="search" autocomplete="off"></label><p class="muted" id="count" aria-live="polite"></p><dl class="entries"></dl>';
     const draw = () => {
-      const s = $('#term', box).value.trim().toLowerCase(), hit = GLOSSARY.filter(([t, d]) => `${t} ${d}`.toLowerCase().includes(s));
+      const s = $('#term', box).value.trim().toLowerCase(), hit = GLOSSARY.filter(([t, d]) => `${t} ${d}`.toLowerCase().includes(s)).sort((a, b) => a[0].localeCompare(b[0]));
       $('.entries', box).innerHTML = hit.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
       $('#count', box).textContent = hit.length ? `${hit.length} term${hit.length > 1 ? 's' : ''}` : 'No term matches that.';
     };

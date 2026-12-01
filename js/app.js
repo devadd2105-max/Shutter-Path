@@ -7,6 +7,8 @@ import * as A from './accounts.js';
 import { loginView, todayView, journeyView, studioView, libraryView, galleryView, profileView } from './views.js';
 import { queue } from './personal.js';
 import { founderView } from './founder.js';
+import { dailyView, streakView, inboxView } from './extras.js';
+import { notices, unread } from './notify.js';
 import { $, h, esc, shuffle, download } from './util.js';
 
 const storage = (() => { try { localStorage.getItem('x'); return localStorage; } catch { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; } }; } })();
@@ -34,7 +36,16 @@ function header() {
   document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === page));
   $('[data-nav=instructor]').hidden = user?.role !== 'instructor';
   $('#avatar').textContent = (user?.name || '?').slice(0, 1).toUpperCase();
+  for (const id of ['#streakchip', '#bell', '#avatar']) $(id).hidden = !user;
+  if (!user) return;
+  const streak = S.streak(state), count = unread(state, notices(state, { due: dueCount() })).length;
+  $('#streakchip b').textContent = streak;
+  $('#streakchip').setAttribute('aria-label', `Streak: ${streak} day${streak === 1 ? '' : 's'}`);
+  $('#streakchip').classList.toggle('lit', !!state.days[S.dayKey(Date.now())]);
+  $('#badge').textContent = count; $('#badge').hidden = !count;
+  $('#bell').setAttribute('aria-label', `Notifications: ${count} unread`);
 }
+const dueCount = () => S.dueReviews(state).filter(exById).length;
 
 /* -------------------------------------------------------------- lessons */
 function results(title, lines, extra = '') {
@@ -160,11 +171,14 @@ function route() {
   header();
   const sub = location.hash.slice(1).split('/')[2];
   const onPrefs = (p) => { state.prefs = p; persist(); toast('Your plan is saved.'); route(); };
-  const today = () => todayView(view, { state, user, due: S.dueReviews(state).filter(exById).length, onPrefs });
+  const today = () => todayView(view, { state, user, due: dueCount(), onPrefs });
   ({
     lesson: () => runLesson(arg), review: runReview, assign: () => assignment(arg), instructor,
     path: () => journeyView(view, { state, focus: arg }), studio: () => studioView(view, { tab: arg, arg: sub }),
     library: () => libraryView(view, { tab: arg, arg: sub, state }), gallery: () => galleryView(view, { state }),
+    daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
+    streak: () => streakView(view, { state }),
+    inbox: () => { const draw = () => { inboxView(view, { state, due: dueCount(), persist, framed, toast, refresh: () => { draw(); header(); } }); }; draw(); },
     me: () => profileView(view, { state, user, onPrefs, onLeave: leave, onReset: () => { state = S.fresh(); persist(); go(''); } }),
   }[page] || today)();
 }

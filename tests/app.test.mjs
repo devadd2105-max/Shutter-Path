@@ -11,6 +11,9 @@ import { PHOTOS } from '../js/photos.js';
 import { GOALS, START, stops, PICS, SHUTTERS, APERTURES, ISOS, KELVINS, thirdsHit } from '../js/sims.js';
 import { CHECKS, judge, blocked } from '../js/judge.js';
 import { makeSubmission, readSubmission, readFeedback, makeFeedback } from '../js/review.js';
+import { STORIES, storyOfDay, parsePicture, commonsSrc } from '../js/daily.js';
+import { NEWS, NEWS_CHECKED, PUBLICATIONS } from '../js/news.js';
+import { notices, unread, reminderIcs } from '../js/notify.js';
 import { analyze } from '../js/focal/analyze.js';
 import { evaluate } from '../js/focal/checks.js';
 import { landscape, blurImg } from '../js/focal/scenes.js';
@@ -105,4 +108,43 @@ test('colour of the day changes daily and holds through the day', () => {
   assert.equal(colourOfDay(new Date(2026, 11, 1, 0, 5)), colourOfDay(new Date(2026, 11, 1, 23, 55)));
   assert.notEqual(colourOfDay(new Date(2026, 11, 1)), colourOfDay(new Date(2026, 11, 2)));
   for (const p of PALETTES) assert.ok(p.name && p.task && p.colours.length === 4 && p.colours.every(([n, h]) => n && /^#[0-9a-f]{6}$/.test(h)), p.name);
+});
+test('photo of the day: complete stories, rotating daily', () => {
+  assert.equal(storyOfDay(new Date(2026, 11, 1, 0, 5)), storyOfDay(new Date(2026, 11, 1, 23, 55)));
+  assert.notEqual(storyOfDay(new Date(2026, 11, 1)), storyOfDay(new Date(2026, 11, 2)));
+  for (const p of STORIES) assert.ok(p.file && p.title && /^\d{4}$/.test(p.year) && p.who && p.story && p.look, p.title);
+  assert.ok(commonsSrc('A b.jpg', 640).endsWith('A%20b.jpg?width=640'));
+});
+test('the live picture needs Wikimedia addresses and a licence', () => {
+  const image = { thumbnail: { source: 'https://upload.wikimedia.org/a.jpg' }, file_page: 'https://commons.wikimedia.org/wiki/File:A.jpg', artist: { text: '<i>Ann</i>' }, license: { type: 'CC0', url: 'javascript:alert(1)' } };
+  const pic = parsePicture({ image }); assert.equal(pic.artist, 'Ann'); assert.equal(pic.licenceUrl, '');
+  assert.equal(parsePicture({}), null);
+  assert.equal(parsePicture({ image: { ...image, thumbnail: { source: 'https://evil.example/a.jpg' } } }), null);
+  assert.equal(parsePicture({ image: { ...image, license: {} } }), null);
+});
+test('news entries are dated, linked and not newer than the check date', () => {
+  for (const n of NEWS) assert.ok(n.title && n.summary && n.from && n.url.startsWith('https://') && n.date <= NEWS_CHECKED, n.title);
+  assert.deepEqual([...NEWS].sort((a, b) => b.date.localeCompare(a.date)).map((n) => n.url), NEWS.map((n) => n.url));
+  for (const [, , url] of PUBLICATIONS) assert.ok(url.startsWith('https://'));
+});
+test('longest streak and calendar', () => {
+  const s = S.fresh(), at = (d, m = 10) => new Date(2026, m, d, 12).getTime();
+  assert.equal(S.longestStreak(s), 0);
+  for (const t of [at(30, 9), at(31, 9), at(1), at(2), at(9)]) S.addXp(s, 1, t); // runs across a month boundary
+  assert.equal(S.longestStreak(s), 4);
+  const cells = S.monthCells(s, 2026, 10);
+  assert.equal(cells.indexOf(cells.find((c) => c)), 6); // 1 November 2026 is a Sunday
+  assert.equal(cells.filter((c) => c?.active).length, 3);
+});
+test('notifications follow progress and the reminder file repeats daily', () => {
+  const s = S.fresh(), now = new Date(2026, 11, 10, 9).getTime(), ids = () => notices(s, { now }).map((n) => n.id.split(':')[0]);
+  assert.deepEqual(ids(), ['photo', 'news']);
+  S.addXp(s, 10, now - S.DAY); assert.ok(ids().includes('streak'));
+  S.addXp(s, 10, now); assert.ok(!ids().includes('streak'));
+  for (const l of UNITS[0].lessons) s.done[l.id] = true; assert.ok(ids().includes('assign'));
+  assert.ok(notices(s, { now, due: 2 }).some((n) => n.title === '2 questions ready to revisit'));
+  const list = notices(s, { now }); s.seen[list[0].id] = 1; assert.equal(unread(s, list).length, list.length - 1);
+  const ics = reminderIcs('07:30', 'https://example.test/', new Date(now));
+  assert.ok(ics.includes('DTSTART:20261210T073000\r\n') && ics.includes('RRULE:FREQ=DAILY'));
+  assert.throws(() => reminderIcs('25:00', 'x'));
 });

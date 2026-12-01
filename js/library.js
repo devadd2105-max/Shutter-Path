@@ -1,5 +1,13 @@
 // Reference material: fun facts, field guides, history and glossary.
 export const FACTS = [
+  ['History', 'In 1861 a tartan ribbon photographed through red, green and blue filters was used to demonstrate colour photography.'],
+  ['History', 'Hippolyte Bayard showed photographs to the public in June 1839, before the daguerreotype process was published that August.'],
+  ['History', 'The first Polaroid instant camera, the Land Camera Model 95, went on sale on 26 November 1948.'],
+  ['Science', 'Doubling your distance from a small light source leaves about a quarter of the light.'],
+  ['Science', 'Most digital sensors have twice as many green filters as red or blue ones, in a Bayer pattern.'],
+  ['Science', 'An f-number is the focal length divided by the diameter of the lens opening as seen from the front.'],
+  ['Language', 'The word "snapshot" came from hunting, where it meant a quick shot taken without careful aim.'],
+  ['Space', 'The 1972 Blue Marble photograph was taken from about 29,400 kilometres away.'],
   ['History', 'The oldest surviving camera photograph is Nicéphore Niépce\'s view from a window at Le Gras, made in the 1820s.'],
   ['History', 'The word "photography" comes from Greek words for light and drawing.'],
   ['History', 'Daguerre\'s 1838 view of a Paris boulevard includes one of the first people ever photographed: a man who stood still long enough to register.'],
@@ -76,6 +84,19 @@ export const HISTORY = [
   ['1925', 'The Leica I helps popularise 35 mm photography.'], ['1935', 'Kodachrome colour film goes on sale.'], ['1975', 'The first self-contained digital camera prototype is built at Kodak.'],
 ];
 export const GLOSSARY = [
+  ['Ambient light', 'The light already in the scene.'],
+  ['Aspect ratio', 'The proportion of width to height, such as 3:2.'],
+  ['Back-button focus', 'Starting autofocus with a rear button instead of the shutter button.'],
+  ['Chromatic aberration', 'Coloured fringes along high-contrast edges.'],
+  ['Contact sheet', 'Small views of many frames side by side, used for choosing.'],
+  ['Diffraction', 'Softening caused by very small apertures.'],
+  ['Fill light', 'Light added to lift shadows.'],
+  ['Flare', 'Light scattering inside the lens, lowering contrast or adding shapes.'],
+  ['Hyperfocal distance', 'The focus distance that gives the greatest depth of field out to infinity.'],
+  ['Key light', 'The main light shaping the subject.'],
+  ['Neutral density filter', 'A filter that removes light without aiming to change colour.'],
+  ['Panning', 'Following a moving subject with the camera during the exposure.'],
+  ['Vignetting', 'Darkening towards the corners.'],
   ['Aperture', 'The opening in the lens. Written as an f-number.'], ['Aperture priority', 'You choose aperture; the camera chooses shutter speed.'], ['Back light', 'Light coming from behind the subject.'],
   ['Bokeh', 'The look of the out-of-focus areas.'], ['Bracketing', 'Taking several frames at different exposures.'], ['Burst', 'Several frames in quick succession.'],
   ['Colour temperature', 'How warm or cool a light is, measured in kelvin.'], ['Composition', 'How things are arranged in the frame.'], ['Depth of field', 'The range of distances that looks acceptably sharp.'],

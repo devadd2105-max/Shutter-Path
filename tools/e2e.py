@@ -54,6 +54,27 @@ with sync_playwright() as p:
     assert 'All set' in pg.inner_text('.verdict')
     # the logo opens the founder page
     pg.goto(U); pg.wait_for_selector('.feature'); pg.click('.brand'); pg.wait_for_selector('.founder'); assert 'Deva' in pg.inner_text('.founder h1'); pg.screenshot(path=f'{OUT}/f-founder.png', full_page=True)
+    # streak, notifications and the daily journal
+    pg.goto(U); pg.wait_for_selector('.potd'); assert pg.inner_text('#streakchip').strip() == '0' and int(pg.inner_text('#badge')) >= 2
+    assert len(pg.query_selector_all('.headlines article')) == 3
+    pg.goto(U + '#inbox'); pg.wait_for_selector('.notices li'); pg.screenshot(path=f'{OUT}/n-inbox.png', full_page=True)
+    with pg.expect_download() as d: pg.click('#ics')
+    d.value.save_as(f'{OUT}/r.ics'); ics = open(f'{OUT}/r.ics', newline='').read(); assert 'RRULE:FREQ=DAILY' in ics and 'T190000' in ics and '\r\n' in ics
+    pg.click('#allread'); pg.wait_for_function("document.querySelector('#badge').hidden")
+    pg.reload(); pg.wait_for_selector('.notices li.read'); assert not pg.is_visible('#badge'), 'read state persists'
+    pg.goto(U + '#streak'); pg.wait_for_selector('.calendar'); title = pg.inner_text('.calhead h2'); assert pg.is_disabled('#next'); pg.click('#prev'); assert pg.inner_text('.calhead h2') != title; pg.screenshot(path=f'{OUT}/n-streak.png', full_page=True)
+    # the live picture: a stubbed feed (success) and a failing one
+    import base64 as b64
+    png = b64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+    feed = {'image': {'thumbnail': {'source': 'https://upload.wikimedia.org/x.png'}, 'file_page': 'https://commons.wikimedia.org/wiki/File:X.png', 'artist': {'text': '<b>Test Artist</b>'}, 'license': {'type': 'CC BY-SA 4.0', 'url': 'https://creativecommons.org/licenses/by-sa/4.0'}, 'description': {'text': 'A test lake'}}}
+    pg.route('**/upload.wikimedia.org/**', lambda r: r.fulfill(body=png, content_type='image/png'))
+    pg.route('**/api.wikimedia.org/**', lambda r: r.fulfill(status=500, body=''))
+    pg.goto(U + '#daily'); pg.wait_for_function("document.querySelector('#live')?.textContent.includes('could not be loaded')")
+    pg.unroute('**/api.wikimedia.org/**'); pg.route('**/api.wikimedia.org/**', lambda r: r.fulfill(body=json.dumps(feed), content_type='application/json', headers={'access-control-allow-origin': '*'}))
+    pg.reload(); pg.wait_for_selector('#live img'); t = pg.inner_text('#live'); assert 'Test Artist' in t and 'CC BY-SA 4.0' in t and 'A test lake' in t
+    pg.screenshot(path=f'{OUT}/n-daily.png', full_page=True)
+    pg.goto(U + '#daily/archive'); pg.wait_for_selector('.archive article'); assert len(pg.query_selector_all('.archive article')) == 12
+    pg.goto(U + '#daily/news'); pg.wait_for_selector('.newslist article'); assert len(pg.query_selector_all('.newslist article')) == 6
     # library sections
     for tab, sel in [('guides', '.shelf a'), ('guides/light', '.entries dt'), ('ideas', '.index li'), ('glossary', '.entries dt'), ('history', '.timeline li'), ('facts', '.facts article'), ('sheets', '.sheets article'), ('editing', '.index li'), ('masters', '.sheets article'), ('colour', '.sheets .swatches'), ('credits', '.plain li')]:
         pg.goto(U + '#library/' + tab); pg.wait_for_selector(sel); pg.screenshot(path=f"{OUT}/l-{tab.replace('/', '-')}.png")
@@ -68,6 +89,8 @@ with sync_playwright() as p:
             kinds.add(pg.evaluate(SOLVE))
         assert 'Lesson complete' in pg.inner_text('#view'), lid
     print('lessons', len(ids), 'kinds', sorted(kinds))
+    pg.goto(U + '#streak'); pg.wait_for_selector('.calendar'); assert pg.inner_text('#streakchip').strip() == '1' and pg.query_selector('.day.on.today')
+    pg.screenshot(path=f'{OUT}/n-streak-done.png', full_page=True)
     # a wrong answer is explained and comes back for revision
     pg.goto(U + '#lesson/u1l1'); pg.wait_for_selector('.teach'); pg.click('#go'); pg.locator('.choice', has_text='The lens').first.click(); pg.click('#go')
     assert pg.query_selector('.fb.bad'); pg.screenshot(path=f'{OUT}/3-wrong.png')
@@ -96,7 +119,7 @@ with sync_playwright() as p:
     pg.fill('#pass', 'nope-nope'); pg.click('[type=submit]'); pg.wait_for_function("document.querySelector('.error').textContent.includes('Wrong')")
     pg.fill('#pass', 'lens-cap-9'); pg.click('[type=submit]'); pg.wait_for_selector('.frame')
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
-    pg.click('#reset'); pg.click('#reset'); pg.wait_for_selector('.setup'); assert '0/22' in pg.inner_text('.figures').replace('\n', '')
+    pg.click('#reset'); pg.click('#reset'); pg.wait_for_selector('.setup'); assert f'0/{len(ids)}' in pg.inner_text('.figures').replace('\n', '')
     # dark mode and a desktop-wide visitor
     ctx2 = b.new_context(viewport={'width': 1280, 'height': 850}); q = ctx2.new_page(); q.on('pageerror', lambda e: errors.append(str(e)))
     q.goto(U); q.click('#guest'); q.wait_for_selector('.feature'); q.screenshot(path=f'{OUT}/d-today.png', full_page=True)
@@ -106,7 +129,7 @@ with sync_playwright() as p:
     q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'light'; q.screenshot(path=f'{OUT}/d-light.png', full_page=True); q.click('.theme')
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
-    for h in ['', '#founder', '#library/sheets', '#library/colour', '#studio/checklist', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
+    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/colour', '#studio/checklist', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
     q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.click('.authcard .biglogo'); q2.wait_for_selector('.founder'); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')

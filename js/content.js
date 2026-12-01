@@ -37,6 +37,13 @@ export const UNITS = [
     tf('A RAW file usually needs processing before it looks finished.', true, 'It is raw material, not the final print.'),
     tf('Sharpening in an editor can fully rescue a badly missed focus.', false, 'Sharpening boosts edge contrast; it cannot recreate detail that was never recorded.'),
   ]),
+  L('u1l4', 'Before and after a shoot', [
+    info('Get ready', 'Charge the battery, clear the card only after your files are copied, wipe the lens and set the mode and ISO you expect to start with.'),
+    mc('Yesterday you shot at night. Which setting should you reset first this sunny morning?', 'ISO, back to a low value', ['The date and time', 'The strap length', 'The file names'], 'A forgotten high ISO adds noise to a whole day of pictures.'),
+    tf('You should format a memory card before checking that its photos are copied.', false, 'Formatting removes access to the files. Copy and check first.'),
+    order('Put the end-of-day routine in order', ['Copy the files', 'Check they open', 'Back them up', 'Format the card'], 'Never erase until two good copies exist.'),
+    mc('Your lens has a fingerprint on the front. Best fix:', 'A blower, then a clean microfibre cloth', ['Your shirt', 'A dry tissue pressed hard', 'Kitchen cleaner'], 'Remove grit first so you do not drag it across the glass.'),
+  ]),
 ]},
 { id: 'u2', title: 'Exposure', blurb: 'Aperture, shutter, ISO and metering', colour: '#3a6ea5', lessons: [
   L('u2l1', 'Aperture', [
@@ -72,6 +79,13 @@ export const UNITS = [
     mc('A performer under a spotlight on a dark stage. Which metering helps?', 'Spot, on the face', ['Whole frame', 'No metering', 'Meter the curtain'], 'Otherwise the dark background fools the meter into overexposing.'),
     tf('A histogram piled hard against the right edge suggests clipped highlights.', true, 'Pure white holds no detail.'),
   ]),
+  L('u2l5', 'Reading the histogram', [
+    info('A graph of brightness', 'The histogram counts pixels from black on the left to white on the right. It does not say whether a picture is good, only where its tones sit.'),
+    mc('A tall spike pressed against the left edge usually means:', 'Shadows have lost detail', ['Highlights are clipped', 'The photo is out of focus', 'The white balance is wrong'], 'Pixels stacked at the edge are pure black.'),
+    mc('A night scene with a few street lamps will mostly show tones:', 'Towards the left', ['Towards the right', 'Exactly in the middle', 'Evenly everywhere'], 'A dark scene should read as dark.'),
+    tf('Every well exposed photo has a histogram shaped like a hill in the middle.', false, 'Snow sits right, night sits left. The scene decides.'),
+    match('Match the warning to the fix', [['Highlights clipped', 'Less exposure'], ['Shadows crushed', 'More exposure or fill light'], ['Both ends clipped', 'Reduce contrast or bracket']]),
+  ]),
 ]},
 { id: 'u3', title: 'Composition', blurb: 'Arrange the frame so the eye knows where to go', colour: '#004e98', lessons: [
   L('u3l1', 'Placing the subject', [
@@ -99,6 +113,13 @@ export const UNITS = [
     mc('Groups of how many often look more natural?', 'Three', ['Two', 'Four', 'Six'], 'The rule of odds, a guideline.'),
     mc('Your picture has no clear subject. Best first fix?', 'Move closer and simplify', ['Add a filter', 'Raise ISO', 'Save as a bigger file'], 'Decide what the photo is about, then remove the rest.'),
   ]),
+  L('u3l4', 'Edges and backgrounds', [
+    info('Check the border', 'Run your eye around all four edges before pressing. Half objects and bright patches near the edge pull attention out of the picture.'),
+    mc('A pole seems to grow out of your friend’s head. The easiest fix is to:', 'Move yourself a step sideways', ['Raise the ISO', 'Use a longer shutter', 'Change the file format'], 'A small change of position separates subject and background.'),
+    tf('A bright spot near the edge of a frame can pull the eye away from the subject.', true, 'The eye goes to brightness and contrast.'),
+    mc('Where should you avoid cropping a person?', 'Right at a joint such as a knee or wrist', ['Mid thigh', 'Mid upper arm', 'At the waist'], 'A cut at a joint looks like a missing limb.'),
+    tf('Filling the frame is one way to remove a distracting background.', true, 'Less background means fewer distractions.'),
+  ]),
 ]},
 { id: 'u4', title: 'Light and colour', blurb: 'Direction, quality and white balance', colour: '#3a6ea5', lessons: [
   L('u4l1', 'Quality of light', [
@@ -124,6 +145,13 @@ export const UNITS = [
     tf('A small bright colour in a muted scene tends to draw the eye.', true, 'Contrast attracts attention.'),
     tf('Black and white can rescue a distracting colour clash.', true, 'Removing colour removes the clash, though tonal clutter remains.'),
   ]),
+  L('u4l4', 'Shaping the light you have', [
+    info('Move light without buying any', 'A white wall or card bounces light into shadows. A dark surface takes light away. A thin curtain turns hard sun into soft light.'),
+    mc('One side of a face by a window is too dark. What can you add on that side?', 'A white card to bounce light back', ['A black cloth', 'A second subject', 'A lens cap'], 'The card reflects window light into the shadow.'),
+    mc('To deepen shadows for a moodier portrait, place near the shadow side:', 'A black surface', ['A white surface', 'A mirror', 'A lamp'], 'This is often called negative fill.'),
+    tf('A thin white curtain makes direct sunlight softer.', true, 'The curtain becomes a larger source.'),
+    match('Match the tool to its job', [['White card', 'Fills shadows gently'], ['Black card', 'Adds contrast'], ['Thin curtain', 'Diffuses hard sun']]),
+  ]),
 ]},
 { id: 'u5', title: 'Lenses and pro gear', blurb: 'Focal length, depth of field, sensors and kit', colour: '#004e98', lessons: [
   L('u5l1', 'Focal length', [
@@ -148,6 +176,13 @@ export const UNITS = [
     tf('More megapixels always means a better photo.', false, 'Light, focus, timing and composition matter far more.'),
     mc('What should you use to remove dust from a sensor first?', 'A hand blower, following the camera manual', ['Your shirt', 'Compressed air from a can', 'A wet tissue'], 'Cans can spray residue; cloth can scratch.'),
   ]),
+  L('u5l4', 'Supports and filters', [
+    info('Three useful extras', 'A tripod holds still for long exposures. A polarising filter cuts some reflections. A neutral density filter darkens the view so you can use slower shutter speeds.'),
+    mc('You want to cut glare on a pond surface. Which filter?', 'Polarising', ['Neutral density', 'None can help', 'A soft focus filter'], 'Turn it while watching the reflection change.'),
+    mc('You want silky water in bright sun and the picture is too bright even at ISO 100 and f/16. Add:', 'A neutral density filter', ['A flash', 'A wider lens', 'More ISO'], 'It removes light so the shutter can stay open longer.'),
+    tf('On a tripod, a two second timer or a remote helps avoid shake from your finger.', true, 'The camera settles before the shutter opens.'),
+    tf('A polarising filter removes reflections from bare metal completely.', false, 'It works on many reflections from glass and water, but not those from bare metal.'),
+  ]),
 ]},
 { id: 'u6', title: 'Genres', blurb: 'Portrait, street, sport, landscape and macro', colour: '#3a6ea5', lessons: [
   L('u6l1', 'Portraits and events', [
@@ -171,6 +206,13 @@ export const UNITS = [
     mc('In close-up photography, depth of field is:', 'Very shallow', ['Very deep', 'The same as for landscapes', 'Infinite'], 'Focusing close narrows it greatly.'),
     mc('Wind keeps moving the flower. Try:', 'A faster shutter and a burst', ['A 2 s exposure', 'Closing your eyes', 'f/32 and 1/4 s'], 'Take several and keep the sharp one.'),
   ]),
+  L('u6l4', 'Food and places', [
+    info('Close to home', 'Food likes window light from the side or behind. Interiors and buildings like a level camera so that upright lines stay upright.'),
+    mc('A good first light for a bowl of noodles is:', 'Window light from the side or behind', ['Direct on-camera flash', 'A green sign', 'Only the phone torch from the front'], 'Side and back light show texture and steam.'),
+    mc('Tall walls lean inward in your photo of a building. What helps?', 'Keep the camera level and step back', ['Tilt further up', 'Stand closer with a wider lens', 'Raise the ISO'], 'Tilting the camera makes upright lines converge.'),
+    tf('A flat lay is shot from directly above.', true, 'The camera faces straight down.'),
+    mc('Steam shows up best against:', 'A darker background', ['A bright white wall', 'The sky at noon', 'Another cloud of steam'], 'Pale steam needs contrast behind it.'),
+  ]),
 ]},
 { id: 'u7', title: 'Advanced craft', blurb: 'Flash, editing, workflow, ethics and portfolio', colour: '#004e98', lessons: [
   L('u7l1', 'Flash and studio', [
@@ -193,6 +235,13 @@ export const UNITS = [
     tf('Adding or removing things in a news photo is acceptable if it looks nicer.', false, 'It misleads viewers.'),
     tf('The person who takes a photo may not be free to use it commercially without permission from people in it.', true, 'Commercial use often needs a model release; check the rules that apply.'),
     mc('A strong portfolio is:', 'A small, consistent set of your best work', ['Every photo you ever took', 'Ten versions of one shot', 'Other people\'s photos'], 'Edit hard. The weakest picture lowers the whole set.'),
+  ]),
+  L('u7l4', 'Projects and sequencing', [
+    info('From single shots to a story', 'A project asks one question over weeks. Vary distance: a wide frame for place, medium frames for action, close frames for detail. Then edit and order them.'),
+    match('Match the frame to its job in a story', [['Wide', 'Shows where we are'], ['Medium', 'Shows what is happening'], ['Close', 'Shows a telling detail']]),
+    mc('Two of your pictures say the same thing. In the final set you should:', 'Keep the stronger one', ['Keep both for length', 'Add a third like them', 'Delete the whole set'], 'Repetition weakens a sequence.'),
+    tf('A caption should state only what you know to be true.', true, 'Do not guess names, places or reasons.'),
+    order('Put the project steps in order', ['Choose a question', 'Shoot over several visits', 'Select the strongest', 'Arrange and caption'], 'Selection comes after you have enough to choose from.'),
   ]),
 ]},
 ];
