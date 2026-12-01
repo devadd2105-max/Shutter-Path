@@ -235,3 +235,15 @@ body.playing .foot-site,body.out .foot-site{display:none}
 .notices{list-style:none;padding:0;max-width:720px}.notices li{border-bottom:1px solid var(--line)}.notices a{display:block;padding:14px 0 14px 18px;text-decoration:none;position:relative}.notices a::before{content:'';position:absolute;left:0;top:22px;width:8px;height:8px;border-radius:50%;background:var(--orange)}.notices small{display:block;color:var(--muted)}.notices .read{opacity:.6}.notices .read a::before{background:var(--line)}
 @media (max-width:700px){.potd{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:420px){.top{gap:8px}.tools{gap:6px}}
+
+/* photographers, outlined by genre */
+.genrejump{font:600 .88rem var(--body);color:var(--ink);background:transparent;border:2px solid var(--g);border-radius:99px;padding:7px 14px;cursor:pointer}
+.genre{border:2px solid var(--g);border-radius:12px;padding:18px;margin:22px 0;scroll-margin-top:150px}.genre h2{font-size:1.5rem;font-weight:300;border-left:6px solid var(--g);padding-left:12px}
+.masters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.master{display:flex;flex-direction:column;border:1px solid var(--g);border-radius:8px;padding:16px;min-width:0}.master header{display:flex;gap:12px;align-items:center;margin-bottom:12px}.master h3{margin:0;font-size:1.15rem}.master header p{margin:0}
+.monogram{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--g);font-weight:300;font-size:1.2rem}
+.work{margin:0 0 12px}.work img{display:block;width:100%;height:230px;object-fit:contain;background:#0c0c0d}.work figcaption{font-size:.75rem;color:var(--muted);padding-top:4px}
+.work.held,.work.missing{min-height:150px;display:grid;place-items:center;text-align:center;border:1px dashed var(--line);border-radius:6px;padding:16px;color:var(--muted);font-size:.9rem}.work.held p{margin:0}
+.master .label{margin:0 0 2px;color:var(--muted)}.worktitle{font-size:1.1rem;font-weight:600}
+.masterlinks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:auto 0 0;font-size:.9rem}
+.work.missing::before{content:'Picture unavailable offline'}

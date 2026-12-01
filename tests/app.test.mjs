@@ -14,6 +14,7 @@ import { makeSubmission, readSubmission, readFeedback, makeFeedback } from '../j
 import { STORIES, storyOfDay, parsePicture, commonsSrc } from '../js/daily.js';
 import { NEWS, NEWS_CHECKED, PUBLICATIONS } from '../js/news.js';
 import { notices, unread, reminderIcs } from '../js/notify.js';
+import { MASTERS, GENRE_GROUPS, ageAt } from '../js/study.js';
 import { analyze } from '../js/focal/analyze.js';
 import { evaluate } from '../js/focal/checks.js';
 import { landscape, blurImg } from '../js/focal/scenes.js';
@@ -147,4 +148,10 @@ test('notifications follow progress and the reminder file repeats daily', () => 
   const ics = reminderIcs('07:30', 'https://example.test/', new Date(now));
   assert.ok(ics.includes('DTSTART:20261210T073000\r\n') && ics.includes('RRULE:FREQ=DAILY'));
   assert.throws(() => reminderIcs('25:00', 'x'));
+});
+test('every photographer has a genre, correct years and a signature work', () => {
+  const genres = GENRE_GROUPS.map((g) => g[0]);
+  for (const m of MASTERS) { assert.ok(genres.includes(m[3]) && m[6] && m[9], m[0]); assert.ok(ageAt(m[4], m[5]) > 30, m[0]); }
+  for (const g of genres) assert.ok(MASTERS.some((m) => m[3] === g), g);
+  assert.equal(ageAt('1912-11-30', '2006-03-07'), 93); assert.equal(ageAt('1923-12-03', '2013-11-26'), 89); assert.equal(ageAt('1931-10-08', '2016-10-08'), 85);
 });

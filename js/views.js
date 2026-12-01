@@ -10,7 +10,8 @@ import { simulator, GOALS } from './sims.js';
 import { DRILLS } from './tips.js';
 import { ICONS } from './icons.js';
 import { colourOfDay, PALETTES } from './colours.js';
-import { SHEETS, MASTERS, EDITING, CHECKLIST, masterOfDay } from './study.js';
+import { SHEETS, MASTERS, GENRE_GROUPS, ageAt, EDITING, CHECKLIST, masterOfDay } from './study.js';
+import { commonsSrc, commonsPage } from './daily.js';
 import { storyCard, newsItem, fillLive } from './extras.js';
 import { NEWS, NEWS_CHECKED } from './news.js';
 import { $, h, esc } from './util.js';
@@ -203,7 +204,7 @@ export function libraryView(root, { tab = 'guides', arg, state }) {
   }
   if (tab === 'sheets') box.innerHTML = `<p class="muted">Places to start, then adjust to the light in front of you.</p><div class="sheets">${SHEETS.map(([n, a, s, i, t]) => `<article class="panel"><h2>${n}</h2><dl><dt>Aperture</dt><dd>${a}</dd><dt>Shutter</dt><dd>${s}</dd><dt>ISO</dt><dd>${i}</dd></dl><p>${t}</p></article>`).join('')}</div>`;
   if (tab === 'editing') box.innerHTML = `<p class="lead">A calm order for a basic edit in Lightroom or similar.</p><ol class="index">${EDITING.map(([t, d], i) => `<li><div><span class="num">${two(i + 1)}</span><span><b>${t}</b><small>${d}</small></span></div></li>`).join('')}</ol>`;
-  if (tab === 'masters') box.innerHTML = `<div class="sheets">${MASTERS.map(([n, k, t]) => `<article class="panel"><h2>${n}</h2><p>${k}</p><p class="muted">Try: ${t}</p></article>`).join('')}</div>`;
+  if (tab === 'masters') box.innerHTML = mastersPage();
   if (tab === 'colour') box.innerHTML = `<p class="muted">Every palette in the colour of the day rotation.</p><div class="sheets">${PALETTES.map(colourCard).join('')}</div>`;
   if (tab === 'ideas') {
     const mine = P.prefs(state).genres;
@@ -220,8 +221,26 @@ export function libraryView(root, { tab = 'guides', arg, state }) {
   }
   if (tab === 'history') box.innerHTML = `<ol class="timeline">${HISTORY.map(([y, t]) => `<li><b>${y}</b><p>${t}</p></li>`).join('')}</ol>`;
   if (tab === 'facts') box.innerHTML = `<div class="facts">${FACTS.map(([c, t]) => `<article>${kicker(c)}<p class="serif">${esc(t)}</p></article>`).join('')}</div>`;
+  box.querySelectorAll('[data-jump]').forEach((j) => { j.onclick = () => $(`#genre-${j.dataset.jump}`, box).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if (tab === 'credits') box.innerHTML = `<ul class="plain">${credits()}</ul>`;
 }
+
+const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+const wiki = (page) => `https://en.wikipedia.org/wiki/${page}`;
+function masterCard([name, known, tryThis, , born, died, work, year, file, reading]) {
+  const initials = name.split(' ').filter((w, i, a) => i === 0 || i === a.length - 1).map((w) => w[0]).join('');
+  const title = `${work}${year ? `, ${year}` : ''}`;
+  return `<article class="master panel">
+    <header><span class="monogram" aria-hidden="true">${initials}</span><div><h3>${name}</h3><p class="muted">${born.slice(0, 4)}–${died.slice(0, 4)} · lived ${ageAt(born, died)} years</p></div></header>
+    ${file ? `<figure class="work"><img src="${esc(commonsSrc(file, 640))}" alt="${esc(`${title}, by ${name}`)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('missing');this.remove()"><figcaption>${link(commonsPage(file), 'Public domain · Wikimedia Commons')}</figcaption></figure>`
+    : '<div class="work held"><p>Not shown: we have no free-to-use copy of this work.</p></div>'}
+    <p class="label">Signature work</p><p class="worktitle">${title}</p>
+    <p>${known}</p><p class="muted">Try: ${tryThis}</p>
+    <p class="masterlinks">${reading !== name.replace(/ /g, '_') && !reading.includes('%') ? link(wiki(reading), 'About this photograph') : ''}${link(wiki(encodeURIComponent(name.replace(/ /g, '_'))), 'Biography on Wikipedia')}</p></article>`;
+}
+const mastersPage = () => `<p class="muted">Grouped by the genre each is best known for; many worked in more than one.</p>
+  <div class="chips">${GENRE_GROUPS.map(([id, name, colour]) => `<button type="button" class="genrejump" style="--g:${colour}" data-jump="${id}">${name}</button>`).join('')}</div>
+  ${GENRE_GROUPS.map(([id, name, colour]) => `<section class="genre" id="genre-${id}" style="--g:${colour}"><h2>${name}</h2><div class="masters">${MASTERS.filter((m) => m[3] === id).map(masterCard).join('')}</div></section>`).join('')}`;
 
 /* ------------------------------------------------------------- gallery */
 export function galleryView(root, { state }) {

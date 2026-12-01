@@ -13,17 +13,24 @@ export const SHEETS = [ // [scene, aperture, shutter, ISO, tip]
   ['Indoor event', 'f/2.8', '1/200 s', '1600 to 3200', 'Shoot raw so white balance can be fixed.'],
   ['Food by a window', 'f/2.8 to f/4', '1/125 s', '100 to 800', 'Side or back light shows texture.'],
 ];
-export const MASTERS = [ // [name, known for, what to try]
-  ['Henri Cartier-Bresson', 'Street photography and the "decisive moment".', 'Choose a background first, then wait for someone to complete it.'],
-  ['Fan Ho', 'Light, shadow and geometry in Hong Kong streets.', 'Find a hard shaft of light and let everything else go dark.'],
-  ['Saul Leiter', 'Painterly colour, seen through glass, rain and snow.', 'Shoot through a wet or fogged window.'],
-  ['Dorothea Lange', 'Documentary portraits of the American Depression.', 'Photograph a person with their consent and record their story.'],
-  ['Ansel Adams', 'Black and white landscapes and the Zone System.', 'Plan which tones should be pure black and pure white.'],
-  ['Gordon Parks', 'Photojournalism on race, poverty and daily life.', 'Spend a whole day on one subject close to home.'],
-  ['Vivian Maier', 'Street scenes and self-portraits, recognised late in life and after.', 'Make a self-portrait using only a reflection or shadow.'],
-  ['Julia Margaret Cameron', 'Close, soft-focus portraits in the 1860s and 1870s.', 'Fill the frame with one face in one light.'],
-  ['Sebastião Salgado', 'Long-form black and white work on labour and the natural world.', 'Return to one theme for a month and edit hard.'],
+export const GENRE_GROUPS = [ // [id, name, outline colour]
+  ['street', 'Street', '#d25555'], ['documentary', 'Documentary and photojournalism', '#c9953f'],
+  ['landscape', 'Landscape', '#5f9e7a'], ['portrait', 'Portrait', '#8b90d6'],
 ];
+// [name, known for, what to try, genre, born, died, signature work, year, Commons file (public domain only), reading page]
+export const MASTERS = [
+  ['Henri Cartier-Bresson', 'Street photography and the "decisive moment".', 'Choose a background first, then wait for someone to complete it.', 'street', '1908-08-22', '2004-08-03', 'Behind the Gare Saint-Lazare', '1932', null, 'Behind_the_Gare_Saint-Lazare'],
+  ['Fan Ho', 'Light, shadow and geometry in Hong Kong streets.', 'Find a hard shaft of light and let everything else go dark.', 'street', '1931-10-08', '2016-06-19', 'Approaching Shadow', '1954', null, 'Fan_Ho'],
+  ['Saul Leiter', 'Painterly colour, seen through glass, rain and snow.', 'Shoot through a wet or fogged window.', 'street', '1923-12-03', '2013-11-26', 'Early Color (book)', '2006', null, 'Saul_Leiter'],
+  ['Dorothea Lange', 'Documentary portraits of the American Depression.', 'Photograph a person with their consent and record their story.', 'documentary', '1895-05-26', '1965-10-11', 'Migrant Mother', '1936', 'Lange-MigrantMother02.jpg', 'Migrant_Mother'],
+  ['Ansel Adams', 'Black and white landscapes and the Zone System.', 'Plan which tones should be pure black and pure white.', 'landscape', '1902-02-20', '1984-04-22', 'The Tetons and the Snake River', '1942', 'Adams The Tetons and the Snake River.jpg', 'Ansel_Adams'],
+  ['Gordon Parks', 'Photojournalism on race, poverty and daily life.', 'Spend a whole day on one subject close to home.', 'documentary', '1912-11-30', '2006-03-07', 'American Gothic', '1942', 'Gordon Parks - American Gothic.jpg', 'Gordon_Parks'],
+  ['Vivian Maier', 'Street scenes and self-portraits, recognised late in life and after.', 'Make a self-portrait using only a reflection or shadow.', 'street', '1926-02-01', '2009-04-21', 'Her self-portraits in reflections', '', null, 'Vivian_Maier'],
+  ['Julia Margaret Cameron', 'Close, soft-focus portraits in the 1860s and 1870s.', 'Fill the frame with one face in one light.', 'portrait', '1815-06-11', '1879-01-26', 'The Mountain Nymph, Sweet Liberty', '1866', 'The Mountain Nymph Sweet Liberty, by Julia Margaret Cameron.jpg', 'Julia_Margaret_Cameron'],
+  ['Sebastião Salgado', 'Long-form black and white work on labour and the natural world.', 'Return to one theme for a month and edit hard.', 'documentary', '1944-02-08', '2025-05-23', 'The Serra Pelada gold mine pictures', '1986–1989', null, 'Sebasti%C3%A3o_Salgado'],
+];
+/** Whole years between two ISO dates. */
+export const ageAt = (born, died) => Number(died.slice(0, 4)) - Number(born.slice(0, 4)) - (died.slice(5) < born.slice(5) ? 1 : 0);
 export const EDITING = [ // the order of a basic Lightroom edit
   ['Crop and straighten', 'Settle the frame first so you judge tone on what will remain.'],
   ['White balance', 'Use the eyedropper on something neutral, then adjust to taste.'],
