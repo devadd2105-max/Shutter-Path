@@ -1,6 +1,6 @@
 # Learning plan
 
-44 lessons covering 105 topics in 7 levels, with 10 photo assignments. This is the outline: **the lesson text is not written yet.**
+44 lessons covering 105 topics in 7 levels, with 16 photo assignments. This is the outline: **the lesson text is not written yet.**
 
 ## How the plan fits each learner
 
@@ -31,6 +31,8 @@ Lesson → interactive studio → quiz → take a real photograph → submit →
 | 1.5 Files, resolution and sensors | Choose a file format and understand what resolution limits. | 30 |
 
 **Assignment: One sharp subject** (1 photo, about 30 min, difficulty 1). Any camera or phone. Submit: One photo; One sentence on where you focused and why.
+
+**Assignment: Look up** (3 photos, about 30 min, difficulty 1). Any camera or phone. Submit: Three photos taken looking upward; One sentence on which works best and why.
 
 ## Level 2: Exposure
 
@@ -64,6 +66,12 @@ Lesson → interactive studio → quiz → take a real photograph → submit →
 
 **Assignment: One subject, three compositions** (3 photos, about 60 min, difficulty 2). Any camera or phone. Submit: Three distinctly different photos; Which works best and why.
 
+**Assignment: A frame within the frame** (2 photos, about 40 min, difficulty 2). Any camera or phone. Submit: Two photos using something in the scene as a frame; What the frame adds to each.
+
+**Assignment: Lead the eye** (2 photos, about 40 min, difficulty 2). Any camera or phone. Submit: Two photos with lines that guide the viewer; Where you want the eye to end up.
+
+**Assignment: Fill it or leave space** (2 photos, about 30 min, difficulty 2). Any camera or phone. Submit: The same subject filling the frame and surrounded by space; How the feeling changes.
+
 ## Level 4: Light and colour
 
 | Lesson | By the end you can | Min |
@@ -75,6 +83,8 @@ Lesson → interactive studio → quiz → take a real photograph → submit →
 | 4.5 Colour and tone | Use colour relationships and tonal contrast. | 30 |
 
 **Assignment: One subject, two lights** (2 photos, about 60 min, difficulty 2). Any camera or phone. Submit: Two photos; Describe each light.
+
+**Assignment: Two colour relationships** (2 photos, about 45 min, difficulty 2). Any camera or phone. Submit: One photo built on complementary colours and one on neighbouring (analogous) colours; The colours you saw before shooting.
 
 ## Level 5: Lenses and professional gear
 
@@ -118,6 +128,8 @@ Lesson → interactive studio → quiz → take a real photograph → submit →
 | 7.5 Portfolio and professional practice | Select, sequence, present and price your work. | 20 |
 
 **Assignment: Ten-photograph portfolio** (10 photos, about 240 min, difficulty 3). Your own work. Submit: Ten photos; A caption for each.
+
+**Assignment: Critique and reshoot** (2 photos, about 60 min, difficulty 3). Any camera or phone. Submit: An earlier photo and a new version of it; Four short notes on the first: what is there, how it is arranged, what it says, what works or not.
 
 ## Marking
 

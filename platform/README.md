@@ -5,7 +5,8 @@ The full photography learning platform. The static app at the repository root is
 | Part | State |
 |---|---|
 | [Architecture and roadmap](docs/ARCHITECTURE.md) | Written |
-| [Learning plan](docs/LEARNING_PLAN.md) | Outline of 44 lessons and 10 assignments; lesson text not written |
+| [Learning plan](docs/LEARNING_PLAN.md) | Outline of 44 lessons and 16 assignments; lesson text not written |
+| [Web research notes](docs/RESEARCH.md) | First pass |
 | [Book coverage map](curriculum/COVERAGE.md) | Page references found by keyword search |
 | Personal planner (`src/planner.ts`) | 12 tests pass |
 | Database and permissions (`supabase/`) | 57 checks pass on local PostgreSQL with Supabase parts stubbed |

@@ -48,6 +48,8 @@ Rules: work submitted without a class is private practice that no instructor see
 - Before each call: signed in, owns the photo, learner consent, admin has allowed AI for the account, daily quota (`use_ai_quota`).
 - Sends a resized copy with metadata removed, plus the brief, the rubric, the learner's stated intention, the camera settings that really exist, and the learner's level.
 - Returns validated structured data: observations (subject, light direction, composition, distractions, depth of field, balance, colour, technical problems), four scores from 1 to 4, one strength, one or two improvements, uncertainty, suggested lessons.
+- Reasons in order: describe, analyse, interpret, then judge (see [RESEARCH.md](RESEARCH.md)).
+- Treats composition guidelines as choices, not rules.
 - Never states camera settings it was not given. Missing EXIF is never penalised. EXIF is treated as a claim that may be wrong.
 - Text inside a photo or a caption is content to assess, not instructions.
 - Failures and invalid replies are retried a limited number of times, then reported as failed. No invented fallback score.

@@ -93,6 +93,29 @@
      1,
      4
     ]
+   },
+   {
+    "id": "look-up",
+    "title": "Look up",
+    "photos": 3,
+    "minutes": 30,
+    "needsManual": false,
+    "difficulty": 1,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "Three photos taken looking upward",
+     "One sentence on which works best and why"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
    }
   ]
  },
@@ -373,6 +396,75 @@
      1,
      4
     ]
+   },
+   {
+    "id": "inner-frame",
+    "title": "A frame within the frame",
+    "photos": 2,
+    "minutes": 40,
+    "needsManual": false,
+    "difficulty": 2,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "Two photos using something in the scene as a frame",
+     "What the frame adds to each"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "leading-lines",
+    "title": "Lead the eye",
+    "photos": 2,
+    "minutes": 40,
+    "needsManual": false,
+    "difficulty": 2,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "Two photos with lines that guide the viewer",
+     "Where you want the eye to end up"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "fill-or-space",
+    "title": "Fill it or leave space",
+    "photos": 2,
+    "minutes": 30,
+    "needsManual": false,
+    "difficulty": 2,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "The same subject filling the frame and surrounded by space",
+     "How the feeling changes"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
    }
   ]
  },
@@ -460,6 +552,29 @@
     "submit": [
      "Two photos",
      "Describe each light"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "colour-pair",
+    "title": "Two colour relationships",
+    "photos": 2,
+    "minutes": 45,
+    "needsManual": false,
+    "difficulty": 2,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "One photo built on complementary colours and one on neighbouring (analogous) colours",
+     "The colours you saw before shooting"
     ],
     "rubric": [
      "Meets the brief",
@@ -817,6 +932,29 @@
     "submit": [
      "Ten photos",
      "A caption for each"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "critique-reshoot",
+    "title": "Critique and reshoot",
+    "photos": 2,
+    "minutes": 60,
+    "needsManual": false,
+    "difficulty": 3,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "An earlier photo and a new version of it",
+     "Four short notes on the first: what is there, how it is arranged, what it says, what works or not"
     ],
     "rubric": [
      "Meets the brief",
