@@ -10,7 +10,8 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 - **Studio:** a free exposure playground, six challenges, and depth-of-field and equivalent-exposure calculators.
 - **Library:** field guides, project ideas, a searchable glossary, a history timeline, fun facts and photo credits.
 - **Gallery and assignments:** a photo task per chapter, checked on the device with the analysis engine from [Focal](https://github.com/devadd2105-max/Focal) plus camera data.
-- Instructor review by file, local profiles, light and dark modes.
+- A darkroom look (dark by default, light available) with a colour of the day.
+- Instructor review by file, local profiles.
 
 ## Limits
 - Automatic checks are rules, not an AI judge. They cannot judge story, expression or originality.
@@ -20,7 +21,7 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 - Instructor mode has no classes or logins. Files are not signed, so they are not proof of a grade.
 - The simulator and calculators are teaching approximations.
 - Library text was written from general knowledge and has not been checked line by line against sources.
-- Chapter photographs load from Wikimedia Commons and three typefaces from Google Fonts, so those services see visitors' requests, and the photographs are missing offline.
+- Chapter photographs load from Wikimedia Commons and the typeface from Google Fonts, so those services see visitors' requests, and the photographs are missing offline.
 - Photos of real cameras have not been tested yet.
 
 ## Run
@@ -31,4 +32,4 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 After changing files run `python3 tools/build-sw.py`. To host it, turn on GitHub Pages for the main branch.
 
 ## Licence
-MIT for the code. The files in `js/focal/` come from Focal. Inter, Manrope, Playfair Display and IBM Plex Mono are under the SIL Open Font License. Photographs keep their own Creative Commons licences, listed in `js/photos.js` and in the app under Library, Photo credits.
+MIT for the code. The files in `js/focal/` come from Focal. Inter and Source Sans 3 are under the SIL Open Font License. Photographs keep their own Creative Commons licences, listed in `js/photos.js` and in the app under Library, Photo credits.

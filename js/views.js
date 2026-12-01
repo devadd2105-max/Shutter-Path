@@ -9,6 +9,7 @@ import { SENSORS, depthOfField, equivalent, shutterText } from './optics.js';
 import { simulator, GOALS } from './sims.js';
 import { DRILLS } from './tips.js';
 import { ICONS } from './icons.js';
+import { colourOfDay } from './colours.js';
 import { $, h, esc } from './util.js';
 
 const two = (n) => String(n).padStart(2, '0');
@@ -18,6 +19,14 @@ const section = (title, body, link = '') => `<section class="block"><div class="
 const more = (href, text) => `<a class="more" href="${href}">${text} ${ICONS.arrow}</a>`;
 const subnav = (base, items, on) => `<nav class="subnav" aria-label="Sections">${items.map(([id, name]) => `<a href="#${base}/${id}" ${id === on ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`;
 const photosOf = (state) => UNITS.flatMap((u) => (state.work[u.id]?.photos || []).filter(Boolean).map((p) => ({ ...p, unit: u })));
+const colourCard = (c) => `<section class="panel colourday"><h2 class="label">Colour of the day</h2><p class="big">${c.name}</p>
+  <ul class="swatches">${c.colours.map(([n, hex]) => `<li><i style="background:${hex}"></i><span>${n}</span><code>${hex}</code></li>`).join('')}</ul><p>${c.task}</p></section>`;
+// lessons finished on each of the last seven days, oldest first
+const weekBars = (state) => {
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+  const counts = days.map((d) => Object.values(state.doneAt || {}).filter((t) => S.dayKey(t) === S.dayKey(d)).length), max = Math.max(1, ...counts);
+  return `<div class="bars" role="img" aria-label="Lessons in the last seven days: ${counts.join(', ')}">${counts.map((n, i) => `<div><i style="height:${n / max * 100}%"></i><span>${days[i].toLocaleDateString('en-GB', { weekday: 'narrow' })}</span></div>`).join('')}</div>`;
+};
 const progress = (done, total, label) => `<div class="progressline" role="img" aria-label="${label}: ${done} of ${total}"><i style="width:${total ? Math.min(100, done / total * 100) : 0}%"></i></div>`;
 
 /* --------------------------------------------------------------- entry */
@@ -28,7 +37,7 @@ export function loginView(root, storage, { onIn, onGuest }) {
     root.innerHTML = `<div class="entry">
       <div class="coverpage">${plate('cover', 'fill')}<div class="covertext"><p class="kicker">Shutterpath · a photography course</p><h1>Learn to see before you shoot.</h1><p>Seven chapters, a camera you can experiment with, photo assignments and a field library.</p><button class="btn accent" type="button" id="guest">Begin the journey ${ICONS.arrow}</button></div></div>
       <div class="entryside">
-        <form class="authcard" novalidate><div class="brandline"><b>Keep your own progress</b><button type="button" class="theme"></button></div>
+        <form class="authcard" novalidate><img class="biglogo" src="assets/logo.png" alt="Shutterpath, Frames by Deva" width="260" height="241"><div class="brandline"><b>Keep your own progress</b><button type="button" class="theme"></button></div>
           <div class="tabs" role="tablist"><button type="button" role="tab" data-m="in" aria-selected="${mode === 'in'}" ${users.length ? '' : 'disabled'}>Sign in</button><button type="button" role="tab" data-m="up" aria-selected="${mode === 'up'}">Create profile</button></div>
           ${mode === 'in'
     ? `<label class="field">Profile<select id="who">${users.map((u) => `<option value="${esc(u.id)}">${esc(u.name)}${u.role === 'instructor' ? ' (instructor)' : ''}</option>`).join('')}</select></label>`
@@ -83,34 +92,40 @@ export function todayView(root, { state, user, due, onPrefs, fact = Math.floor(D
   const task = UNITS.find((u) => u.lessons.every((l) => state.done[l.id]) && !S.passedWork(state, u.id)) || (next ? next.unit : UNITS[0]);
   const photos = photosOf(state).slice(-4).reverse(), tip = DRILLS[Math.floor(Date.now() / S.DAY) % DRILLS.length];
   const hour = new Date().getHours(), hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  root.innerHTML = `${head(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), `${hello}, ${esc(user.name)}.`)}
-  ${state.prefs ? '' : `<section class="setup"><div>${kicker('Make it yours')}<h2>Four questions, then a plan built around you</h2></div><div id="setup"></div></section>`}
-  <section class="feature">
-    ${plate(next ? next.unit.id : 'cover')}
-    <div class="featuretext">${kicker(next ? `Continue · Chapter ${two(next.n + 1)}, ${esc(next.unit.title)}` : 'Course complete')}<h2 class="serif">${next ? esc(next.title) : 'Keep your eye sharp'}</h2>
-      <p class="muted">${next ? esc(next.unit.blurb) : 'Revisit questions, try the Studio, or build your portfolio.'}</p>
-      <a class="btn primary" href="${next ? `#lesson/${next.id}` : '#review'}">${next ? (done ? 'Continue lesson' : 'Start first lesson') : 'Practise'} ${ICONS.arrow}</a></div>
-  </section>
-  <div class="figures">
-    <div><b>${week}<small>/${target}</small></b><span>lessons this week</span>${progress(week, target, 'Weekly goal')}</div>
-    <div><b>${done}<small>/${LESSON_LIST.length}</small></b><span>lessons complete</span>${progress(done, LESSON_LIST.length, 'Course')}</div>
-    <div><b>${passed}<small>/${UNITS.length}</small></b><span>photo assignments</span>${progress(passed, UNITS.length, 'Assignments')}</div>
-    <div><b>${streak}</b><span>day${streak === 1 ? '' : 's'} in a row</span></div>
+  const film = `<section class="panel"><h2 class="label">Chapters</h2><div class="film">${UNITS.map((u, i) => `<a href="#path/${u.id}" ${next?.unit.id === u.id ? 'aria-current="true"' : ''}>${plate(u.id, '', false)}<span>${two(i + 1)} · ${esc(u.title)}</span></a>`).join('')}</div></section>`;
+  root.innerHTML = `<header class="hello"><p class="kicker">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${hello}, ${esc(user.name)}.</h1></header>
+  <div class="desk">
+    <div class="deskmain">
+      <section class="feature">${plate(next ? next.unit.id : 'cover')}
+        <div class="featuretext"><div>${kicker(next ? `Continue · Chapter ${two(next.n + 1)} ${esc(next.unit.title)}` : 'All lessons done')}<h2>${next ? esc(next.title) : 'Keep your eye sharp'}</h2></div>
+          <a class="btn primary" href="${next ? `#lesson/${next.id}` : '#review'}">${next ? (done ? 'Resume lesson' : 'Start first lesson') : 'Practise'} ${ICONS.arrow}</a></div></section>
+      ${film}
+      ${state.prefs ? '' : `<section class="setup"><div>${kicker('Make it yours')}<h2>Four questions, then a plan built around you</h2></div><div id="setup"></div></section>`}
+      <div class="figures">
+        <div><b>${week}<small>/${target}</small></b><span>lessons this week</span>${progress(week, target, 'Weekly goal')}</div>
+        <div><b>${done}<small>/${LESSON_LIST.length}</small></b><span>lessons complete</span>${progress(done, LESSON_LIST.length, 'Course')}</div>
+        <div><b>${passed}<small>/${UNITS.length}</small></b><span>photo assignments</span>${progress(passed, UNITS.length, 'Assignments')}</div>
+        <div><b>${streak}</b><span>day${streak === 1 ? '' : 's'} in a row</span></div>
+      </div>
+    </div>
+    <aside class="deskside">
+      ${colourCard(colourOfDay())}
+      <section class="panel"><h2 class="label">Last seven days</h2>${weekBars(state)}</section>
+      <section class="panel"><h2 class="label">Develop your skills</h2>${UNITS.map((u) => { const n = u.lessons.filter((l) => state.done[l.id]).length; return `<div class="slider"><div><span>${esc(u.title)}</span><span>${n} / ${u.lessons.length}</span></div><i style="--p:${n / u.lessons.length * 100}%"></i></div>`; }).join('')}</section>
+      <section class="panel"><h2 class="label">Shot of the day</h2><p class="big">${esc(tip[0])}</p><p>${esc(tip[1])}</p><p class="muted">${p.gear === 'phone' ? 'On a phone: tap to focus, then drag to brighten or darken.' : 'Try it once in aperture priority and once in shutter priority.'}</p></section>
+      <section class="panel"><h2 class="label">Fun fact · <span id="factcat">${FACTS[fact][0]}</span></h2><p class="factline" id="fact" aria-live="polite">${esc(FACTS[fact][1])}</p><div class="row"><button class="btn" type="button" id="nextfact">Another one</button>${more('#library/facts', 'All facts')}</div></section>
+    </aside>
   </div>
   <div class="columns">
     ${section('Your plan this week', `<ol class="index">${q.slice(0, Math.min(4, target)).map((l, i) => `<li><a href="#lesson/${l.id}"><span class="num">${two(i + 1)}</span><span><b>${esc(l.title)}</b><small>${esc(l.unit.title)} · about ${P.LESSON_MINUTES} min</small></span>${ICONS.arrow}</a></li>`).join('') || '<li class="muted">Every lesson is done.</li>'}</ol>`, more('#me', 'Adjust plan'))}
     ${section('Worth revisiting', revisit.length ? `<ol class="index">${revisit.map((r) => `<li><a href="#review"><span class="num">${r.n}</span><span><b>${esc(r.lesson.title)}</b><small>question${r.n > 1 ? 's' : ''} you missed</small></span>${ICONS.arrow}</a></li>`).join('')}</ol>${due ? `<a class="btn" href="#review">Practise ${due} now</a>` : ''}` : '<p class="muted">Questions you miss will collect here, so you can come back to them.</p>')}
   </div>
   <div class="columns">
-    ${section('Your next assignment', `<article class="assignmentcard">${plate(task.id)}<div>${kicker(esc(task.title))}<h3 class="serif">${esc(ASSIGNMENTS[task.id].title)}</h3><p>${esc(ASSIGNMENTS[task.id].brief)}</p><a class="btn" href="#assign/${task.id}">Open assignment</a></div></article>`)}
-    ${section('Darkroom notes', `<aside class="factcard">${kicker('Fun fact · <span id="factcat">' + FACTS[fact][0] + '</span>')}<p class="serif" id="fact" aria-live="polite">${esc(FACTS[fact][1])}</p><button class="btn" type="button" id="nextfact">Another one</button></aside>`, more('#library/facts', 'All facts'))}
-  </div>
-  <div class="columns">
-    ${section('Shot of the day', `<p class="serif big">${esc(tip[0])}</p><p>${esc(tip[1])}</p>${p.gear === 'phone' ? '<p class="muted">On a phone: tap to focus, then drag to brighten or darken before you shoot.</p>' : '<p class="muted">On your camera: try it once in aperture priority and once in shutter priority.</p>'}`)}
+    ${section('Your next assignment', `<article class="assignmentcard">${plate(task.id)}<div>${kicker(esc(task.title))}<h3>${esc(ASSIGNMENTS[task.id].title)}</h3><p>${esc(ASSIGNMENTS[task.id].brief)}</p><a class="btn" href="#assign/${task.id}">Open assignment</a></div></article>`)}
     ${section('Project ideas for you', `<ul class="plain">${P.ideasFor(state).map((i) => `<li><b>${i[0]}</b><small>${i[1]}</small></li>`).join('')}</ul>`, more('#library/ideas', 'All ideas'))}
   </div>
   ${section('Your latest frames', photos.length ? `<div class="strip">${photos.map((x) => `<img src="${esc(x.img)}" alt="${esc(x.label)}">`).join('')}</div>` : '<p class="muted">Photos from your assignments will appear here.</p>', more('#gallery', 'Gallery'))}
-  ${section('Explore', `<div class="doors">${[['#path', 'Journey', 'Seven chapters from first shots to a portfolio'], ['#studio', 'Studio', 'Camera controls, challenges and calculators'], ['#library', 'Library', 'Field guides, glossary, history and fun facts']].map(([href, t, d]) => `<a href="${href}"><h3 class="serif">${t}</h3><p>${d}</p>${ICONS.arrow}</a>`).join('')}</div>`)}
+  ${section('Explore', `<div class="doors">${[['#path', 'Journey', 'Seven chapters from first shots to a portfolio'], ['#studio', 'Studio', 'Camera controls, challenges and calculators'], ['#library', 'Library', 'Field guides, glossary, history and fun facts']].map(([href, t, d]) => `<a href="${href}"><h3>${t}</h3><p>${d}</p>${ICONS.arrow}</a>`).join('')}</div>`)}
   ${user.role === 'instructor' ? section('Instructor desk', '<p>Open your learners\' submission files, score them and send feedback back.</p><a class="btn" href="#instructor">Review submissions</a>') : ''}`;
   if (!state.prefs) $('#setup', root).append(prefsForm(state, onPrefs));
   let n = fact;
@@ -125,7 +140,7 @@ export function journeyView(root, { state, focus }) {
   ${UNITS.map((u, i) => {
     const n = u.lessons.filter((l) => state.done[l.id]).length, passed = S.passedWork(state, u.id);
     return `<article class="chapter" id="unit-${u.id}">${plate(u.id)}
-      <div class="chaptertext">${kicker(`Chapter ${two(i + 1)} · ${n} of ${u.lessons.length} done`)}<h2 class="serif">${esc(u.title)}</h2><p class="muted">${esc(u.blurb)}</p>
+      <div class="chaptertext">${kicker(`Chapter ${two(i + 1)} · ${n} of ${u.lessons.length} done`)}<h2>${esc(u.title)}</h2><p class="muted">${esc(u.blurb)}</p>
       <ol class="index">${u.lessons.map((l, j) => `<li class="${state.done[l.id] ? 'done' : ''}"><a href="#lesson/${l.id}"><span class="num">${state.done[l.id] ? ICONS.check : `${i + 1}.${j + 1}`}</span><span><b>${esc(l.title)}</b><small>${state.done[l.id] ? 'Completed' : next?.id === l.id ? 'Up next for you' : `About ${P.LESSON_MINUTES} min`}</small></span>${ICONS.arrow}</a></li>`).join('')}
       <li class="task ${passed ? 'done' : ''}"><a href="#assign/${u.id}"><span class="num">${passed ? ICONS.check : ICONS.camera}</span><span><b>${esc(ASSIGNMENTS[u.id].title)}</b><small>Photo assignment</small></span>${ICONS.arrow}</a></li></ol></div></article>`;
   }).join('')}`;
@@ -173,8 +188,8 @@ export function libraryView(root, { tab = 'guides', arg, state }) {
   if (tab === 'guides') {
     const g = GUIDES.find((x) => x.id === arg);
     box.innerHTML = g
-      ? `<article class="guide"><a class="back" href="#library/guides">All field guides</a>${plate(g.id === 'colour' ? 'cover' : g.photo, 'wideplate')}<h2 class="serif">${g.title}</h2><p class="lead">${g.intro}</p><dl class="entries">${g.items.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></article>`
-      : `<div class="shelf">${GUIDES.map((x) => `<a href="#library/guides/${x.id}">${plate(x.photo, '', false)}<h3 class="serif">${x.title}</h3><p>${x.intro}</p></a>`).join('')}</div>`;
+      ? `<article class="guide"><a class="back" href="#library/guides">All field guides</a>${plate(g.id === 'colour' ? 'cover' : g.photo, 'wideplate')}<h2>${g.title}</h2><p class="lead">${g.intro}</p><dl class="entries">${g.items.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></article>`
+      : `<div class="shelf">${GUIDES.map((x) => `<a href="#library/guides/${x.id}">${plate(x.photo, '', false)}<h3>${x.title}</h3><p>${x.intro}</p></a>`).join('')}</div>`;
   }
   if (tab === 'ideas') {
     const mine = P.prefs(state).genres;

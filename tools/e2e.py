@@ -39,6 +39,7 @@ with sync_playwright() as p:
     # the plan form personalises the dashboard
     pg.select_option('[name=level]', 'some'); pg.select_option('[name=minutes]', '120'); pg.locator('.pill', has_text='macro').click(); pg.click('.prefs button'); pg.wait_for_function("!document.querySelector('.setup')")
     t = pg.inner_text('#view'); assert 'Chapter 03' in t.replace('CHAPTER', 'Chapter') and '/12' in t, t[:600]
+    assert len(pg.query_selector_all('.swatches li')) == 4 and len(pg.query_selector_all('.film a')) == 7 and pg.evaluate('document.querySelector(".brand img").naturalWidth') > 0
     first = pg.inner_text('#fact'); pg.click('#nextfact'); assert pg.inner_text('#fact') != first
     pg.goto(U + '#path'); pg.wait_for_selector('.chapter'); assert len(pg.query_selector_all('.chapter')) == 7; pg.screenshot(path=f'{OUT}/1-journey.png')
     # studio: playground, a challenge, calculators
@@ -96,7 +97,8 @@ with sync_playwright() as p:
     q.goto(U); q.click('#guest'); q.wait_for_selector('.feature'); q.screenshot(path=f'{OUT}/d-today.png', full_page=True)
     for h, sel in [('#path', '.chapter'), ('#library', '.shelf'), ('#studio', '.sim')]:
         q.goto(U + h); q.wait_for_selector(sel); q.screenshot(path=f'{OUT}/d-{h[1:]}.png')
-    q.click('.theme'); q.goto(U); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'dark'; q.screenshot(path=f'{OUT}/d-dark.png')
+    assert q.evaluate('document.documentElement.dataset.theme') == 'dark'
+    q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'light'; q.screenshot(path=f'{OUT}/d-light.png', full_page=True); q.click('.theme')
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
     for h in ['', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:

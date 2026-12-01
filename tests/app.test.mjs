@@ -4,6 +4,7 @@ import { UNITS, ASSIGNMENTS, LESSON_LIST } from '../js/content.js';
 import * as S from '../js/store.js';
 import * as A from '../js/accounts.js';
 import * as P from '../js/personal.js';
+import { PALETTES, colourOfDay } from '../js/colours.js';
 import { depthOfField, equivalent, shutterText } from '../js/optics.js';
 import { GUIDES } from '../js/library.js';
 import { PHOTOS } from '../js/photos.js';
@@ -99,4 +100,9 @@ test('profiles: sign up, wrong passcode, separate progress, old progress moves o
 });
 test('every unit and field guide has a credited photograph', () => {
   for (const key of [...UNITS.map((u) => u.id), ...GUIDES.map((g) => g.photo), 'cover']) assert.ok(PHOTOS[key]?.author && PHOTOS[key].licence && PHOTOS[key].page, key);
+});
+test('colour of the day changes daily and holds through the day', () => {
+  assert.equal(colourOfDay(new Date(2026, 11, 1, 0, 5)), colourOfDay(new Date(2026, 11, 1, 23, 55)));
+  assert.notEqual(colourOfDay(new Date(2026, 11, 1)), colourOfDay(new Date(2026, 11, 2)));
+  for (const p of PALETTES) assert.ok(p.name && p.task && p.colours.length === 4 && p.colours.every(([n, h]) => n && /^#[0-9a-f]{6}$/.test(h)), p.name);
 });
