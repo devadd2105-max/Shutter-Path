@@ -63,7 +63,14 @@ export async function upload(state) {
   keep({ ...session(), seen: rows[0].updated_at, stale: false });
 }
 /** Automatic save: writes only if the cloud copy is the one this device last saw. */
-export async function autoUpload(state) {
+let queue = Promise.resolve();
+/** Saves run one after another, so a slow one is not mistaken for another device. */
+export function autoUpload(state) {
+  const next = queue.then(() => writeIfUnchanged(state));
+  queue = next.catch(() => {});
+  return next;
+}
+async function writeIfUnchanged(state) {
   const s = await token(), row = body(s, state, new Date().toISOString());
   let rows = [];
   if (s.seen) rows = await call(`/rest/v1/saves?user_id=eq.${s.id}&updated_at=eq.${encodeURIComponent(s.seen)}`, { method: 'PATCH', token: s.access, prefer: 'return=representation', body: row });
@@ -83,6 +90,8 @@ export function changed(state, tell) {
     try { if (!(await autoUpload(state))) tell('Cloud save paused: the cloud copy changed on another device. Open Account and cloud save.'); } catch (e) { tell(`Not saved to the cloud. ${e.message}`); }
   }, 5000);
 }
+/** Stops automatic saving, e.g. before progress is wiped, so the cloud copy survives. */
+export function pause() { clearTimeout(timer); if (session()) keep({ ...session(), auto: false }); }
 export function forget() { clearTimeout(timer); signOut(); }
 
 /* Email links come back with tokens or an error after the #. Take them out of the address at once. */

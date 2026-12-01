@@ -26,6 +26,7 @@ import { FREE, forecastRows } from '../js/online.js';
 import { dueSoon, loopSteps, readBackup, summary, monthly, TEMPLATES } from '../js/hq.js';
 import { fresh } from '../js/store.js';
 import * as Cloud from '../js/cloud.js';
+import { address, mailto } from '../js/contact.js';
 import { CLOUD } from '../js/cloud-config.js';
 import { measure, advise, recurring, evolution } from '../js/measure.js';
 import { analyse, paletteMatch, notes, adjust, NEUTRAL, cropRect, ROUNDS } from '../js/lab.js';
@@ -424,4 +425,61 @@ test('automatic cloud save never overwrites a copy changed elsewhere', async () 
     assert.equal(JSON.parse(mem['shutterpath.cloud:t']).auto, false);
     await assert.rejects(Cloud.autoUpload({ big: 'x'.repeat(Cloud.MAX_SAVE) }), /Too large/);
   } finally { globalThis.fetch = old.fetch; globalThis.localStorage = old.ls; }
+});
+
+async function withServer(session, respond, run) {
+  const mem = {}, calls = [], old = { fetch: globalThis.fetch, ls: globalThis.localStorage };
+  globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: (k) => { delete mem[k]; } };
+  Cloud.use('s');
+  if (session) mem['shutterpath.cloud:s'] = JSON.stringify(session);
+  globalThis.fetch = async (url, o) => { calls.push([url, o.method, o]); const [status, body] = await respond(url, o, calls.length); return { ok: status < 400, status, text: async () => JSON.stringify(body) }; };
+  try { await run({ calls, saved: () => JSON.parse(mem['shutterpath.cloud:s'] || 'null') }); } finally { globalThis.fetch = old.fetch; globalThis.localStorage = old.ls; }
+}
+const live = (extra = {}) => ({ access: 'a', refresh: 'r', expires: Date.now() + 3600e3, id: 'u1', auto: true, ...extra });
+
+test('a wrong password shows the server message and stores nothing', async () => {
+  await withServer(null, () => [400, { error_description: 'Invalid login credentials' }], async ({ saved }) => {
+    await assert.rejects(Cloud.signIn('a@b.co', 'nope-nope'), /Invalid login/);
+    assert.equal(saved(), null);
+  });
+});
+
+test('an unreachable server is reported plainly', async () => {
+  await withServer(null, () => { throw new TypeError('offline'); }, async () => {
+    await assert.rejects(Cloud.signIn('a@b.co', 'password-1'), /Could not reach the server/);
+  });
+});
+
+test('an old sign-in is refreshed, and a refused refresh signs out', async () => {
+  await withServer(live({ expires: 0 }), (url) => (url.includes('refresh_token') ? [200, { access_token: 'new', refresh_token: 'r2', expires_in: 3600 }] : [200, []]), async ({ calls, saved }) => {
+    assert.equal(await Cloud.remote(), null);
+    assert.equal(calls[1][2].headers.Authorization, 'Bearer new');
+    assert.equal(saved().refresh, 'r2');
+  });
+  await withServer(live({ expires: 0 }), () => [400, { msg: 'revoked' }], async ({ saved }) => {
+    await assert.rejects(Cloud.remote(), /expired/);
+    assert.equal(saved(), null);
+  });
+});
+
+test('two quick automatic saves do not look like another device', async () => {
+  let version = 'v0';
+  await withServer(live({ seen: 'v0' }), async (url) => {
+    await new Promise((r) => setTimeout(r, 20));
+    if (!url.includes(`updated_at=eq.${version}`)) return [200, []];
+    version = `v${+version.slice(1) + 1}`;
+    return [200, [{ updated_at: version }]];
+  }, async ({ saved }) => {
+    assert.deepEqual(await Promise.all([Cloud.autoUpload({ n: 1 }), Cloud.autoUpload({ n: 2 })]), [true, true]);
+    assert.equal(saved().seen, 'v2');
+  });
+});
+
+test('pausing keeps the sign-in but stops automatic saving', async () => {
+  await withServer(live(), () => [200, []], async ({ saved }) => { Cloud.pause(); assert.equal(saved().auto, false); assert.equal(saved().access, 'a'); });
+});
+
+test('contact links go to the founder with a subject', () => {
+  assert.equal(address(), 'framesbydeva@gmail.com');
+  assert.match(mailto('A question'), /^mailto:framesbydeva@gmail\.com\?subject=Shutterpath%3A%20A%20question$/);
 });

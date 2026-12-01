@@ -209,7 +209,7 @@ function route() {
     daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
     streak: () => streakView(view, { state }),
     inbox: () => { const draw = () => { inboxView(view, { state, due: dueCount(), persist, framed, toast, refresh: () => { draw(); header(); } }); }; draw(); },
-    me: () => profileView(view, { state, user, onPrefs, onLeave: leave, onReset: () => { state = S.fresh(); persist(); go(''); } }),
+    me: () => profileView(view, { state, user, onPrefs, onLeave: leave, onReset: () => { C.pause(); state = S.fresh(); persist(); go(''); } }),
   }[page] || today)();
 }
 addEventListener('hashchange', route);

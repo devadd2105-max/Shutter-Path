@@ -250,6 +250,7 @@ with sync_playwright() as p:
         r = route.request; u = r.url; h = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
         if r.method == 'OPTIONS': return route.fulfill(status=204, headers=h)
         assert r.headers.get('apikey') == 'sb_publishable_test'
+        if '/auth/v1/token' in u and 'wrong-pass' in (r.post_data or ''): return route.fulfill(status=400, json={'error_description': 'Invalid login credentials'}, headers=h)
         if '/auth/v1/token' in u: out = {'access_token': 'a', 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': 'u1', 'email': 'sam@example.com'}}
         elif '/auth/v1/' in u: out = {}
         else:
@@ -261,13 +262,24 @@ with sync_playwright() as p:
     c.route('**/js/cloud-config.js', lambda r: r.fulfill(content_type='application/javascript', body="export const CLOUD = { url: 'https://stand.supabase.co', key: 'sb_publishable_test' };"))
     c.route('https://stand.supabase.co/**', supa)
     c.goto(U); c.click('#guest'); c.wait_for_selector('.feature'); c.goto(U + '#space/cloud')
-    c.fill('[name=email]', 'sam@example.com'); c.fill('[name=password]', 'long-enough-1'); c.click('button:has-text("Sign in")'); c.wait_for_selector('[data-push]')
+    note = lambda t: c.wait_for_function(f"document.querySelector('.note-out').textContent.startsWith({json.dumps(t)})")
+    c.fill('[name=email]', 'sam@example.com'); c.fill('[name=password]', 'wrong-pass-1'); c.click('button:has-text("Sign in")'); note('Invalid login'); assert not c.query_selector('[data-push]')
+    c.click('[data-up]'); note('Check your email'); c.click('[data-forgot]'); note('If that address')
+    c.fill('[name=password]', 'long-enough-1'); c.click('button:has-text("Sign in")'); c.wait_for_selector('[data-push]')
     c.click('[data-push]'); c.wait_for_function("document.querySelector('.note-out').textContent === 'Saved to the cloud.'"); assert rows and rows[0]['user_id'] == 'u1'
     rows[0]['data']['name'] = '<img src=x>'
-    c.once('dialog', lambda d: d.accept()); c.click('[data-pull]'); c.wait_for_function("document.querySelector('.note-out').textContent === 'Restored from the cloud.'"); assert '<img' not in c.evaluate("localStorage.getItem(Object.keys(localStorage).find(k => k.includes('progress') && !k.includes('cloud')) || 'shutterpath.v1') || ''")
+    c.once('dialog', lambda d: d.accept()); c.click('[data-pull]'); c.wait_for_function("document.querySelector('.note-out').textContent === 'Restored from the cloud.'"); assert '<img src=x>' not in c.evaluate("Object.entries(localStorage).filter(([k]) => !k.includes('cloud')).map(([, v]) => v).join()")
     c.screenshot(path=f'{OUT}/z-cloud.png', full_page=True)
     c.once('dialog', lambda d: d.accept()); c.click('[data-wipe]'); c.wait_for_function("document.querySelector('.note-out').textContent.startsWith('Cloud copy deleted')"); assert not rows
+    c.click('[data-auto]'); note('Saved. Changes'); assert rows
+    c.set_viewport_size({'width': 320, 'height': 640}); assert c.evaluate('document.documentElement.scrollWidth') <= 320
     c.click('[data-out]'); c.wait_for_selector('[name=email]')
+    for w in (320, 390, 1280):
+        c.set_viewport_size({'width': w, 'height': 800})
+        for page in ('#space/contact', '#founder'):
+            c.goto(U + page); c.wait_for_selector('.contactme'); assert c.evaluate('document.documentElement.scrollWidth') <= w, (page, w)
+    c.goto(U + '#space/contact'); t = c.inner_text('.contactme'); assert 'framesbydeva@gmail.com' in t and '1771' in t and '1767' in t; assert c.locator('.contactme a[href^="mailto:"]').count() == 4
+    c.screenshot(path=f'{OUT}/z-contact.png', full_page=True)
     c.goto(U + '#access_token=zz&type=recovery'); c.fill('[name=p]', 'brand-new-pass-1'); assert 'access_token' not in c.url; c.click('text=Save password'); c.wait_for_function("!document.querySelector('[name=p]')")
     cx.close()
 

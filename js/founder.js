@@ -1,5 +1,6 @@
 // The founder page, opened from the logo.
 import { ICONS } from './icons.js';
+import { contactBlock } from './contact.js';
 import { LESSON_LIST, UNITS } from './content.js';
 
 const SHOTS = [
@@ -72,7 +73,9 @@ export function founderView(root, { signedIn }) {
         <li><b>More lessons</b><small>A longer curriculum is outlined</small></li>
       </ul></section>
 
+    <section class="block">${contactBlock()}</section>
+
     <section class="block"><div class="blockhead"><h2>More about me</h2></div>
-      <div class="row"><a class="btn" href="${PORTFOLIO}" target="_blank" rel="noopener noreferrer">My portfolio</a><a class="btn" href="https://github.com/devadd2105-max" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn" href="${PORTFOLIO}#contact" target="_blank" rel="noopener noreferrer">Contact me</a></div></section>
+      <div class="row"><a class="btn" href="${PORTFOLIO}" target="_blank" rel="noopener noreferrer">My portfolio</a><a class="btn" href="https://github.com/devadd2105-max" target="_blank" rel="noopener noreferrer">GitHub</a></div></section>
   </article>`;
 }

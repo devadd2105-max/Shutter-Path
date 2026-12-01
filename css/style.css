@@ -380,3 +380,4 @@ table.ref th,table.ref td{overflow-wrap:normal;hyphens:manual}table.ref{font-siz
 .myshots img { width: 100%; height: auto; display: block; border-radius: 12px; }
 .myshots figcaption { color: var(--muted); font-size: .85rem; padding-top: .3rem; }
 @media (max-width: 560px) { .aboutme { grid-template-columns: 1fr; } .aboutme img { max-width: 220px; } .myshots { columns: 2 130px; } }
+.contactme .row { margin-bottom: .8rem; }
