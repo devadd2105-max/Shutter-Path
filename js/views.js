@@ -10,7 +10,8 @@ import { simulator, GOALS } from './sims.js';
 import { DRILLS } from './tips.js';
 import { ICONS } from './icons.js';
 import { colourOfDay, PALETTES } from './colours.js';
-import { SHEETS, MASTERS, GENRE_GROUPS, ageAt, EDITING, CHECKLIST, masterOfDay } from './study.js';
+import { SHEETS, MASTERS, GENRE_GROUPS, MIXED, EXAMPLES, ageAt, EDITING, CHECKLIST, masterOfDay } from './study.js';
+import { THEME_PHOTOS, ERAS, TIMELINE, LEVELS, PROJECTS } from './galleries.js';
 import { commonsSrc, commonsPage } from './daily.js';
 import { storyCard, newsItem, fillLive } from './extras.js';
 import { NEWS, NEWS_CHECKED } from './news.js';
@@ -202,14 +203,11 @@ export function libraryView(root, { tab = 'guides', arg, state }) {
       ? `<article class="guide"><a class="back" href="#library/guides">All field guides</a>${plate(g.id === 'colour' ? 'cover' : g.photo, 'wideplate')}<h2>${g.title}</h2><p class="lead">${g.intro}</p><dl class="entries">${g.items.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></article>`
       : `<div class="shelf">${GUIDES.map((x) => `<a href="#library/guides/${x.id}">${plate(x.photo, '', false)}<h3>${x.title}</h3><p>${x.intro}</p></a>`).join('')}</div>`;
   }
-  if (tab === 'sheets') box.innerHTML = `<p class="muted">Places to start, then adjust to the light in front of you.</p><div class="sheets">${SHEETS.map(([n, a, s, i, t]) => `<article class="panel"><h2>${n}</h2><dl><dt>Aperture</dt><dd>${a}</dd><dt>Shutter</dt><dd>${s}</dd><dt>ISO</dt><dd>${i}</dd></dl><p>${t}</p></article>`).join('')}</div>`;
+  if (tab === 'sheets') box.innerHTML = sheetsPage();
   if (tab === 'editing') box.innerHTML = `<p class="lead">A calm order for a basic edit in Lightroom or similar.</p><ol class="index">${EDITING.map(([t, d], i) => `<li><div><span class="num">${two(i + 1)}</span><span><b>${t}</b><small>${d}</small></span></div></li>`).join('')}</ol>`;
   if (tab === 'masters') box.innerHTML = mastersPage();
-  if (tab === 'colour') box.innerHTML = `<p class="muted">Every palette in the colour of the day rotation.</p><div class="sheets">${PALETTES.map(colourCard).join('')}</div>`;
-  if (tab === 'ideas') {
-    const mine = P.prefs(state).genres;
-    box.innerHTML = `<ol class="index">${IDEAS.map((i, n) => `<li><div><span class="num">${two(n + 1)}</span><span><b>${i[0]}</b><small>${i[1]}${i[2] === 'any' ? '' : ` · ${i[2]}`}${mine.includes(i[2]) ? ' · matches your interests' : ''}</small></span></div></li>`).join('')}</ol>`;
-  }
+  if (tab === 'colour') { box.innerHTML = coloursPage(); box.querySelectorAll('[data-theme-name]').forEach((btn) => { btn.onclick = () => openTheme(box, btn.dataset.themeName); }); }
+  if (tab === 'ideas') box.innerHTML = ideasPage(state);
   if (tab === 'glossary') {
     box.innerHTML = '<label class="field">Search the glossary<input id="term" type="search" autocomplete="off"></label><p class="muted" id="count" aria-live="polite"></p><dl class="entries"></dl>';
     const draw = () => {
@@ -219,28 +217,30 @@ export function libraryView(root, { tab = 'guides', arg, state }) {
     };
     $('#term', box).oninput = draw; draw();
   }
-  if (tab === 'history') box.innerHTML = `<ol class="timeline">${HISTORY.map(([y, t]) => `<li><b>${y}</b><p>${t}</p></li>`).join('')}</ol>`;
+  if (tab === 'history') box.innerHTML = historyPage();
   if (tab === 'facts') box.innerHTML = `<div class="facts">${FACTS.map(([c, t]) => `<article>${kicker(c)}<p class="serif">${esc(t)}</p></article>`).join('')}</div>`;
-  box.querySelectorAll('[data-jump]').forEach((j) => { j.onclick = () => $(`#genre-${j.dataset.jump}`, box).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if (tab === 'credits') box.innerHTML = `<ul class="plain">${credits()}</ul>`;
 }
 
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const wiki = (page) => `https://en.wikipedia.org/wiki/${page}`;
-function masterCard([name, known, tryThis, , born, died, work, year, file, reading]) {
+function masterCard([name, known, tryThis, genre, born, died, work, year, file, reading]) {
+  const [, genreName, colour] = GENRE_GROUPS.find((g) => g[0] === genre);
   const initials = name.split(' ').filter((w, i, a) => i === 0 || i === a.length - 1).map((w) => w[0]).join('');
-  const title = `${work}${year ? `, ${year}` : ''}`;
-  return `<article class="master panel">
+  const title = `${work}${year ? `, ${year}` : ''}`, example = EXAMPLES[name];
+  const [picture, alt, credit] = file ? [file, `${title}, by ${name}`, 'Their photograph · public domain']
+    : [example[0], `Style example by ${example[1]}, not a photograph by ${name}`, `Style example, not by ${name}. Photo: ${example[1]}, ${example[2]}`];
+  return `<article class="master panel" style="--g:${colour}">
     <header><span class="monogram" aria-hidden="true">${initials}</span><div><h3>${name}</h3><p class="muted">${born.slice(0, 4)}–${died.slice(0, 4)} · lived ${ageAt(born, died)} years</p></div></header>
-    ${file ? `<figure class="work"><img src="${esc(commonsSrc(file, 640))}" alt="${esc(`${title}, by ${name}`)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('missing');this.remove()"><figcaption>${link(commonsPage(file), 'Public domain · Wikimedia Commons')}</figcaption></figure>`
-    : '<div class="work held"><p>Not shown: we have no free-to-use copy of this work.</p></div>'}
+    <span class="sr">Genre: ${genreName}</span>
+    <figure class="work">${file ? '' : '<span class="tag">Style example</span>'}<img src="${esc(commonsSrc(picture, 640))}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('missing');this.remove()"><figcaption>${link(commonsPage(picture), esc(credit))}</figcaption></figure>
     <p class="label">Signature work</p><p class="worktitle">${title}</p>
     <p>${known}</p><p class="muted">Try: ${tryThis}</p>
-    <p class="masterlinks">${reading !== name.replace(/ /g, '_') && !reading.includes('%') ? link(wiki(reading), 'About this photograph') : ''}${link(wiki(encodeURIComponent(name.replace(/ /g, '_'))), 'Biography on Wikipedia')}</p></article>`;
+    <p class="masterlinks">${example ? link(example[3], 'See their work') : ''}${reading !== name.replace(/ /g, '_') && !reading.includes('%') ? link(wiki(reading), 'About this photograph') : ''}${link(wiki(encodeURIComponent(name.replace(/ /g, '_'))), 'Biography on Wikipedia')}</p></article>`;
 }
-const mastersPage = () => `<p class="muted">Grouped by the genre each is best known for; many worked in more than one.</p>
-  <div class="chips">${GENRE_GROUPS.map(([id, name, colour]) => `<button type="button" class="genrejump" style="--g:${colour}" data-jump="${id}">${name}</button>`).join('')}</div>
-  ${GENRE_GROUPS.map(([id, name, colour]) => `<section class="genre" id="genre-${id}" style="--g:${colour}"><h2>${name}</h2><div class="masters">${MASTERS.filter((m) => m[3] === id).map(masterCard).join('')}</div></section>`).join('')}`;
+const mastersPage = () => `<ul class="legend" aria-label="Outline colours">${GENRE_GROUPS.map(([, name, colour]) => `<li><i style="background:${colour}"></i>${name}</li>`).join('')}</ul>
+  <p class="muted">The outline colour shows the genre each is best known for. “Style example” pictures are by other people.</p>
+  <div class="masters">${MIXED.map((n) => masterCard(MASTERS.find((m) => m[0] === n))).join('')}</div>`;
 
 /* ------------------------------------------------------------- gallery */
 export function galleryView(root, { state }) {
@@ -268,3 +268,47 @@ export function profileView(root, { state, user, onPrefs, onLeave, onReset }) {
     onReset();
   };
 }
+
+const credit = (file, author, licence, lead = 'Photo') => `<a href="${commonsPage(file)}" target="_blank" rel="noopener">${lead}: ${esc(author)} · ${licence}</a>`;
+const picture = (file, alt, width = 500) => `<img src="${commonsSrc(file, width)}" alt="${esc(alt)}" loading="lazy" onerror="this.closest('.shot').classList.add('missing')">`;
+
+const coloursPage = () => `<p class="muted">Every palette in the colour of the day rotation, with model photographs from Wikimedia Commons.</p><div class="themes">${PALETTES.map((p) => {
+  const shots = THEME_PHOTOS[p.name];
+  return `<article class="panel palette" style="--g:${p.colours[1][1]}"><h2>${p.name}</h2>
+    <ul class="swatches">${p.colours.map(([n, hex]) => `<li><i style="background:${hex}"></i><span>${n}</span><code>${hex}</code></li>`).join('')}</ul>
+    <div class="pair">${shots.slice(0, 2).map(([f, a, l]) => `<figure><div class="shot">${picture(f, `${p.name} model photograph`)}</div><figcaption>${credit(f, a, l)}</figcaption></figure>`).join('')}</div>
+    <p>${p.task}</p>
+    <button class="btn" type="button" data-theme-name="${esc(p.name)}">See ${shots.length} photos</button></article>`;
+}).join('')}</div>`;
+
+function openTheme(box, name) {
+  const dialog = h(`<dialog class="light themeview" aria-label="${esc(name)} photographs"><div class="themehead"><h2>${esc(name)}</h2><button class="btn" type="button">Close</button></div>
+    <div class="themegrid">${THEME_PHOTOS[name].map(([f, a, l], i) => `<figure><div class="shot">${picture(f, `${name} model photograph ${i + 1}`, 960)}</div><figcaption>${credit(f, a, l)}</figcaption></figure>`).join('')}</div></dialog>`);
+  box.append(dialog);
+  dialog.querySelector('button').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.showModal();
+}
+
+const historyPage = () => `<ul class="legend" aria-label="Timeline colours">${Object.values(ERAS).map(([n, c]) => `<li><i style="background:${c}"></i>${n}</li>`).join('')}</ul>
+  <ol class="timeline">${TIMELINE.map(([year, title, what, extra, era, file, author, licence, note]) => `<li style="--g:${ERAS[era][1]}">
+    <span class="year">${year}</span>
+    <article class="event"><span class="era">${ERAS[era][0]}</span><h2>${title}</h2>
+      ${file ? `<figure><div class="shot">${picture(file, note, 960)}</div><figcaption>${note}. ${credit(file, author, licence, 'Credit')}</figcaption></figure>` : '<div class="pixels" role="img" aria-label="A drawing of large square pixels"><b>0.01</b><span>megapixels</span></div>'}
+      <p>${what}</p><p class="aside">${extra}</p></article></li>`).join('')}</ol>`;
+
+function ideasPage(state) {
+  const mine = P.prefs(state).genres;
+  return `<p class="muted">Sixteen small projects, easiest first. Read the steps, then go and shoot. Photographs show the idea and come from Wikimedia Commons.</p>${LEVELS.map(([level, name, colour]) => `
+    <section class="level" style="--g:${colour}"><h2><span class="stars" aria-hidden="true">${'●'.repeat(level)}${'○'.repeat(3 - level)}</span> ${name}</h2><div class="projects">${IDEAS.filter(([t]) => PROJECTS[t][0] === level).map(([title, chapter, genre]) => {
+      const [, file, author, licence, steps] = PROJECTS[title];
+      return `<article class="project"><figure><div class="shot">${picture(file, `Model photograph for ${title}`)}</div><figcaption>${credit(file, author, licence)}</figcaption></figure>
+        <div class="body"><h3>${title}</h3><p class="muted">${chapter}${genre === 'any' ? '' : ` · ${genre}`}${mine.includes(genre) ? ' · <b>matches your interests</b>' : ''}</p>
+        <ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol></div></article>`;
+    }).join('')}</div></section>`).join('')}`;
+}
+
+const SHEET_COLOURS = ['#c06c9d', '#8b90d6', '#d25555', '#5f9e7a', '#e0743a', '#c9953f', '#b0563c', '#3f9c9c', '#4f93c4', '#6c6fd1', '#a8569c', '#b88a2e'];
+const PDFS = [['all', 'Everything, in one file'], ['scenes', 'Scene settings'], ['exposure', 'Exposure triangle'], ['composition', 'Composition and light'], ['editing', 'Editing order and checklist']];
+const sheetsPage = () => `<section class="panel downloads"><h2>Printable PDF cheat sheets</h2><p>Save them to your phone or print one for your camera bag.</p><ul>${PDFS.map(([id, name]) => `<li><a class="btn" href="assets/cheatsheet-${id}.pdf" download>${name} (PDF)</a></li>`).join('')}</ul></section>
+  <p class="muted">Places to start, then adjust to the light in front of you.</p><div class="sheets cheats">${SHEETS.map(([n, a, s, i, t], k) => `<article class="panel" style="--g:${SHEET_COLOURS[k]}"><h2>${n}</h2><dl><div><dt>Aperture</dt><dd>${a}</dd></div><div><dt>Shutter</dt><dd>${s}</dd></div><div><dt>ISO</dt><dd>${i}</dd></div></dl><p>${t}</p></article>`).join('')}</div>`;

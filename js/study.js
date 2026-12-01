@@ -29,6 +29,17 @@ export const MASTERS = [
   ['Julia Margaret Cameron', 'Close, soft-focus portraits in the 1860s and 1870s.', 'Fill the frame with one face in one light.', 'portrait', '1815-06-11', '1879-01-26', 'The Mountain Nymph, Sweet Liberty', '1866', 'The Mountain Nymph Sweet Liberty, by Julia Margaret Cameron.jpg', 'Julia_Margaret_Cameron'],
   ['Sebastião Salgado', 'Long-form black and white work on labour and the natural world.', 'Return to one theme for a month and edit hard.', 'documentary', '1944-02-08', '2025-05-23', 'The Serra Pelada gold mine pictures', '1986–1989', null, 'Sebasti%C3%A3o_Salgado'],
 ];
+// Mixed order for the page, so the genres sit side by side.
+export const MIXED = ['Dorothea Lange', 'Henri Cartier-Bresson', 'Ansel Adams', 'Julia Margaret Cameron', 'Fan Ho', 'Gordon Parks', 'Saul Leiter', 'Sebastião Salgado', 'Vivian Maier'];
+// Where their work is still protected: a free picture by someone else showing the same idea, and where to see the real work.
+// [Commons file, author, licence, page showing the photographer's own work]
+export const EXAMPLES = {
+  'Henri Cartier-Bresson': ['Coventry Street London England Black And White Street Photography (183711205).jpeg', 'Giuseppe Milo', 'CC BY 3.0', 'https://www.henricartierbresson.org/en/fondation/'],
+  'Fan Ho': ['Arequipa Center (118481161).jpeg', 'Daniel Acosta', 'CC BY 3.0', 'https://fanho-forgetmenot.com/'],
+  'Saul Leiter': ['Houses and cars seen through a rain-streaked car window.jpg', 'Wuzur', 'CC BY-SA 3.0', 'https://saulleiterfoundation.org/'],
+  'Vivian Maier': ['Shadow self-portrait.JPG', 'Small-town zero', 'public domain', 'https://www.vivianmaier.com/'],
+  'Sebastião Salgado': ['StateLibQld 2 118804 Men packing sugar at the Moreton Central Sugar Mill, Nambour, 1938.jpg', 'State Library of Queensland', 'public domain', 'https://printsales.thephotographersgallery.org.uk/artists/28-sebastiao-salgado/'],
+};
 /** Whole years between two ISO dates. */
 export const ageAt = (born, died) => Number(died.slice(0, 4)) - Number(born.slice(0, 4)) - (died.slice(5) < born.slice(5) ? 1 : 0);
 export const EDITING = [ // the order of a basic Lightroom edit

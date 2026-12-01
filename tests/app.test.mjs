@@ -6,7 +6,8 @@ import * as A from '../js/accounts.js';
 import * as P from '../js/personal.js';
 import { PALETTES, colourOfDay } from '../js/colours.js';
 import { depthOfField, equivalent, shutterText } from '../js/optics.js';
-import { GUIDES } from '../js/library.js';
+import { GUIDES, IDEAS } from '../js/library.js';
+import { THEME_PHOTOS, PROJECTS, LEVELS, TIMELINE, ERAS } from '../js/galleries.js';
 import { PHOTOS } from '../js/photos.js';
 import { GOALS, START, stops, PICS, SHUTTERS, APERTURES, ISOS, KELVINS, thirdsHit } from '../js/sims.js';
 import { CHECKS, judge, blocked } from '../js/judge.js';
@@ -14,7 +15,7 @@ import { makeSubmission, readSubmission, readFeedback, makeFeedback } from '../j
 import { STORIES, storyOfDay, parsePicture, commonsSrc } from '../js/daily.js';
 import { NEWS, NEWS_CHECKED, PUBLICATIONS } from '../js/news.js';
 import { notices, unread, reminderIcs } from '../js/notify.js';
-import { MASTERS, GENRE_GROUPS, ageAt } from '../js/study.js';
+import { MASTERS, GENRE_GROUPS, MIXED, EXAMPLES, ageAt } from '../js/study.js';
 import { analyze } from '../js/focal/analyze.js';
 import { evaluate } from '../js/focal/checks.js';
 import { landscape, blurImg } from '../js/focal/scenes.js';
@@ -154,4 +155,22 @@ test('every photographer has a genre, correct years and a signature work', () =>
   for (const m of MASTERS) { assert.ok(genres.includes(m[3]) && m[6] && m[9], m[0]); assert.ok(ageAt(m[4], m[5]) > 30, m[0]); }
   for (const g of genres) assert.ok(MASTERS.some((m) => m[3] === g), g);
   assert.equal(ageAt('1912-11-30', '2006-03-07'), 93); assert.equal(ageAt('1923-12-03', '2013-11-26'), 89); assert.equal(ageAt('1931-10-08', '2016-10-08'), 85);
+});
+test('every photographer card has a picture, and the mixed order covers everyone once', () => {
+  assert.deepEqual([...MIXED].sort(), MASTERS.map((m) => m[0]).sort());
+  for (const m of MASTERS) {
+    if (m[8]) { assert.ok(!EXAMPLES[m[0]], m[0]); continue; }
+    const e = EXAMPLES[m[0]]; assert.ok(e && e[0] && e[1] && e[2] && e[3].startsWith('https://'), m[0]);
+  }
+});
+test('library pictures: five per colour theme, every project and timeline entry credited', () => {
+  for (const p of PALETTES) { const shots = THEME_PHOTOS[p.name]; assert.equal(shots?.length, 5, p.name); for (const x of shots) assert.ok(x[0] && x[1] && /^(CC0|CC BY|public domain)/.test(x[2]), x[0]); assert.equal(new Set(shots.map((x) => x[0])).size, 5, p.name); }
+  assert.deepEqual(Object.keys(PROJECTS).sort(), IDEAS.map((i) => i[0]).sort());
+  for (const [title, [level, file, author, licence, steps]] of Object.entries(PROJECTS)) assert.ok(LEVELS.some((l) => l[0] === level) && file && author && licence && steps.length === 4, title);
+  const years = TIMELINE.map((t) => parseInt(t[0], 10)); assert.deepEqual(years, [...years].sort((a, b) => a - b));
+  for (const t of TIMELINE) { assert.ok(ERAS[t[4]], t[0]); if (t[5]) assert.ok(t[6] && t[7] && t[8], t[0]); }
+});
+test('the PDF cheat sheets exist', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const id of ['all', 'scenes', 'exposure', 'composition', 'editing']) assert.equal(readFileSync(new URL(`../assets/cheatsheet-${id}.pdf`, import.meta.url)).subarray(0, 5).toString(), '%PDF-');
 });

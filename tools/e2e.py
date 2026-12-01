@@ -76,10 +76,23 @@ with sync_playwright() as p:
     pg.goto(U + '#daily/archive'); pg.wait_for_selector('.archive article'); assert len(pg.query_selector_all('.archive article')) == 12
     pg.goto(U + '#daily/news'); pg.wait_for_selector('.newslist article'); assert len(pg.query_selector_all('.newslist article')) == 6
     # library sections
-    for tab, sel in [('guides', '.shelf a'), ('guides/light', '.entries dt'), ('ideas', '.index li'), ('glossary', '.entries dt'), ('history', '.timeline li'), ('facts', '.facts article'), ('sheets', '.sheets article'), ('editing', '.index li'), ('masters', '.genre .master'), ('colour', '.sheets .swatches'), ('credits', '.plain li')]:
+    for tab, sel in [('guides', '.shelf a'), ('guides/light', '.entries dt'), ('ideas', '.project'), ('glossary', '.entries dt'), ('history', '.timeline li'), ('facts', '.facts article'), ('sheets', '.cheats article'), ('editing', '.index li'), ('masters', '.masters .master'), ('colour', '.themes .palette'), ('credits', '.plain li')]:
         pg.goto(U + '#library/' + tab); pg.wait_for_selector(sel); pg.screenshot(path=f"{OUT}/l-{tab.replace('/', '-')}.png")
-    pg.goto(U + '#library/masters'); pg.wait_for_selector('.genre'); assert len(pg.query_selector_all('.genre')) == 4 and len(pg.query_selector_all('.master')) == 9
-    assert 'lived 95 years' in pg.inner_text('#genre-street'); pg.click('[data-jump=portrait]'); pg.screenshot(path=f'{OUT}/l-masters-full.png', full_page=True)
+    pg.goto(U + '#library/masters'); pg.wait_for_selector('.master'); assert len(pg.query_selector_all('.master')) == 9 and len(pg.query_selector_all('.legend li')) == 4
+    assert len(pg.query_selector_all('.master figure')) == 9 and len(pg.query_selector_all('.master .tag')) == 5 and 'lived 95 years' in pg.inner_text('.masters')
+    pg.screenshot(path=f'{OUT}/l-masters-full.png', full_page=True)
+    pg.set_viewport_size({'width': 1280, 'height': 850}); pg.screenshot(path=f'{OUT}/l-masters-wide.png', full_page=True); pg.set_viewport_size({'width': 390, 'height': 844})
+    pg.goto(U + '#library/colour'); pg.wait_for_selector('.palette'); assert len(pg.query_selector_all('.palette')) == 12 and len(pg.query_selector_all('.pair figure')) == 24
+    pg.locator('.palette button').first.click(); pg.wait_for_selector('dialog[open] figure'); assert len(pg.query_selector_all('dialog[open] figure')) == 5; pg.screenshot(path=f'{OUT}/l-theme-open.png'); pg.click('dialog[open] button'); pg.wait_for_selector('dialog', state='detached')
+    pg.goto(U + '#library/history'); pg.wait_for_selector('.timeline li'); assert len(pg.query_selector_all('.timeline li')) == 14
+    pg.goto(U + '#library/ideas'); pg.wait_for_selector('.project'); assert len(pg.query_selector_all('.project')) == 16 and len(pg.query_selector_all('.level')) == 3 and len(pg.query_selector_all('.project ol li')) == 64
+    pg.goto(U + '#library/sheets'); pg.wait_for_selector('.downloads a'); assert len(pg.query_selector_all('.downloads a')) == 5
+    with pg.expect_download() as d: pg.locator('.downloads a').first.click()
+    d.value.save_as(f'{OUT}/all.pdf'); assert open(f'{OUT}/all.pdf', 'rb').read(5) == b'%PDF-'
+    pg.set_viewport_size({'width': 1280, 'height': 850})
+    for t, sel in [('colour', '.palette'), ('history', '.timeline li'), ('ideas', '.project'), ('sheets', '.cheats article')]:
+        pg.goto(U + '#library/' + t); pg.wait_for_selector(sel); pg.screenshot(path=f'{OUT}/w-{t}.png', full_page=True)
+    pg.set_viewport_size({'width': 390, 'height': 844})
     pg.goto(U + '#library/glossary'); pg.fill('#term', 'zzzz'); assert 'No term' in pg.inner_text('#count'); pg.fill('#term', 'aperture'); assert pg.query_selector('.entries dt')
     ids = pg.evaluate("async () => (await import('/js/content.js')).LESSON_LIST.map(l => l.id)")
     kinds, shot = set(), set()
@@ -131,7 +144,7 @@ with sync_playwright() as p:
     q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'light'; q.screenshot(path=f'{OUT}/d-light.png', full_page=True); q.click('.theme')
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
-    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#studio/checklist', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
+    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
     q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.click('.authcard .biglogo'); q2.wait_for_selector('.founder'); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')
