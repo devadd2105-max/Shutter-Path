@@ -9,13 +9,13 @@ export const SKILLS = [ // id, name, lessons, tools to practise with
   { id: 'depth', name: 'Aperture and depth', lessons: ['u2l1', 'u5l2'], tools: ['explore/bokeh', 'explore/diffraction'] },
   { id: 'motion', name: 'Shutter and motion', lessons: ['u2l2', 'u6l2'], tools: ['explore/shutter', 'explore/rolling'] },
   { id: 'exposure', name: 'Exposure and ISO', lessons: ['u2l3', 'u2l4', 'u2l5'], tools: ['explore/camera', 'explore/rescue', 'explore/histogram'] },
-  { id: 'composition', name: 'Composition', lessons: ['u3l1', 'u3l2', 'u3l3', 'u3l4'], tools: ['studio/crop', 'explore/overlay', 'explore/distraction'] },
+  { id: 'composition', name: 'Composition', lessons: ['u3l1', 'u3l2', 'u3l3', 'u3l4'], tools: ['studio/crop', 'edit/overlay', 'explore/distraction'] },
   { id: 'light', name: 'Light', lessons: ['u4l1', 'u4l4', 'u7l1'], tools: ['explore/lighting', 'explore/lightspot', 'explore/flash'] },
-  { id: 'colour', name: 'Colour', lessons: ['u4l2', 'u4l3'], tools: ['explore/white', 'explore/isolate'] },
+  { id: 'colour', name: 'Colour', lessons: ['u4l2', 'u4l3'], tools: ['explore/white', 'edit/isolate'] },
   { id: 'lenses', name: 'Lenses and kit', lessons: ['u5l1', 'u5l3', 'u5l4'], tools: ['explore/focal', 'explore/lensid', 'explore/faults'] },
   { id: 'genres', name: 'Genre craft', lessons: ['u6l1', 'u6l3', 'u6l4'], tools: ['explore/decisions'] },
-  { id: 'editing', name: 'Editing', lessons: ['u7l2'], tools: ['studio/edit', 'explore/curves'] },
-  { id: 'story', name: 'Story and ethics', lessons: ['u7l3', 'u7l4'], tools: ['create/storyboard', 'explore/ethics'] },
+  { id: 'editing', name: 'Editing', lessons: ['u7l2'], tools: ['studio/edit', 'edit/curves'] },
+  { id: 'story', name: 'Story and ethics', lessons: ['u7l3', 'u7l4'], tools: ['create/storyboard', 'explore/decisions'] },
 ];
 export const skillById = (id) => SKILLS.find((s) => s.id === id);
 export const skillOfLesson = (lid) => SKILLS.find((s) => s.lessons.includes(lid))?.id;

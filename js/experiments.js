@@ -4,11 +4,11 @@ import { depthOfField, shutterText } from './optics.js';
 import { sourcePicker } from './tools.js';
 import { $, h } from './util.js';
 
-const canvas = (box, w, ht, label) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: ht }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', label); box.append(c); return c; };
-const slider = (key, name, min, max, value, step = 1) => `<label class="ctl"><span>${name} <b data-v="${key}"></b></span><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${name}"></label>`;
-const chips = (key, options, on) => `<div class="chips" role="group" data-chips="${key}">${options.map(([v, t]) => `<button type="button" class="pill ${String(v) === String(on) ? 'on' : ''}" data-val="${v}" aria-pressed="${String(v) === String(on)}"><span>${t}</span></button>`).join('')}</div>`;
+export const canvas = (box, w, ht, label) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: ht }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', label); box.append(c); return c; };
+export const slider = (key, name, min, max, value, step = 1) => `<label class="ctl"><span>${name} <b data-v="${key}"></b></span><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${name}"></label>`;
+export const chips = (key, options, on) => `<div class="chips" role="group" data-chips="${key}">${options.map(([v, t]) => `<button type="button" class="pill ${String(v) === String(on) ? 'on' : ''}" data-val="${v}" aria-pressed="${String(v) === String(on)}"><span>${t}</span></button>`).join('')}</div>`;
 /** Wires sliders and chip rows to a state object, calling draw after every change. */
-function controls(box, v, draw) {
+export function controls(box, v, draw) {
   const go = () => draw(v);
   box.addEventListener('input', (e) => { const k = e.target.dataset.k; if (k) { v[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; go(); } });
   box.addEventListener('click', (e) => {
@@ -19,8 +19,8 @@ function controls(box, v, draw) {
   });
   go();
 }
-const label = (box, key, text) => { const el = $(`[data-v="${key}"]`, box); if (el) el.textContent = text; };
-const layout = (box, side, below = '') => { box.innerHTML = `<div class="xp"><figure class="stage"></figure><div class="xpside">${side}</div></div>${below}`; return $('.stage', box); };
+export const label = (box, key, text) => { const el = $(`[data-v="${key}"]`, box); if (el) el.textContent = text; };
+export const layout = (box, side, below = '') => { box.innerHTML = `<div class="xp"><figure class="stage"></figure><div class="xpside">${side}</div></div>${below}`; return $('.stage', box); };
 
 /* ------------------------------------------------------ shutter machine */
 const SPEEDS = [1 / 2000, 1 / 500, 1 / 125, 1 / 30, 1 / 8, 1 / 2, 2];
@@ -101,24 +101,28 @@ function bokeh(box) {
 const WORLD = [ // [kind, sideways m, depth beyond the subject m, height m]
   ['tower', -14, 90, 34], ['tower', 6, 110, 48], ['tower', 22, 85, 28], ['tree', -6, 22, 6], ['tree', 5, 16, 5], ['tree', -11, 40, 8], ['tree', 13, 36, 7], ['post', -2.2, 6, 2.4], ['post', 2.2, 6, 2.4], ['person', 0, 0, 1.7], ['post', -1.4, -1, 1],
 ];
-function focal(box) {
-  const stage = layout(box, `${chips('focal', [14, 24, 35, 50, 85, 135, 200].map((n) => [n, `${n} mm`]), 35)}${slider('d', 'Camera distance from subject (m)', 1.5, 30, 4, 0.5)}
+export function drawWorld(g, { focal, dist, width = 36 }) {
+  const k = focal / width * 600, eye = 1.5, horizon = 200;
+  g.fillStyle = '#9cc3d5'; g.fillRect(0, 0, 600, horizon); g.fillStyle = '#76905a'; g.fillRect(0, horizon, 600, 200);
+  for (let x = -9; x <= 9; x += 3) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); const near = 0.6, far = 200; g.moveTo(300 + x * k / near, horizon + eye * k / near); g.lineTo(300 + x * k / far, horizon + eye * k / far); g.stroke(); }
+  for (const [kind, x, depth, tall] of [...WORLD].sort((a, b) => b[2] - a[2])) {
+    const z = dist + depth; if (z < 0.3) continue;
+    const s = k / z, X = 300 + x * s, base = horizon + eye * s, ht = tall * s;
+    if (kind === 'tower') { g.fillStyle = '#7d7f8c'; g.fillRect(X - 5 * s, base - ht, 10 * s, ht); g.fillStyle = '#d9d6c8'; for (let y = 4; y < tall; y += 5) g.fillRect(X - 3.5 * s, base - y * s, 7 * s, 1.4 * s); }
+    if (kind === 'tree') { g.fillStyle = '#5d4632'; g.fillRect(X - 0.2 * s, base - ht * 0.5, 0.4 * s, ht * 0.5); g.fillStyle = '#3f6b45'; g.beginPath(); g.arc(X, base - ht * 0.65, ht * 0.3, 0, 7); g.fill(); }
+    if (kind === 'post') { g.fillStyle = '#c0433c'; g.fillRect(X - 0.08 * s, base - ht, 0.16 * s, ht); }
+    if (kind === 'person') { g.fillStyle = '#2f4f9d'; g.fillRect(X - 0.24 * s, base - 1.4 * s, 0.48 * s, 0.75 * s); g.fillStyle = '#23303f'; g.fillRect(X - 0.2 * s, base - 0.66 * s, 0.16 * s, 0.66 * s); g.fillRect(X + 0.04 * s, base - 0.66 * s, 0.16 * s, 0.66 * s); g.fillStyle = '#e0a47c'; g.beginPath(); g.arc(X, base - 1.55 * s, 0.15 * s, 0, 7); g.fill(); }
+  }
+}
+export function focal(box) {
+  const stage = layout(box, `${chips('focal', [14, 24, 35, 50, 85, 135, 200].map((n) => [n, `${n}mm`]), 35)}${slider('d', 'Camera distance from subject (m)', 1.5, 30, 4, 0.5)}
     <label class="tick"><input type="checkbox" data-k="lock"> Keep the person the same size (move the camera as you change lens)</label>
     ${chips('sensor', Object.keys(SENSOR_SIZES).map((k) => [k, k]), 'Full frame')}<p class="reading" aria-live="polite"></p>`);
   const c = canvas(stage, 600, 400, 'A person in front of posts, trees and towers'), g = c.getContext('2d');
   const draw = (v) => {
-    const width = SENSOR_SIZES[v.sensor][0], dist = v.lock ? v.focal * 4 / 35 : v.d, k = v.focal / width * 600, eye = 1.5, horizon = 200;
+    const width = SENSOR_SIZES[v.sensor][0], dist = v.lock ? v.focal * 4 / 35 : v.d;
     $('[data-k="d"]', box).disabled = !!v.lock;
-    g.fillStyle = '#9cc3d5'; g.fillRect(0, 0, 600, horizon); g.fillStyle = '#76905a'; g.fillRect(0, horizon, 600, 200);
-    for (let x = -9; x <= 9; x += 3) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); const near = 0.6, far = 200; g.moveTo(300 + x * k / near, horizon + eye * k / near); g.lineTo(300 + x * k / far, horizon + eye * k / far); g.stroke(); }
-    for (const [kind, x, depth, tall] of [...WORLD].sort((a, b) => b[2] - a[2])) {
-      const z = dist + depth; if (z < 0.3) continue;
-      const s = k / z, X = 300 + x * s, base = horizon + eye * s, ht = tall * s;
-      if (kind === 'tower') { g.fillStyle = '#7d7f8c'; g.fillRect(X - 5 * s, base - ht, 10 * s, ht); g.fillStyle = '#d9d6c8'; for (let y = 4; y < tall; y += 5) g.fillRect(X - 3.5 * s, base - y * s, 7 * s, 1.4 * s); }
-      if (kind === 'tree') { g.fillStyle = '#5d4632'; g.fillRect(X - 0.2 * s, base - ht * 0.5, 0.4 * s, ht * 0.5); g.fillStyle = '#3f6b45'; g.beginPath(); g.arc(X, base - ht * 0.65, ht * 0.3, 0, 7); g.fill(); }
-      if (kind === 'post') { g.fillStyle = '#c0433c'; g.fillRect(X - 0.08 * s, base - ht, 0.16 * s, ht); }
-      if (kind === 'person') { g.fillStyle = '#2f4f9d'; g.fillRect(X - 0.24 * s, base - 1.4 * s, 0.48 * s, 0.75 * s); g.fillStyle = '#23303f'; g.fillRect(X - 0.2 * s, base - 0.66 * s, 0.16 * s, 0.66 * s); g.fillRect(X + 0.04 * s, base - 0.66 * s, 0.16 * s, 0.66 * s); g.fillStyle = '#e0a47c'; g.beginPath(); g.arc(X, base - 1.55 * s, 0.15 * s, 0, 7); g.fill(); }
-    }
+    drawWorld(g, { focal: v.focal, dist, width });
     label(box, 'd', dist.toFixed(1));
     $('.reading', box).textContent = `Angle of view ${angleOfView(v.focal, width).toFixed(0)}° across, camera ${dist.toFixed(1)} m away.${v.sensor === 'Full frame' ? '' : ` Frames like about ${Math.round(v.focal * 36 / width)} mm on full frame.`} Perspective changes only when the camera moves.`;
   };

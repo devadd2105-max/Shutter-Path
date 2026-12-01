@@ -157,17 +157,34 @@ with sync_playwright() as p:
     assert 'East Coast <Park>' in pg.inner_text('.notes'); pg.reload(); pg.wait_for_selector('.notes h3'); pg.screenshot(path=f'{OUT}/s-journal.png', full_page=True)
     with pg.expect_download() as d: pg.click('[data-export]')
     pg.click('[data-del]'); pg.click('[data-del]'); assert '0 entries' in pg.inner_text('.count')
-    # explore: every card opens, draws something and reacts to its controls
-    pg.goto(U + '#explore'); pg.wait_for_selector('.hubcard'); ids = [h.split('/')[1] for h in pg.eval_on_selector_all('.hubcard', "(n) => n.map((a) => a.getAttribute('href'))")]
-    pg.screenshot(path=f'{OUT}/x-index.png', full_page=True)
-    for xid in ids:
-        pg.goto(U + '#explore/' + xid); pg.wait_for_selector('.hubbody > *')
-        if pg.query_selector('.hubbody [data-sample]'): pg.click('.hubbody [data-sample]')
-        for r in pg.query_selector_all('.hubbody input[type=range]')[:3]:
-            r.evaluate("(i) => { i.value = i.max; i.dispatchEvent(new Event('input', { bubbles: true })); }")
-        time.sleep(0.5); pg.screenshot(path=f'{OUT}/x-{xid}.png', full_page=True)
-        pg.set_viewport_size({'width': 320, 'height': 640}); time.sleep(0.2); assert pg.evaluate('document.documentElement.scrollWidth') <= 320, xid; pg.set_viewport_size({'width': 390, 'height': 844})
-    print('explore', len(ids))
+    # every tool in every area opens, reacts and fits a phone
+    total = 0
+    for base in ['explore', 'create', 'edit', 'work']:
+        pg.goto(U + '#' + base); pg.wait_for_selector('.hubcard')
+        ids = [h.split('/')[1] for h in pg.eval_on_selector_all('#view .hubcard', "(n) => n.map((a) => a.getAttribute('href'))")]
+        pg.screenshot(path=f'{OUT}/x-{base}.png', full_page=True)
+        for xid in ids:
+            pg.goto(f'{U}#{base}/{xid}'); pg.wait_for_selector('.hubbody > *', state='attached')
+            if pg.query_selector('.hubbody [data-sample]'): pg.click('.hubbody [data-sample]')
+            for r in pg.query_selector_all('.hubbody input[type=range]')[:3]:
+                if r.is_enabled() and r.is_visible(): r.evaluate("(i) => { i.value = i.max; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+            time.sleep(0.25); pg.screenshot(path=f'{OUT}/x-{base}-{xid}.png', full_page=True)
+            pg.set_viewport_size({'width': 320, 'height': 640}); time.sleep(0.15); w = pg.evaluate('document.documentElement.scrollWidth'); assert w <= 320, f'{base}/{xid} {w}'; pg.set_viewport_size({'width': 390, 'height': 844}); total += 1
+    print('tools', total)
+    # play a few
+    pg.goto(U + '#explore/decisions'); pg.click('[data-id=cricket]')
+    for _ in range(5): pg.click('.answers button >> nth=0'); pg.click('[data-next]')
+    assert 'of 10' in pg.inner_text('.hubbody')
+    pg.goto(U + '#explore/spot')
+    for _ in range(6): pg.click('.answers button >> nth=0'); pg.click('[data-next]')
+    assert 'of 6' in pg.inner_text('.hubbody')
+    pg.goto(U + '#explore/camera'); pg.click('[data-shoot]'); assert pg.query_selector('.shots img')
+    pg.goto(U + '#explore/moment'); pg.click('[data-start]'); time.sleep(0.5); pg.click('[data-snap]'); assert pg.inner_text('.feedback')
+    pg.goto(U + '#create/planner'); pg.fill('[name=subject]', 'dance practice'); pg.click('text=Plan it'); assert 'Shot list' in pg.inner_text('.out'); pg.click('[data-save]')
+    pg.goto(U + '#create/calendar'); assert 'dance practice' in pg.inner_text('.list')
+    pg.goto(U + '#create/missions'); card = pg.query_selector('.mission'); [c.check() for c in card.query_selector_all('input')]; card.query_selector('[data-done]').click(); assert 'Done on' in card.inner_text()
+    pg.goto(U + '#menu'); pg.fill('#q', 'histogram'); assert pg.query_selector('.results .hubcard'); pg.screenshot(path=f'{OUT}/x-menu.png', full_page=True)
+    pg.goto(U + '#universe'); pg.click('.node >> nth=3'); pg.screenshot(path=f'{OUT}/x-universe.png', full_page=True)
     # profile, path, coach, settings, photo analysis, privacy
     pg.goto(U + '#you'); pg.wait_for_selector('.profile')
     pg.click('text=Intermediate'); pg.select_option('[name=brand]', 'Canon'); pg.fill('[name=model]', 'R6 II'); pg.click('[data-add=camera]')
@@ -181,6 +198,9 @@ with sync_playwright() as p:
     from PIL import Image, ImageDraw
     im = Image.new('RGB', (800, 600), (30, 40, 60)); ImageDraw.Draw(im).rectangle((100, 100, 420, 400), fill=(230, 200, 120)); im.save(f'{OUT}/sample.jpg')
     pg.set_input_files('.picker input', f'{OUT}/sample.jpg'); pg.wait_for_selector('.thumbs img'); pg.screenshot(path=f'{OUT}/y-photo.png', full_page=True)
+    pg.goto(U + '#create/portfolio'); pg.click('[data-add]')
+    with pg.expect_download() as dl: pg.click('[data-export]')
+    assert dl.value.suggested_filename == 'portfolio.html'
     pg.goto(U + '#you/privacy'); pg.wait_for_selector('pre.data', state='attached'); assert 'R6 II' in pg.text_content('pre.data')
     pg.goto(U + '#quiz'); pg.wait_for_selector('#view .btn'); pg.screenshot(path=f'{OUT}/y-quiz.png')
     pg.goto(U + '#'); pg.wait_for_selector('.hubcard'); pg.screenshot(path=f'{OUT}/y-today.png', full_page=True)
@@ -200,7 +220,7 @@ with sync_playwright() as p:
     q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'light'; q.screenshot(path=f'{OUT}/d-light.png', full_page=True); q.click('.theme')
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
-    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#studio/lab', '#studio/edit', '#studio/crop', '#studio/guess', '#studio/journal', '#explore', '#you', '#you/privacy', '#analyse', '#analyse/skills', '#analyse/photo', '#analyse/coach', '#analyse/settings', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
+    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#studio/lab', '#studio/edit', '#studio/crop', '#studio/guess', '#studio/journal', '#explore', '#create', '#edit', '#work', '#menu', '#universe', '#you', '#you/privacy', '#analyse', '#analyse/skills', '#analyse/photo', '#analyse/coach', '#analyse/settings', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
     q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.click('.authcard .biglogo'); q2.wait_for_selector('.founder'); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')

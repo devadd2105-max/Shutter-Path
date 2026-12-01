@@ -9,6 +9,15 @@ import { depthOfField, equivalent, shutterText } from '../js/optics.js';
 import { GUIDES, IDEAS } from '../js/library.js';
 import { blurDisc, angleOfView, airyDisc, pixelPitch, stopsBetween, falloff, direction, head, shadowed, namePattern, LIGHT_PRESETS, defects, SENSOR_SIZES } from '../js/physics.js';
 import * as E from '../js/engine.js';
+import { sunAltitude, lightTimes } from '../js/solar.js';
+import * as Pix from '../js/pictures.js';
+import { SCENARIOS, scoreScenario } from '../js/scenarios.js';
+import { MISSIONS, PROJECTS as TASKS, spin } from '../js/bank.js';
+import { toIcs, portfolioPage, shotPlan } from '../js/create.js';
+import { quote, printSize, storage as storageNeed, search, buildIndex } from '../js/work.js';
+import { exposureError, flashDistance } from '../js/labs.js';
+import { changes } from '../js/edit.js';
+import { PAGES } from '../js/hub.js';
 import { fresh } from '../js/store.js';
 import { measure, advise, recurring, evolution } from '../js/measure.js';
 import { analyse, paletteMatch, notes, adjust, NEUTRAL, cropRect, ROUNDS } from '../js/lab.js';
@@ -293,4 +302,46 @@ test('photo measurements find clipping and soft pictures, and patterns recur', (
   assert.ok(advise(measure(sharp, w, hh)).scores.Focus > r.scores.Focus);
   const shots = [r, r, r, r].map((x) => ({ ...x }));
   assert.ok(recurring(shots)[0].n >= 2); assert.equal(evolution(shots)[0].before, evolution(shots)[0].after);
+});
+
+test('sun position: noon is high, midnight is low, and golden hours frame the day', () => {
+  assert.ok(sunAltitude(new Date(Date.UTC(2026, 2, 20, 12, 0)), 0, 0) > 85);
+  assert.ok(sunAltitude(new Date(Date.UTC(2026, 2, 20, 0, 0)), 0, 0) < -85);
+  const times = lightTimes(2026, 12, 1, 1.35, 103.82, 8).filter((x) => x[0] === 'golden');
+  assert.equal(times.length, 2); assert.ok(times[0][1] > 360 && times[0][2] < 480); assert.ok(times[1][1] > 1050 && times[1][2] < 1180);
+});
+test('picture processing does what its name says', () => {
+  const d = new Uint8ClampedArray([200, 40, 40, 255, 40, 40, 200, 255]);
+  assert.deepEqual([...Pix.isolate(d, 0)].slice(0, 3), [200, 40, 40]); const g = Pix.isolate(d, 0); assert.ok(g[4] === g[5] && g[5] === g[6]);
+  assert.deepEqual([...Pix.applyCurve(d, Pix.curve([0, 64, 128, 192, 255]))], [...d]);
+  assert.ok(Pix.balance(d, 0.5)[0] > d[0]); const m = Pix.mono(d, 1, 0, 0); assert.equal(m[0], 200);
+  assert.ok(Pix.dodge(d, 2, 1, 0.25, 0.5, 1, -1)[0] < 200);
+  const dark = new Uint8ClampedArray(1024 * 4).map((_, i) => (i % 4 === 3 ? 255 : i / 16));
+  assert.ok(new Set(Pix.recover(dark, 6, 14)).size > new Set(Pix.recover(dark, 6, 8)).size);
+});
+test('every scenario has one best answer per step and scores correctly', () => {
+  for (const s of SCENARIOS) { assert.ok(E.skillById(s.skill), s.id); for (const [q, choices] of s.steps) assert.equal(choices.filter((c) => c[1] === 2).length, 1, q); assert.deepEqual(scoreScenario(s, s.steps.map((x) => x[1].findIndex((c) => c[1] === 2))), { got: s.steps.length * 2, max: s.steps.length * 2 }); }
+});
+test('missions, tools and links all point somewhere real', () => {
+  const ids = (list) => list.map((x) => x.id);
+  for (const list of [MISSIONS, TASKS]) assert.equal(new Set(ids(list)).size, list.length);
+  for (const m of MISSIONS) assert.ok(E.skillById(m.skill), m.id);
+  const known = new Set(Object.entries(PAGES).flatMap(([base, p]) => p.groups.flatMap(([, l]) => l.map((x) => `${base}/${x.id}`))));
+  for (const [base, p] of Object.entries(PAGES)) { const all = p.groups.flatMap(([, l]) => ids(l)); assert.equal(new Set(all).size, all.length, base); }
+  for (const s of E.SKILLS) for (const t of s.tools) assert.ok(known.has(t) || t.startsWith('studio/'), t);
+  assert.ok(Object.values(spin(() => 0)).every(Boolean));
+});
+test('planner, calendar and portfolio export are safe and sensible', () => {
+  const p = shotPlan(fresh(), { subject: 'match day', genre: 'sport' }); assert.ok(p.shots.length >= 4); assert.equal(p.settings.scene.id, 'indoor');
+  const ics = toIcs([{ title: 'a;b\nc', date: '2026-12-05' }, { title: 'no date', date: '' }]); assert.equal(ics.match(/BEGIN:VEVENT/g).length, 1); assert.ok(ics.includes('SUMMARY:a\\;b c'));
+  const html = portfolioPage('<script>', 'x', [{ thumb: 'javascript:alert(1)', caption: '"><img onerror=1>' }]);
+  assert.ok(!html.includes('<script>') && !html.includes('javascript:') && !html.includes('<img onerror'));
+});
+test('sums for money, prints, storage, flash, exposure, edits and search', () => {
+  assert.deepEqual(quote({ hours: 2, edit: 2, rate: 10, travel: 5, costs: 5, margin: 100 }), { base: 50, total: 100 });
+  assert.equal(printSize(3000, 3000, 300)[0], 25.4); assert.equal(storageNeed({ shots: 100, mb: 10, shoots: 2, copies: 3 }), 6);
+  assert.equal(flashDistance(28, 2.8, 100), 10); assert.equal(Math.round(exposureError(2, 3, 0) - exposureError(2, 3, 1)), -1);
+  assert.ok(changes({ mean: 50, contrast: 30, warmth: 0, white: 0, black: 0, sharp: 100 }, { mean: 90, contrast: 30, warmth: 0, white: 0, black: 0, sharp: 100 }).includes('Brighter overall'));
+  const index = buildIndex([{ name: 'Lighting detective', href: 'explore/lightspot', blurb: '' }]);
+  assert.ok(search(index, 'lighting detective').length); assert.equal(search(index, '').length, 0); assert.ok(search(index, 'aperture').some((x) => x.kind === 'Lesson'));
 });

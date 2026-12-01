@@ -7,7 +7,7 @@ import * as A from './accounts.js';
 import { loginView, todayView, journeyView, studioView, libraryView, galleryView, profileView } from './views.js';
 import { queue } from './personal.js';
 import { founderView } from './founder.js';
-import { hubView } from './hub.js';
+import { hubView, menuView, universeView } from './hub.js';
 import { youView, analyseHub } from './you.js';
 import * as E from './engine.js';
 import { dailyView, streakView, inboxView } from './extras.js';
@@ -190,7 +190,9 @@ function route() {
     library: () => libraryView(view, { tab: arg, arg: sub, state }), gallery: () => galleryView(view, { state }),
     quiz: runQuiz, you: () => youView(view, { tab: arg, state, persist, toast }),
     analyse: () => analyseHub(view, { tab: arg, state, persist, toast }),
-    explore: () => hubView(view, { id: arg, state, persist }),
+    explore: () => hubView(view, { base: 'explore', id: arg, state, persist }), create: () => hubView(view, { base: 'create', id: arg, state, persist }),
+    edit: () => hubView(view, { base: 'edit', id: arg, state, persist }), work: () => hubView(view, { base: 'work', id: arg, state, persist }),
+    menu: () => menuView(view, { area: arg }), universe: () => universeView(view, { state }),
     daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
     streak: () => streakView(view, { state }),
     inbox: () => { const draw = () => { inboxView(view, { state, due: dueCount(), persist, framed, toast, refresh: () => { draw(); header(); } }); }; draw(); },
@@ -198,6 +200,7 @@ function route() {
   }[page] || today)();
 }
 addEventListener('hashchange', route);
+addEventListener('keydown', (e) => { if (e.key === '/' && user && !e.target.closest?.('input, textarea, select')) { e.preventDefault(); go('menu'); setTimeout(() => $('#q')?.focus(), 50); } });
 const remembered = A.currentUser(storage);
 let guesting = false; try { guesting = !!sessionStorage.getItem('shutterpath.guest'); } catch { /* private mode */ }
 if (remembered) enter(remembered); else if (guesting) enter(GUEST);
