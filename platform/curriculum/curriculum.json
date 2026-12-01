@@ -1,0 +1,834 @@
+[
+ {
+  "level": 1,
+  "title": "First shots",
+  "lessons": [
+   {
+    "id": "1.1",
+    "title": "What photography is",
+    "topics": [
+     "l1-intro"
+    ],
+    "competency": "focus",
+    "needsManual": false,
+    "objective": "Say what you want a photograph to do before you take it.",
+    "minutes": 15
+   },
+   {
+    "id": "1.2",
+    "title": "Cameras and phones",
+    "topics": [
+     "l1-camera-types",
+     "l1-phone",
+     "l1-dslr",
+     "l1-mirrorless"
+    ],
+    "competency": "gear",
+    "needsManual": false,
+    "objective": "Compare camera types and know what yours can and cannot do.",
+    "minutes": 25
+   },
+   {
+    "id": "1.3",
+    "title": "Camera anatomy and handling",
+    "topics": [
+     "l1-anatomy",
+     "l1-handling"
+    ],
+    "competency": "focus",
+    "needsManual": false,
+    "objective": "Find the main controls and hold the camera steady.",
+    "minutes": 15
+   },
+   {
+    "id": "1.4",
+    "title": "Focusing",
+    "topics": [
+     "l1-focus",
+     "l1-af",
+     "l1-mf",
+     "l1-points"
+    ],
+    "competency": "focus",
+    "needsManual": false,
+    "objective": "Put the sharpest point exactly where you intend.",
+    "minutes": 25
+   },
+   {
+    "id": "1.5",
+    "title": "Files, resolution and sensors",
+    "topics": [
+     "l1-formats",
+     "l1-jpeg",
+     "l1-raw",
+     "l1-resolution",
+     "l1-sensor"
+    ],
+    "competency": "editing",
+    "needsManual": false,
+    "objective": "Choose a file format and understand what resolution limits.",
+    "minutes": 30
+   }
+  ],
+  "assignments": [
+   {
+    "id": "sharp-still",
+    "title": "One sharp subject",
+    "photos": 1,
+    "minutes": 30,
+    "needsManual": false,
+    "difficulty": 1,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "One photo",
+     "One sentence on where you focused and why"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "level": 2,
+  "title": "Exposure",
+  "lessons": [
+   {
+    "id": "2.1",
+    "title": "What exposure is",
+    "topics": [
+     "l2-exposure",
+     "l2-triangle"
+    ],
+    "competency": "exposure",
+    "needsManual": false,
+    "objective": "Explain how light, time and sensitivity make a brightness.",
+    "minutes": 15
+   },
+   {
+    "id": "2.2",
+    "title": "Aperture",
+    "topics": [
+     "l2-aperture"
+    ],
+    "competency": "exposure",
+    "needsManual": true,
+    "objective": "Predict how an f-number changes brightness and blur.",
+    "minutes": 15
+   },
+   {
+    "id": "2.3",
+    "title": "Shutter speed and motion",
+    "topics": [
+     "l2-shutter",
+     "l2-freeze",
+     "l2-blur"
+    ],
+    "competency": "exposure",
+    "needsManual": true,
+    "objective": "Freeze or blur movement on purpose.",
+    "minutes": 20
+   },
+   {
+    "id": "2.4",
+    "title": "ISO and noise",
+    "topics": [
+     "l2-iso"
+    ],
+    "competency": "exposure",
+    "needsManual": true,
+    "objective": "Trade noise for a usable shutter speed.",
+    "minutes": 15
+   },
+   {
+    "id": "2.5",
+    "title": "Shooting modes",
+    "topics": [
+     "l2-manual",
+     "l2-av",
+     "l2-tv",
+     "l2-program"
+    ],
+    "competency": "exposure",
+    "needsManual": true,
+    "objective": "Pick the mode that controls what matters in a scene.",
+    "minutes": 25
+   },
+   {
+    "id": "2.6",
+    "title": "Metering and correcting exposure",
+    "topics": [
+     "l2-metering",
+     "l2-comp",
+     "l2-histogram",
+     "l2-warning"
+    ],
+    "competency": "exposure",
+    "needsManual": false,
+    "objective": "Read a histogram and correct the camera's guess.",
+    "minutes": 25
+   },
+   {
+    "id": "2.7",
+    "title": "Depth of field",
+    "topics": [
+     "l2-dof"
+    ],
+    "competency": "exposure",
+    "needsManual": false,
+    "objective": "Control how much of the scene looks sharp.",
+    "minutes": 15
+   }
+  ],
+  "assignments": [
+   {
+    "id": "freeze",
+    "title": "Freeze a moving subject",
+    "photos": 1,
+    "minutes": 45,
+    "needsManual": true,
+    "difficulty": 1,
+    "equipment": "Camera or phone with manual or sports mode",
+    "submit": [
+     "One photo",
+     "Intention note"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "blur",
+    "title": "Blur motion on purpose",
+    "photos": 1,
+    "minutes": 45,
+    "needsManual": true,
+    "difficulty": 1,
+    "equipment": "Manual controls; support helps",
+    "submit": [
+     "One photo",
+     "Intention note"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "apertures",
+    "title": "Same scene at three apertures",
+    "photos": 3,
+    "minutes": 45,
+    "needsManual": true,
+    "difficulty": 1,
+    "equipment": "Aperture control",
+    "submit": [
+     "Three photos",
+     "What changed"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "isos",
+    "title": "Same scene at three ISO settings",
+    "photos": 3,
+    "minutes": 30,
+    "needsManual": true,
+    "difficulty": 1,
+    "equipment": "ISO control",
+    "submit": [
+     "Three photos",
+     "What changed"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "level": 3,
+  "title": "Composition",
+  "lessons": [
+   {
+    "id": "3.1",
+    "title": "Placing the subject",
+    "topics": [
+     "l3-thirds",
+     "l3-placement"
+    ],
+    "competency": "composition",
+    "needsManual": false,
+    "objective": "Place a subject deliberately, on or off the thirds.",
+    "minutes": 15
+   },
+   {
+    "id": "3.2",
+    "title": "Lines and frames",
+    "topics": [
+     "l3-lines",
+     "l3-framing"
+    ],
+    "competency": "composition",
+    "needsManual": false,
+    "objective": "Lead and hold the viewer's eye.",
+    "minutes": 15
+   },
+   {
+    "id": "3.3",
+    "title": "Balance and space",
+    "topics": [
+     "l3-symmetry",
+     "l3-negative",
+     "l3-balance",
+     "l3-weight"
+    ],
+    "competency": "composition",
+    "needsManual": false,
+    "objective": "Judge visual weight and use empty space.",
+    "minutes": 25
+   },
+   {
+    "id": "3.4",
+    "title": "Pattern and depth",
+    "topics": [
+     "l3-patterns",
+     "l3-repetition",
+     "l3-perspective",
+     "l3-layers"
+    ],
+    "competency": "composition",
+    "needsManual": false,
+    "objective": "Build depth and rhythm by moving your viewpoint.",
+    "minutes": 25
+   },
+   {
+    "id": "3.5",
+    "title": "Telling a story",
+    "topics": [
+     "l3-story"
+    ],
+    "competency": "composition",
+    "needsManual": false,
+    "objective": "Make a frame, or a set, say something.",
+    "minutes": 15
+   }
+  ],
+  "assignments": [
+   {
+    "id": "three-ways",
+    "title": "One subject, three compositions",
+    "photos": 3,
+    "minutes": 60,
+    "needsManual": false,
+    "difficulty": 2,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "Three distinctly different photos",
+     "Which works best and why"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "level": 4,
+  "title": "Light and colour",
+  "lessons": [
+   {
+    "id": "4.1",
+    "title": "Kinds of light",
+    "topics": [
+     "l4-natural",
+     "l4-artificial",
+     "l4-hard",
+     "l4-soft"
+    ],
+    "competency": "lighting",
+    "needsManual": false,
+    "objective": "Recognise hard and soft, found and added light.",
+    "minutes": 25
+   },
+   {
+    "id": "4.2",
+    "title": "Direction of light",
+    "topics": [
+     "l4-direction",
+     "l4-back",
+     "l4-side",
+     "l4-front"
+    ],
+    "competency": "lighting",
+    "needsManual": false,
+    "objective": "Choose a direction for shape, texture or silhouette.",
+    "minutes": 25
+   },
+   {
+    "id": "4.3",
+    "title": "Time of day",
+    "topics": [
+     "l4-golden",
+     "l4-blue"
+    ],
+    "competency": "lighting",
+    "needsManual": false,
+    "objective": "Plan for golden and blue hour.",
+    "minutes": 15
+   },
+   {
+    "id": "4.4",
+    "title": "White balance",
+    "topics": [
+     "l4-wb",
+     "l4-temp"
+    ],
+    "competency": "colour",
+    "needsManual": false,
+    "objective": "Remove or keep a colour cast on purpose.",
+    "minutes": 15
+   },
+   {
+    "id": "4.5",
+    "title": "Colour and tone",
+    "topics": [
+     "l4-theory",
+     "l4-harmony",
+     "l4-contrast",
+     "l4-shadows",
+     "l4-highlights"
+    ],
+    "competency": "colour",
+    "needsManual": false,
+    "objective": "Use colour relationships and tonal contrast.",
+    "minutes": 30
+   }
+  ],
+  "assignments": [
+   {
+    "id": "two-lights",
+    "title": "One subject, two lights",
+    "photos": 2,
+    "minutes": 60,
+    "needsManual": false,
+    "difficulty": 2,
+    "equipment": "Any camera or phone",
+    "submit": [
+     "Two photos",
+     "Describe each light"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "level": 5,
+  "title": "Lenses and professional gear",
+  "lessons": [
+   {
+    "id": "5.1",
+    "title": "Focal length",
+    "topics": [
+     "l5-focal",
+     "l5-wide",
+     "l5-standard",
+     "l5-tele",
+     "l5-distortion"
+    ],
+    "competency": "lenses",
+    "needsManual": false,
+    "objective": "Predict angle of view and perspective.",
+    "minutes": 30
+   },
+   {
+    "id": "5.2",
+    "title": "Lens types",
+    "topics": [
+     "l5-prime",
+     "l5-zoom",
+     "l5-macrolens"
+    ],
+    "competency": "lenses",
+    "needsManual": false,
+    "objective": "Match a lens to a job.",
+    "minutes": 20
+   },
+   {
+    "id": "5.3",
+    "title": "Sensor sizes",
+    "topics": [
+     "l5-sensorsize",
+     "l5-fullframe",
+     "l5-apsc",
+     "l5-m43"
+    ],
+    "competency": "lenses",
+    "needsManual": false,
+    "objective": "Work out what crop factor changes.",
+    "minutes": 25
+   },
+   {
+    "id": "5.4",
+    "title": "Bodies and support",
+    "topics": [
+     "l5-bodies",
+     "l5-stabil",
+     "l5-tripod"
+    ],
+    "competency": "gear",
+    "needsManual": false,
+    "objective": "Know when support beats a faster setting.",
+    "minutes": 20
+   },
+   {
+    "id": "5.5",
+    "title": "Filters and accessories",
+    "topics": [
+     "l5-filters",
+     "l5-accessories"
+    ],
+    "competency": "gear",
+    "needsManual": false,
+    "objective": "Buy only what solves a problem you have.",
+    "minutes": 15
+   }
+  ],
+  "assignments": [
+   {
+    "id": "wide-tele",
+    "title": "Wide versus telephoto",
+    "photos": 2,
+    "minutes": 45,
+    "needsManual": false,
+    "difficulty": 3,
+    "equipment": "Zoom, two lenses, or a phone with two cameras",
+    "submit": [
+     "Two photos",
+     "What changed besides size"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "level": 6,
+  "title": "Genres",
+  "lessons": [
+   {
+    "id": "6.1",
+    "title": "Portrait",
+    "topics": [
+     "l6-portrait"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Direct and light a person.",
+    "minutes": 15
+   },
+   {
+    "id": "6.2",
+    "title": "Street",
+    "topics": [
+     "l6-street"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Work candidly and respectfully in public.",
+    "minutes": 15
+   },
+   {
+    "id": "6.3",
+    "title": "Sports and action",
+    "topics": [
+     "l6-sports"
+    ],
+    "competency": "genre",
+    "needsManual": true,
+    "objective": "Anticipate the decisive moment.",
+    "minutes": 15
+   },
+   {
+    "id": "6.4",
+    "title": "Wildlife",
+    "topics": [
+     "l6-wildlife"
+    ],
+    "competency": "genre",
+    "needsManual": true,
+    "objective": "Photograph animals without disturbing them.",
+    "minutes": 15
+   },
+   {
+    "id": "6.5",
+    "title": "Landscape",
+    "topics": [
+     "l6-landscape"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Plan light and depth in a scene.",
+    "minutes": 15
+   },
+   {
+    "id": "6.6",
+    "title": "Macro and close-up",
+    "topics": [
+     "l6-macro"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Manage very shallow depth of field.",
+    "minutes": 15
+   },
+   {
+    "id": "6.7",
+    "title": "Events",
+    "topics": [
+     "l6-event"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Cover an occasion without missing key moments.",
+    "minutes": 15
+   },
+   {
+    "id": "6.8",
+    "title": "Architecture and property",
+    "topics": [
+     "l6-architecture"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Keep verticals true and rooms readable.",
+    "minutes": 15
+   },
+   {
+    "id": "6.9",
+    "title": "Product and still life",
+    "topics": [
+     "l6-product"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Show an object clearly.",
+    "minutes": 15
+   },
+   {
+    "id": "6.10",
+    "title": "Documentary",
+    "topics": [
+     "l6-documentary"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Tell a truthful story over several frames.",
+    "minutes": 15
+   },
+   {
+    "id": "6.11",
+    "title": "Travel",
+    "topics": [
+     "l6-travel"
+    ],
+    "competency": "genre",
+    "needsManual": false,
+    "objective": "Show a place beyond the postcard.",
+    "minutes": 15
+   },
+   {
+    "id": "6.12",
+    "title": "Night and low light",
+    "topics": [
+     "l6-night"
+    ],
+    "competency": "genre",
+    "needsManual": true,
+    "objective": "Expose for the dark, including stars.",
+    "minutes": 15
+   }
+  ],
+  "assignments": [
+   {
+    "id": "series",
+    "title": "Five photographs in one genre",
+    "photos": 5,
+    "minutes": 180,
+    "needsManual": false,
+    "difficulty": 3,
+    "equipment": "Depends on genre",
+    "submit": [
+     "Five photos",
+     "Genre and intention",
+     "Consent note if people are identifiable"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "level": 7,
+  "title": "Advanced craft",
+  "lessons": [
+   {
+    "id": "7.1",
+    "title": "Flash and studio",
+    "topics": [
+     "l7-flash",
+     "l7-studio",
+     "l7-equipment"
+    ],
+    "competency": "lighting",
+    "needsManual": true,
+    "objective": "Add and shape your own light.",
+    "minutes": 20
+   },
+   {
+    "id": "7.2",
+    "title": "RAW editing and colour",
+    "topics": [
+     "l7-rawedit",
+     "l7-grading",
+     "l7-editing"
+    ],
+    "competency": "editing",
+    "needsManual": false,
+    "objective": "Edit with restraint and keep originals.",
+    "minutes": 20
+   },
+   {
+    "id": "7.3",
+    "title": "Workflow and organisation",
+    "topics": [
+     "l7-post",
+     "l7-organise"
+    ],
+    "competency": "editing",
+    "needsManual": false,
+    "objective": "Import, back up, find and deliver reliably.",
+    "minutes": 15
+   },
+   {
+    "id": "7.4",
+    "title": "Ethics, consent and copyright",
+    "topics": [
+     "l7-ethics",
+     "l7-consent",
+     "l7-copyright"
+    ],
+    "competency": "ethics",
+    "needsManual": false,
+    "objective": "Know when not to shoot or publish.",
+    "minutes": 20
+   },
+   {
+    "id": "7.5",
+    "title": "Portfolio and professional practice",
+    "topics": [
+     "l7-portfolio",
+     "l7-presentation",
+     "l7-business"
+    ],
+    "competency": "portfolio",
+    "needsManual": false,
+    "objective": "Select, sequence, present and price your work.",
+    "minutes": 20
+   }
+  ],
+  "assignments": [
+   {
+    "id": "portfolio",
+    "title": "Ten-photograph portfolio",
+    "photos": 10,
+    "minutes": 240,
+    "needsManual": false,
+    "difficulty": 3,
+    "equipment": "Your own work",
+    "submit": [
+     "Ten photos",
+     "A caption for each"
+    ],
+    "rubric": [
+     "Meets the brief",
+     "Technical execution",
+     "Composition",
+     "Light and colour"
+    ],
+    "scale": [
+     1,
+     4
+    ]
+   }
+  ]
+ }
+]

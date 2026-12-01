@@ -1,0 +1,72 @@
+[
+ {
+  "id": "langford",
+  "title": "Langford's Basic Photography",
+  "author": "Michael Langford and others"
+ },
+ {
+  "id": "ang",
+  "title": "Digital Photography: An Introduction, 5th ed.",
+  "author": "Tom Ang"
+ },
+ {
+  "id": "natgeo-course",
+  "title": "Fundamentals of Photography (course guidebook)",
+  "author": "The Great Courses with National Geographic"
+ },
+ {
+  "id": "natgeo-field",
+  "title": "Ultimate Field Guide to Photography (excerpt)",
+  "author": "National Geographic"
+ },
+ {
+  "id": "kelby",
+  "title": "The Digital Photography Book, part 1",
+  "author": "Scott Kelby"
+ },
+ {
+  "id": "dps",
+  "title": "The dPS Ultimate Guide to Photography for Beginners",
+  "author": "John Davenport"
+ },
+ {
+  "id": "cheon",
+  "title": "Basic Photography Using a Digital Camera",
+  "author": "JongPil Cheon"
+ },
+ {
+  "id": "photopills",
+  "title": "Landscape Photography: The Definitive Guide",
+  "author": "PhotoPills"
+ },
+ {
+  "id": "berdan",
+  "title": "Macrophotography: Tools, Tips and Techniques",
+  "author": "Robert Berdan"
+ },
+ {
+  "id": "kim",
+  "title": "Ultimate Beginner's Guide to Mastering Street Photography",
+  "author": "Eric Kim"
+ },
+ {
+  "id": "sontag",
+  "title": "On Photography",
+  "author": "Susan Sontag"
+ },
+ {
+  "id": "property",
+  "title": "Ultimate Guide to Property Photography",
+  "author": "Elements Property"
+ },
+ {
+  "id": "sabo",
+  "title": "Real Estate Photography (magazine)",
+  "author": "SABO Media"
+ },
+ {
+  "id": "business",
+  "title": "Starting Photo Business",
+  "author": "Various authors"
+ }
+]

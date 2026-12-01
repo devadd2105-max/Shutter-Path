@@ -1,0 +1,4432 @@
+{
+ "unreadable": [],
+ "levels": [
+  {
+   "level": 1,
+   "title": "First shots",
+   "topics": [
+    {
+     "id": "l1-intro",
+     "name": "Introduction to photography",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 16,
+       "pages": [
+        19,
+        21,
+        23,
+        25
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-camera-types",
+     "name": "Types of cameras",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 40,
+       "pages": [
+        97,
+        98,
+        145,
+        258
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 25,
+       "pages": [
+        4,
+        5,
+        6,
+        10
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 11,
+       "pages": [
+        65,
+        104,
+        105,
+        198
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 5,
+       "pages": [
+        118,
+        119
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-phone",
+     "name": "Smartphone photography",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 44,
+       "pages": [
+        104,
+        105,
+        196,
+        197
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 16,
+       "pages": [
+        117,
+        118,
+        122,
+        187
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 3,
+       "pages": [
+        24,
+        144
+       ]
+      },
+      {
+       "book": "kelby",
+       "mentions": 2,
+       "pages": [
+        7,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-dslr",
+     "name": "DSLR cameras",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 92,
+       "pages": [
+        106,
+        110,
+        129,
+        259
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 34,
+       "pages": [
+        4,
+        9,
+        11,
+        12
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 30,
+       "pages": [
+        201,
+        202,
+        203,
+        212
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 28,
+       "pages": [
+        4,
+        12,
+        13,
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-mirrorless",
+     "name": "Mirrorless cameras",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 7,
+       "pages": [
+        7,
+        38,
+        42,
+        200
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 6,
+       "pages": [
+        118,
+        122,
+        123,
+        149
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 3,
+       "pages": [
+        15,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-anatomy",
+     "name": "Camera anatomy",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 22,
+       "pages": [
+        136,
+        200,
+        201,
+        207
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 15,
+       "pages": [
+        8,
+        18,
+        20,
+        52
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 13,
+       "pages": [
+        7,
+        14,
+        16,
+        17
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 13,
+       "pages": [
+        4,
+        6,
+        10,
+        42
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-handling",
+     "name": "Handling and holding",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 15,
+       "pages": [
+        77,
+        97,
+        131,
+        261
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 6,
+       "pages": [
+        5,
+        6,
+        26,
+        66
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 5,
+       "pages": [
+        24,
+        114,
+        208
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 4,
+       "pages": [
+        5,
+        9,
+        10,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-focus",
+     "name": "Focusing",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 173,
+       "pages": [
+        68,
+        85,
+        97,
+        104
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 40,
+       "pages": [
+        20,
+        22,
+        23,
+        207
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 22,
+       "pages": [
+        14,
+        18,
+        21,
+        29
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 21,
+       "pages": [
+        56,
+        114,
+        132,
+        148
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-af",
+     "name": "Autofocus",
+     "sources": [
+      {
+       "book": "natgeo-field",
+       "mentions": 11,
+       "pages": [
+        13,
+        14
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 10,
+       "pages": [
+        80,
+        103,
+        118,
+        444
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 8,
+       "pages": [
+        22,
+        23,
+        60,
+        76
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 7,
+       "pages": [
+        8,
+        20,
+        22,
+        23
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-mf",
+     "name": "Manual focus",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 5,
+       "pages": [
+        68,
+        86,
+        104,
+        105
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 5,
+       "pages": [
+        4,
+        5,
+        8,
+        20
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 2,
+       "pages": [
+        64,
+        207
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 2,
+       "pages": [
+        112,
+        114
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-points",
+     "name": "Focus points",
+     "sources": [
+      {
+       "book": "dps",
+       "mentions": 5,
+       "pages": [
+        30,
+        31
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 4,
+       "pages": [
+        120,
+        447,
+        450,
+        460
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 4,
+       "pages": [
+        5,
+        10,
+        44,
+        46
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        102,
+        104
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-formats",
+     "name": "File formats",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 15,
+       "pages": [
+        140,
+        141,
+        367,
+        457
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 7,
+       "pages": [
+        72,
+        160,
+        163,
+        165
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 3,
+       "pages": [
+        37,
+        38,
+        41
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 2,
+       "pages": [
+        107,
+        109
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-jpeg",
+     "name": "JPEG",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 29,
+       "pages": [
+        141,
+        143,
+        145,
+        434
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 10,
+       "pages": [
+        37,
+        160,
+        162,
+        163
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 7,
+       "pages": [
+        9,
+        30,
+        46,
+        47
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 6,
+       "pages": [
+        7,
+        8,
+        29
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-raw",
+     "name": "RAW",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 31,
+       "pages": [
+        115,
+        127,
+        129,
+        193
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 20,
+       "pages": [
+        37,
+        160,
+        162,
+        171
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 16,
+       "pages": [
+        5,
+        9,
+        30,
+        46
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 6,
+       "pages": [
+        140,
+        141,
+        257,
+        364
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-resolution",
+     "name": "Image resolution",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 85,
+       "pages": [
+        24,
+        134,
+        136,
+        376
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 42,
+       "pages": [
+        196,
+        199,
+        203,
+        221
+       ]
+      },
+      {
+       "book": "property",
+       "mentions": 7,
+       "pages": [
+        11,
+        27
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 6,
+       "pages": [
+        9,
+        15
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l1-sensor",
+     "name": "Sensor basics",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 48,
+       "pages": [
+        24,
+        132,
+        136,
+        146
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 27,
+       "pages": [
+        6,
+        8,
+        9,
+        13
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 13,
+       "pages": [
+        2,
+        3,
+        7,
+        8
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 2,
+       "pages": [
+        16,
+        23
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "title": "Exposure",
+   "topics": [
+    {
+     "id": "l2-exposure",
+     "name": "Introduction to exposure",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 612,
+       "pages": [
+        250,
+        257,
+        280,
+        337
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 153,
+       "pages": [
+        38,
+        43,
+        170,
+        210
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 127,
+       "pages": [
+        114,
+        138,
+        142,
+        144
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 50,
+       "pages": [
+        8,
+        32,
+        40,
+        41
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-aperture",
+     "name": "Aperture",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 252,
+       "pages": [
+        69,
+        70,
+        81,
+        261
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 96,
+       "pages": [
+        21,
+        47,
+        206,
+        207
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 96,
+       "pages": [
+        17,
+        34,
+        35,
+        36
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 77,
+       "pages": [
+        132,
+        136,
+        138,
+        170
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-shutter",
+     "name": "Shutter speed",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 79,
+       "pages": [
+        17,
+        27,
+        28,
+        29
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 76,
+       "pages": [
+        88,
+        107,
+        252,
+        261
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 76,
+       "pages": [
+        10,
+        31,
+        32,
+        44
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 74,
+       "pages": [
+        138,
+        142,
+        144,
+        170
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-iso",
+     "name": "ISO",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 156,
+       "pages": [
+        128,
+        161,
+        163,
+        166
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 108,
+       "pages": [
+        220,
+        221,
+        224,
+        230
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 37,
+       "pages": [
+        10,
+        11,
+        48,
+        52
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 34,
+       "pages": [
+        19,
+        41,
+        42,
+        128
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-triangle",
+     "name": "Exposure triangle",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 24,
+       "pages": [
+        84,
+        128,
+        130,
+        182
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 12,
+       "pages": [
+        134,
+        268,
+        424,
+        467
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 4,
+       "pages": [
+        18,
+        27
+       ]
+      },
+      {
+       "book": "kelby",
+       "mentions": 1,
+       "pages": [
+        22
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-comp",
+     "name": "Exposure compensation",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 11,
+       "pages": [
+        64,
+        105,
+        145,
+        268
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 7,
+       "pages": [
+        5,
+        8,
+        10,
+        11
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 6,
+       "pages": [
+        40,
+        41,
+        132
+       ]
+      },
+      {
+       "book": "kelby",
+       "mentions": 5,
+       "pages": [
+        26,
+        27
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-metering",
+     "name": "Metering modes",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 60,
+       "pages": [
+        129,
+        133,
+        175,
+        179
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 36,
+       "pages": [
+        259,
+        260,
+        265,
+        275
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 17,
+       "pages": [
+        10,
+        12,
+        17
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 15,
+       "pages": [
+        38,
+        39,
+        210
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-manual",
+     "name": "Manual mode",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 17,
+       "pages": [
+        114,
+        128,
+        136,
+        138
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 10,
+       "pages": [
+        64,
+        104,
+        106,
+        260
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 3,
+       "pages": [
+        11,
+        12,
+        13
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 2,
+       "pages": [
+        19,
+        41
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-av",
+     "name": "Aperture priority",
+     "sources": [
+      {
+       "book": "cheon",
+       "mentions": 8,
+       "pages": [
+        17,
+        35,
+        44,
+        45
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 7,
+       "pages": [
+        260,
+        261,
+        263,
+        280
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 6,
+       "pages": [
+        19,
+        41,
+        84,
+        91
+       ]
+      },
+      {
+       "book": "kelby",
+       "mentions": 5,
+       "pages": [
+        19,
+        21
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-tv",
+     "name": "Shutter priority",
+     "sources": [
+      {
+       "book": "cheon",
+       "mentions": 13,
+       "pages": [
+        4,
+        15,
+        16,
+        31
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 7,
+       "pages": [
+        260,
+        261,
+        262,
+        280
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 6,
+       "pages": [
+        19,
+        28,
+        41
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 3,
+       "pages": [
+        10
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-program",
+     "name": "Program mode",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 3,
+       "pages": [
+        105,
+        106,
+        261
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-histogram",
+     "name": "Histogram",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 35,
+       "pages": [
+        115,
+        163,
+        166,
+        193
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 19,
+       "pages": [
+        8,
+        42,
+        58,
+        132
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 14,
+       "pages": [
+        122,
+        123,
+        139,
+        171
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 14,
+       "pages": [
+        9,
+        13
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-warning",
+     "name": "Exposure warnings",
+     "sources": [
+      {
+       "book": "kelby",
+       "mentions": 18,
+       "pages": [
+        21,
+        26,
+        27
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 10,
+       "pages": [
+        114,
+        143,
+        145,
+        179
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 9,
+       "pages": [
+        183,
+        257,
+        284,
+        301
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 7,
+       "pages": [
+        41,
+        58,
+        106,
+        145
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-freeze",
+     "name": "Freezing motion",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 10,
+       "pages": [
+        15,
+        20,
+        29,
+        78
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 7,
+       "pages": [
+        28,
+        32,
+        58,
+        106
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 4,
+       "pages": [
+        8,
+        10,
+        11,
+        19
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 4,
+       "pages": [
+        31,
+        43,
+        113,
+        132
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-blur",
+     "name": "Motion blur",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 21,
+       "pages": [
+        88,
+        387,
+        396,
+        465
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 13,
+       "pages": [
+        6,
+        24,
+        25,
+        134
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 3,
+       "pages": [
+        14,
+        83,
+        191
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l2-dof",
+     "name": "Depth of field",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 59,
+       "pages": [
+        136,
+        138,
+        140,
+        189
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 53,
+       "pages": [
+        20,
+        21,
+        23,
+        27
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 52,
+       "pages": [
+        34,
+        35,
+        38,
+        122
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 37,
+       "pages": [
+        10,
+        42,
+        44,
+        49
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "title": "Composition",
+   "topics": [
+    {
+     "id": "l3-thirds",
+     "name": "Rule of thirds",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 14,
+       "pages": [
+        8,
+        62,
+        64,
+        67
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 13,
+       "pages": [
+        22,
+        23,
+        38,
+        39
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 5,
+       "pages": [
+        53,
+        56
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 3,
+       "pages": [
+        37,
+        45
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-lines",
+     "name": "Leading lines",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 18,
+       "pages": [
+        71,
+        72,
+        73,
+        76
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 14,
+       "pages": [
+        66,
+        67,
+        205,
+        377
+       ]
+      },
+      {
+       "book": "kim",
+       "mentions": 8,
+       "pages": [
+        42,
+        102
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 7,
+       "pages": [
+        39,
+        40,
+        41
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-framing",
+     "name": "Framing",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 39,
+       "pages": [
+        62,
+        71,
+        72,
+        73
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 32,
+       "pages": [
+        93,
+        108,
+        399,
+        402
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 15,
+       "pages": [
+        16,
+        18,
+        58,
+        59
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 14,
+       "pages": [
+        14,
+        46,
+        79,
+        80
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-symmetry",
+     "name": "Symmetry",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 6,
+       "pages": [
+        79,
+        80,
+        83
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 4,
+       "pages": [
+        195,
+        197,
+        198
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 4,
+       "pages": [
+        22,
+        23,
+        42,
+        54
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-negative",
+     "name": "Negative space",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 7,
+       "pages": [
+        50,
+        79,
+        81,
+        83
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        44,
+        85,
+        176
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 3,
+       "pages": [
+        54,
+        55
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-balance",
+     "name": "Balance",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 52,
+       "pages": [
+        36,
+        37,
+        51,
+        138
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 45,
+       "pages": [
+        138,
+        167,
+        175,
+        230
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 10,
+       "pages": [
+        78,
+        79,
+        80,
+        83
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 5,
+       "pages": [
+        30,
+        55,
+        56
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-weight",
+     "name": "Visual weight",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 4,
+       "pages": [
+        79,
+        83,
+        111
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-patterns",
+     "name": "Patterns",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 55,
+       "pages": [
+        134,
+        181,
+        182,
+        198
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 12,
+       "pages": [
+        12,
+        14,
+        19,
+        221
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 9,
+       "pages": [
+        35,
+        49,
+        51,
+        79
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 7,
+       "pages": [
+        71,
+        79,
+        82,
+        131
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-repetition",
+     "name": "Repetition",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 6,
+       "pages": [
+        41,
+        179,
+        181,
+        198
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        110,
+        132,
+        188
+       ]
+      },
+      {
+       "book": "business",
+       "mentions": 2,
+       "pages": [
+        4,
+        28
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 1,
+       "pages": [
+        79
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-perspective",
+     "name": "Perspective and viewpoint",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 112,
+       "pages": [
+        114,
+        115,
+        116,
+        122
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 43,
+       "pages": [
+        26,
+        27,
+        28,
+        29
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 23,
+       "pages": [
+        66,
+        68,
+        69,
+        107
+       ]
+      },
+      {
+       "book": "kim",
+       "mentions": 11,
+       "pages": [
+        28,
+        56,
+        72,
+        160
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-layers",
+     "name": "Foreground and background",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 50,
+       "pages": [
+        71,
+        148,
+        151,
+        188
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 45,
+       "pages": [
+        30,
+        42,
+        58,
+        124
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 23,
+       "pages": [
+        44,
+        72,
+        197,
+        384
+       ]
+      },
+      {
+       "book": "kelby",
+       "mentions": 10,
+       "pages": [
+        19,
+        20,
+        23,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-placement",
+     "name": "Subject placement",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 6,
+       "pages": [
+        98,
+        201,
+        417,
+        421
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        22,
+        23
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 2,
+       "pages": [
+        14,
+        16
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 1,
+       "pages": [
+        72
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l3-story",
+     "name": "Visual storytelling",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 29,
+       "pages": [
+        112,
+        154,
+        155,
+        156
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 3,
+       "pages": [
+        47,
+        59,
+        80
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 1,
+       "pages": [
+        67
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "title": "Light and colour",
+   "topics": [
+    {
+     "id": "l4-natural",
+     "name": "Natural light",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 44,
+       "pages": [
+        62,
+        63,
+        74,
+        102
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 20,
+       "pages": [
+        32,
+        40,
+        54,
+        58
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 13,
+       "pages": [
+        42,
+        45,
+        51,
+        210
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 12,
+       "pages": [
+        35,
+        37,
+        95,
+        107
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-artificial",
+     "name": "Artificial light",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 100,
+       "pages": [
+        158,
+        163,
+        169,
+        240
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 11,
+       "pages": [
+        9,
+        43,
+        48
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 5,
+       "pages": [
+        28
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        36,
+        37,
+        140
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-direction",
+     "name": "Direction of light",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 7,
+       "pages": [
+        53,
+        55,
+        150,
+        153
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 2,
+       "pages": [
+        44,
+        104
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 1,
+       "pages": [
+        19
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 1,
+       "pages": [
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-hard",
+     "name": "Hard light",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 34,
+       "pages": [
+        57,
+        63,
+        150,
+        151
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 7,
+       "pages": [
+        47,
+        49,
+        51,
+        56
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 4,
+       "pages": [
+        19,
+        22
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        50,
+        183,
+        184
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-soft",
+     "name": "Soft light",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 15,
+       "pages": [
+        150,
+        152,
+        159,
+        313
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 11,
+       "pages": [
+        12,
+        26,
+        47,
+        49
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 8,
+       "pages": [
+        46,
+        50,
+        184
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 5,
+       "pages": [
+        30,
+        32,
+        33,
+        34
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-golden",
+     "name": "Golden hour",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 29,
+       "pages": [
+        19,
+        64,
+        87,
+        88
+       ]
+      },
+      {
+       "book": "kelby",
+       "mentions": 1,
+       "pages": [
+        17
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-blue",
+     "name": "Blue hour",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 42,
+       "pages": [
+        63,
+        65,
+        88,
+        103
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        40,
+        72,
+        88
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 2,
+       "pages": [
+        53,
+        161
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 2,
+       "pages": [
+        20,
+        52
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-back",
+     "name": "Backlight",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 14,
+       "pages": [
+        73,
+        87,
+        171,
+        178
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 11,
+       "pages": [
+        75,
+        152,
+        179,
+        181
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 5,
+       "pages": [
+        26,
+        29,
+        39,
+        40
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 4,
+       "pages": [
+        33,
+        34,
+        49,
+        58
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-side",
+     "name": "Side light",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 9,
+       "pages": [
+        57,
+        127,
+        154,
+        171
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        41,
+        216
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 3,
+       "pages": [
+        33,
+        34,
+        49
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-front",
+     "name": "Front light",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 5,
+       "pages": [
+        152,
+        154,
+        275,
+        405
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 3,
+       "pages": [
+        44
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-wb",
+     "name": "White balance",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 30,
+       "pages": [
+        115,
+        128,
+        168,
+        184
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 26,
+       "pages": [
+        36,
+        37,
+        51,
+        121
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 20,
+       "pages": [
+        16,
+        28,
+        29,
+        30
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 19,
+       "pages": [
+        4,
+        24,
+        25,
+        48
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-temp",
+     "name": "Colour temperature",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 30,
+       "pages": [
+        138,
+        156,
+        239,
+        452
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 7,
+       "pages": [
+        46,
+        140,
+        162
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 6,
+       "pages": [
+        17
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 2,
+       "pages": [
+        28
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-theory",
+     "name": "Colour theory",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 22,
+       "pages": [
+        227,
+        228,
+        236,
+        452
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 9,
+       "pages": [
+        32,
+        33,
+        34,
+        35
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 6,
+       "pages": [
+        59,
+        60
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 3,
+       "pages": [
+        17,
+        134,
+        140
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-harmony",
+     "name": "Colour harmony",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 4,
+       "pages": [
+        32,
+        34,
+        138
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 3,
+       "pages": [
+        60
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 1,
+       "pages": [
+        146
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-contrast",
+     "name": "Contrast",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 303,
+       "pages": [
+        294,
+        321,
+        322,
+        338
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 103,
+       "pages": [
+        34,
+        35,
+        167,
+        187
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 14,
+       "pages": [
+        12,
+        19,
+        48,
+        83
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 12,
+       "pages": [
+        27,
+        37,
+        129,
+        141
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-shadows",
+     "name": "Shadows",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 182,
+       "pages": [
+        52,
+        152,
+        179,
+        337
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 130,
+       "pages": [
+        43,
+        48,
+        50,
+        125
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 27,
+       "pages": [
+        8,
+        19,
+        21,
+        22
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 23,
+       "pages": [
+        41,
+        44,
+        49,
+        54
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l4-highlights",
+     "name": "Highlights",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 107,
+       "pages": [
+        150,
+        253,
+        256,
+        381
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 57,
+       "pages": [
+        114,
+        124,
+        125,
+        145
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 21,
+       "pages": [
+        41,
+        49,
+        51,
+        55
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 11,
+       "pages": [
+        54,
+        55,
+        79,
+        189
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "title": "Lenses and professional gear",
+   "topics": [
+    {
+     "id": "l5-focal",
+     "name": "Focal length",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 178,
+       "pages": [
+        66,
+        120,
+        122,
+        130
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 69,
+       "pages": [
+        148,
+        151,
+        156,
+        168
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 64,
+       "pages": [
+        21,
+        26,
+        205,
+        206
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 31,
+       "pages": [
+        11,
+        12,
+        17,
+        20
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-prime",
+     "name": "Prime lenses",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 6,
+       "pages": [
+        76,
+        204,
+        205
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 6,
+       "pages": [
+        24,
+        25,
+        129
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 3,
+       "pages": [
+        5
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 2,
+       "pages": [
+        120,
+        453
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-zoom",
+     "name": "Zoom lenses",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 20,
+       "pages": [
+        99,
+        100,
+        120,
+        473
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 13,
+       "pages": [
+        3,
+        5,
+        6,
+        16
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 9,
+       "pages": [
+        27,
+        31,
+        60,
+        205
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 7,
+       "pages": [
+        4,
+        5,
+        18,
+        21
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-wide",
+     "name": "Wide-angle lenses",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 51,
+       "pages": [
+        116,
+        117,
+        118,
+        120
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 45,
+       "pages": [
+        20,
+        27,
+        30,
+        31
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 36,
+       "pages": [
+        119,
+        137,
+        139,
+        141
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 21,
+       "pages": [
+        3,
+        4,
+        6,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-standard",
+     "name": "Standard lenses",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 65,
+       "pages": [
+        66,
+        110,
+        112,
+        126
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 22,
+       "pages": [
+        14,
+        15,
+        17,
+        20
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 18,
+       "pages": [
+        3,
+        4,
+        5,
+        6
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 14,
+       "pages": [
+        21,
+        31,
+        69,
+        205
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-tele",
+     "name": "Telephoto lenses",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 54,
+       "pages": [
+        24,
+        133,
+        158,
+        169
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 27,
+       "pages": [
+        117,
+        120,
+        131,
+        415
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 25,
+       "pages": [
+        3,
+        4,
+        5,
+        8
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 23,
+       "pages": [
+        80,
+        199,
+        205,
+        206
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-macrolens",
+     "name": "Macro lenses",
+     "sources": [
+      {
+       "book": "berdan",
+       "mentions": 69,
+       "pages": [
+        12,
+        19,
+        20,
+        21
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 15,
+       "pages": [
+        25,
+        26,
+        86,
+        122
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 11,
+       "pages": [
+        62,
+        68,
+        125,
+        126
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 4,
+       "pages": [
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-distortion",
+     "name": "Perspective distortion",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 24,
+       "pages": [
+        116,
+        385,
+        386,
+        419
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 18,
+       "pages": [
+        6,
+        30,
+        31,
+        94
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 3,
+       "pages": [
+        148,
+        151,
+        156
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 2,
+       "pages": [
+        13,
+        48
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-sensorsize",
+     "name": "Sensor sizes",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 13,
+       "pages": [
+        127,
+        129,
+        131,
+        133
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 2,
+       "pages": [
+        139
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 2,
+       "pages": [
+        200,
+        202
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 2,
+       "pages": [
+        15
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-fullframe",
+     "name": "Full-frame",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 7,
+       "pages": [
+        66,
+        87,
+        93,
+        140
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 7,
+       "pages": [
+        200,
+        201,
+        202,
+        206
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 5,
+       "pages": [
+        8,
+        11,
+        12
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 4,
+       "pages": [
+        119,
+        123,
+        160
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-apsc",
+     "name": "APS-C",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 9,
+       "pages": [
+        118,
+        119,
+        120,
+        123
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 5,
+       "pages": [
+        60,
+        200,
+        201,
+        202
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 4,
+       "pages": [
+        139,
+        448
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-m43",
+     "name": "Micro Four Thirds",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 8,
+       "pages": [
+        118,
+        119,
+        120,
+        147
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 5,
+       "pages": [
+        200,
+        201,
+        202,
+        206
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-bodies",
+     "name": "Camera bodies",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 28,
+       "pages": [
+        24,
+        68,
+        85,
+        104
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 5,
+       "pages": [
+        11,
+        12,
+        24,
+        74
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 3,
+       "pages": [
+        14,
+        32
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 2,
+       "pages": [
+        2,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-stabil",
+     "name": "Stabilisation",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 29,
+       "pages": [
+        131,
+        147,
+        150,
+        170
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 19,
+       "pages": [
+        77,
+        78,
+        131,
+        137
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 3,
+       "pages": [
+        170,
+        196,
+        199
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 1,
+       "pages": [
+        32
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-tripod",
+     "name": "Tripods",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 63,
+       "pages": [
+        111,
+        121,
+        130,
+        156
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 39,
+       "pages": [
+        6,
+        18,
+        26,
+        27
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 29,
+       "pages": [
+        81,
+        95,
+        127,
+        128
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 27,
+       "pages": [
+        23,
+        25,
+        208,
+        209
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-filters",
+     "name": "Filters",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 205,
+       "pages": [
+        120,
+        135,
+        190,
+        194
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 74,
+       "pages": [
+        243,
+        244,
+        245,
+        248
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 72,
+       "pages": [
+        82,
+        128,
+        133,
+        209
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 67,
+       "pages": [
+        13,
+        14,
+        20,
+        25
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l5-accessories",
+     "name": "Accessories",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 64,
+       "pages": [
+        110,
+        212,
+        213,
+        214
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 49,
+       "pages": [
+        127,
+        128,
+        133,
+        143
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 8,
+       "pages": [
+        7,
+        8,
+        23,
+        26
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 7,
+       "pages": [
+        2,
+        7,
+        10,
+        12
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "title": "Genres",
+   "topics": [
+    {
+     "id": "l6-portrait",
+     "name": "Portrait",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 68,
+       "pages": [
+        34,
+        179,
+        192,
+        437
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 59,
+       "pages": [
+        65,
+        89,
+        104,
+        138
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 56,
+       "pages": [
+        14,
+        31,
+        100,
+        101
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 25,
+       "pages": [
+        3,
+        73,
+        150,
+        157
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-street",
+     "name": "Street",
+     "sources": [
+      {
+       "book": "kim",
+       "mentions": 216,
+       "pages": [
+        11,
+        12,
+        14,
+        44
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 5,
+       "pages": [
+        6,
+        64,
+        84
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-sports",
+     "name": "Sports and action",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 4,
+       "pages": [
+        40,
+        45,
+        104,
+        127
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 2,
+       "pages": [
+        98
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 2,
+       "pages": [
+        4,
+        15
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 1,
+       "pages": [
+        21
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-wildlife",
+     "name": "Wildlife",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 41,
+       "pages": [
+        84,
+        85,
+        87,
+        89
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 4,
+       "pages": [
+        83,
+        92,
+        207
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 2,
+       "pages": [
+        120,
+        129
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 1,
+       "pages": [
+        59
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-landscape",
+     "name": "Landscape",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 419,
+       "pages": [
+        41,
+        53,
+        55,
+        56
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 51,
+       "pages": [
+        78,
+        79,
+        80,
+        82
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 47,
+       "pages": [
+        93,
+        187,
+        238,
+        241
+       ]
+      },
+      {
+       "book": "kelby",
+       "mentions": 46,
+       "pages": [
+        17,
+        18,
+        20,
+        34
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-macro",
+     "name": "Macro and close-up",
+     "sources": [
+      {
+       "book": "berdan",
+       "mentions": 217,
+       "pages": [
+        4,
+        19,
+        20,
+        21
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 75,
+       "pages": [
+        124,
+        125,
+        126,
+        463
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 56,
+       "pages": [
+        122,
+        123,
+        125,
+        126
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 30,
+       "pages": [
+        31,
+        206,
+        207,
+        215
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-event",
+     "name": "Events and weddings",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 21,
+       "pages": [
+        10,
+        103,
+        104,
+        105
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 12,
+       "pages": [
+        7,
+        44,
+        72,
+        73
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 8,
+       "pages": [
+        19,
+        99,
+        102,
+        211
+       ]
+      },
+      {
+       "book": "business",
+       "mentions": 7,
+       "pages": [
+        18,
+        34,
+        38
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-architecture",
+     "name": "Architecture and property",
+     "sources": [
+      {
+       "book": "sabo",
+       "mentions": 49,
+       "pages": [
+        1,
+        18,
+        23,
+        24
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 37,
+       "pages": [
+        93,
+        96,
+        100,
+        127
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 27,
+       "pages": [
+        20,
+        34,
+        57,
+        58
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 9,
+       "pages": [
+        33,
+        61,
+        63,
+        71
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-product",
+     "name": "Product and still life",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 22,
+       "pages": [
+        40,
+        46,
+        176,
+        252
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 6,
+       "pages": [
+        26,
+        46,
+        123,
+        138
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 3,
+       "pages": [
+        13,
+        33,
+        46
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 2,
+       "pages": [
+        2,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-documentary",
+     "name": "Documentary",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 18,
+       "pages": [
+        6,
+        60,
+        62,
+        70
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 17,
+       "pages": [
+        27,
+        30,
+        41,
+        203
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 12,
+       "pages": [
+        17,
+        50,
+        56,
+        57
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 1,
+       "pages": [
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-travel",
+     "name": "Travel",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 43,
+       "pages": [
+        86,
+        109,
+        112,
+        113
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 34,
+       "pages": [
+        66,
+        67,
+        68,
+        70
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 20,
+       "pages": [
+        29,
+        50,
+        55,
+        63
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 19,
+       "pages": [
+        71,
+        72,
+        201,
+        202
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l6-night",
+     "name": "Night, stars and low light",
+     "sources": [
+      {
+       "book": "photopills",
+       "mentions": 55,
+       "pages": [
+        67,
+        94,
+        95,
+        162
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 28,
+       "pages": [
+        9,
+        128,
+        129,
+        131
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 18,
+       "pages": [
+        7,
+        42,
+        88,
+        199
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 6,
+       "pages": [
+        14,
+        43,
+        47,
+        50
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 7,
+   "title": "Advanced craft",
+   "topics": [
+    {
+     "id": "l7-flash",
+     "name": "Flash",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 219,
+       "pages": [
+        42,
+        43,
+        44,
+        214
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 99,
+       "pages": [
+        52,
+        55,
+        56,
+        57
+       ]
+      },
+      {
+       "book": "cheon",
+       "mentions": 72,
+       "pages": [
+        28,
+        29,
+        30,
+        47
+       ]
+      },
+      {
+       "book": "natgeo-field",
+       "mentions": 63,
+       "pages": [
+        19,
+        20,
+        21,
+        22
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-studio",
+     "name": "Studio photography",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 89,
+       "pages": [
+        149,
+        157,
+        163,
+        164
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 19,
+       "pages": [
+        26,
+        43,
+        46,
+        47
+       ]
+      },
+      {
+       "book": "business",
+       "mentions": 15,
+       "pages": [
+        21,
+        38,
+        42,
+        43
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 7,
+       "pages": [
+        37,
+        56,
+        65,
+        80
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-equipment",
+     "name": "Lighting equipment",
+     "sources": [
+      {
+       "book": "natgeo-course",
+       "mentions": 29,
+       "pages": [
+        54,
+        55,
+        123,
+        124
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 15,
+       "pages": [
+        35,
+        42,
+        48,
+        50
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 11,
+       "pages": [
+        21,
+        150,
+        163,
+        164
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 6,
+       "pages": [
+        30,
+        31,
+        39,
+        63
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-rawedit",
+     "name": "RAW editing",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 17,
+       "pages": [
+        108,
+        113,
+        160,
+        162
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 9,
+       "pages": [
+        140,
+        141,
+        363,
+        365
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 9,
+       "pages": [
+        10,
+        43,
+        46
+       ]
+      },
+      {
+       "book": "kelby",
+       "mentions": 4,
+       "pages": [
+        3,
+        7,
+        8,
+        42
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-grading",
+     "name": "Colour grading",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 107,
+       "pages": [
+        142,
+        143,
+        168,
+        169
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 35,
+       "pages": [
+        351,
+        352,
+        357,
+        372
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 3,
+       "pages": [
+        140,
+        143,
+        145
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 2,
+       "pages": [
+        82,
+        190
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-post",
+     "name": "Post-processing workflow",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 41,
+       "pages": [
+        53,
+        133,
+        140,
+        359
+       ]
+      },
+      {
+       "book": "photopills",
+       "mentions": 36,
+       "pages": [
+        115,
+        126,
+        196,
+        197
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 30,
+       "pages": [
+        108,
+        114,
+        144,
+        160
+       ]
+      },
+      {
+       "book": "dps",
+       "mentions": 14,
+       "pages": [
+        29,
+        35,
+        43,
+        46
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-editing",
+     "name": "Editing techniques",
+     "sources": [
+      {
+       "book": "ang",
+       "mentions": 214,
+       "pages": [
+        125,
+        128,
+        130,
+        182
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 113,
+       "pages": [
+        372,
+        374,
+        385,
+        434
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 9,
+       "pages": [
+        25,
+        54,
+        76,
+        98
+       ]
+      },
+      {
+       "book": "berdan",
+       "mentions": 8,
+       "pages": [
+        47
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-organise",
+     "name": "Image organisation",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 123,
+       "pages": [
+        208,
+        209,
+        356,
+        402
+       ]
+      },
+      {
+       "book": "business",
+       "mentions": 42,
+       "pages": [
+        15,
+        26,
+        37,
+        45
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 34,
+       "pages": [
+        140,
+        141,
+        143,
+        146
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 27,
+       "pages": [
+        19,
+        109,
+        112,
+        113
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-ethics",
+     "name": "Ethics",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 70,
+       "pages": [
+        16,
+        31,
+        181,
+        198
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 70,
+       "pages": [
+        30,
+        111,
+        124,
+        146
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 61,
+       "pages": [
+        23,
+        41,
+        43,
+        44
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 6,
+       "pages": [
+        3,
+        16,
+        81,
+        143
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-consent",
+     "name": "Consent and releases",
+     "sources": [
+      {
+       "book": "kim",
+       "mentions": 19,
+       "pages": [
+        14,
+        16,
+        70,
+        82
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 12,
+       "pages": [
+        2,
+        117,
+        119,
+        120
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 10,
+       "pages": [
+        6,
+        29,
+        63,
+        64
+       ]
+      },
+      {
+       "book": "business",
+       "mentions": 6,
+       "pages": [
+        14,
+        16,
+        18,
+        28
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-copyright",
+     "name": "Copyright",
+     "sources": [
+      {
+       "book": "business",
+       "mentions": 25,
+       "pages": [
+        16,
+        17,
+        18,
+        44
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 10,
+       "pages": [
+        6,
+        56,
+        108,
+        112
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 6,
+       "pages": [
+        3,
+        42,
+        143,
+        158
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 3,
+       "pages": [
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-portfolio",
+     "name": "Portfolio",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 29,
+       "pages": [
+        207,
+        404,
+        408,
+        412
+       ]
+      },
+      {
+       "book": "business",
+       "mentions": 12,
+       "pages": [
+        19,
+        23,
+        36,
+        39
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 2,
+       "pages": [
+        66,
+        113
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 1,
+       "pages": [
+        161
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-presentation",
+     "name": "Presentation and printing",
+     "sources": [
+      {
+       "book": "langford",
+       "mentions": 1241,
+       "pages": [
+        356,
+        394,
+        399,
+        400
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 177,
+       "pages": [
+        116,
+        150,
+        220,
+        221
+       ]
+      },
+      {
+       "book": "sontag",
+       "mentions": 52,
+       "pages": [
+        11,
+        106,
+        107,
+        110
+       ]
+      },
+      {
+       "book": "natgeo-course",
+       "mentions": 48,
+       "pages": [
+        32,
+        120,
+        145,
+        148
+       ]
+      }
+     ]
+    },
+    {
+     "id": "l7-business",
+     "name": "Professional practice",
+     "sources": [
+      {
+       "book": "business",
+       "mentions": 147,
+       "pages": [
+        12,
+        14,
+        19,
+        28
+       ]
+      },
+      {
+       "book": "langford",
+       "mentions": 21,
+       "pages": [
+        41,
+        93,
+        203,
+        303
+       ]
+      },
+      {
+       "book": "sabo",
+       "mentions": 11,
+       "pages": [
+        4,
+        6,
+        10,
+        18
+       ]
+      },
+      {
+       "book": "ang",
+       "mentions": 7,
+       "pages": [
+        66,
+        73,
+        86,
+        103
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
