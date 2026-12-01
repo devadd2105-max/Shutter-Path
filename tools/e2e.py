@@ -243,6 +243,34 @@ with sync_playwright() as p:
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
     pg.click('#reset'); pg.click('#reset'); pg.wait_for_selector('.setup'); assert f'0/{len(ids)}' in pg.inner_text('.figures').replace('\n', '')
     # dark mode and a desktop-wide visitor
+    # cloud save against a stand-in for Supabase (the real service is not reachable from the test machine)
+    cx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); c = cx.new_page(); c.on('pageerror', lambda e: errors.append(str(e)))
+    rows = []
+    def supa(route):
+        r = route.request; u = r.url; h = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.method == 'OPTIONS': return route.fulfill(status=204, headers=h)
+        assert r.headers.get('apikey') == 'sb_publishable_test'
+        if '/auth/v1/token' in u: out = {'access_token': 'a', 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': 'u1', 'email': 'sam@example.com'}}
+        elif '/auth/v1/' in u: out = {}
+        else:
+            assert r.headers.get('authorization') == 'Bearer a'
+            if r.method == 'POST': rows[:] = [json.loads(r.post_data)]
+            if r.method == 'DELETE': rows.clear()
+            out = rows
+        route.fulfill(json=out, headers=h)
+    c.route('**/js/cloud-config.js', lambda r: r.fulfill(content_type='application/javascript', body="export const CLOUD = { url: 'https://stand.supabase.co', key: 'sb_publishable_test' };"))
+    c.route('https://stand.supabase.co/**', supa)
+    c.goto(U); c.click('#guest'); c.wait_for_selector('.feature'); c.goto(U + '#space/cloud')
+    c.fill('[name=email]', 'sam@example.com'); c.fill('[name=password]', 'long-enough-1'); c.click('button:has-text("Sign in")'); c.wait_for_selector('[data-push]')
+    c.click('[data-push]'); c.wait_for_function("document.querySelector('.note-out').textContent === 'Saved to the cloud.'"); assert rows and rows[0]['user_id'] == 'u1'
+    rows[0]['data']['name'] = '<img src=x>'
+    c.once('dialog', lambda d: d.accept()); c.click('[data-pull]'); c.wait_for_function("document.querySelector('.note-out').textContent === 'Restored from the cloud.'"); assert '<img' not in c.evaluate("localStorage.getItem(Object.keys(localStorage).find(k => k.includes('progress') && !k.includes('cloud')) || 'shutterpath.v1') || ''")
+    c.screenshot(path=f'{OUT}/z-cloud.png', full_page=True)
+    c.once('dialog', lambda d: d.accept()); c.click('[data-wipe]'); c.wait_for_function("document.querySelector('.note-out').textContent.startsWith('Cloud copy deleted')"); assert not rows
+    c.click('[data-out]'); c.wait_for_selector('[name=email]')
+    c.goto(U + '#access_token=zz&type=recovery'); c.fill('[name=p]', 'brand-new-pass-1'); assert 'access_token' not in c.url; c.click('text=Save password'); c.wait_for_function("!document.querySelector('[name=p]')")
+    cx.close()
+
     ctx2 = b.new_context(viewport={'width': 1280, 'height': 850}); q = ctx2.new_page(); q.on('pageerror', lambda e: errors.append(str(e)))
     q.goto(U); q.click('#guest'); q.wait_for_selector('.feature'); q.screenshot(path=f'{OUT}/d-today.png', full_page=True)
     for h, sel in [('#path', '.chapter'), ('#library', '.shelf'), ('#studio', '.sim')]:

@@ -1,6 +1,6 @@
 # Shutterpath
 
-Learn photography a short lesson at a time, then prove it with real photos. No build step, no server, no accounts.
+Learn photography a short lesson at a time, then prove it with real photos. No build step. Everything works without an account; optional cloud save uses Supabase (`supabase/sync.sql`, `js/cloud-config.js`).
 
 **Live site:** https://devadd2105-max.github.io/Shutter-Path/ (once GitHub Pages is turned on)
 

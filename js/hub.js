@@ -7,6 +7,7 @@ import { CREATE } from './create.js';
 import { EDITING_TOOLS } from './edit.js';
 import { WORK, universe, buildIndex, search } from './work.js';
 import { HQ } from './hq.js';
+import { ACCOUNT } from './cloud.js';
 import { SIMS } from './simulators.js';
 import { BUSINESS, EDIT_RECORDS } from './records.js';
 import { SPACE, pageExtras } from './space.js';
@@ -26,7 +27,7 @@ export const PAGES = {
   create: { title: 'Create', lead: 'Things to shoot, plan, sequence and show.', groups: [['Create', CREATE]] },
   edit: { title: 'Edit', lead: 'Learn what each adjustment does, then apply it in your own editor.', groups: [['Editing apps', EDITING_TOOLS], ['Editing labs', EDIT_LABS], ['Your editing records', EDIT_RECORDS]] },
   know: { title: 'Reference', lead: 'Shelves, exam, debates and sources.', groups: [['Shelves', SHELVES], ['Live look-ups', ONLINE]] },
-  space: { title: 'My workspace', lead: 'Your saved pages, notes and settings.', groups: [['Headquarters', HQ], ['Workspace', SPACE]] },
+  space: { title: 'My workspace', lead: 'Your saved pages, notes and settings.', groups: [['Headquarters', HQ], ['Workspace', [...SPACE, ACCOUNT]]] },
   work: { title: 'Work', lead: 'The business side of photography.', groups: [['Business records', BUSINESS], ['Learn the trade', WORK]] },
 };
 const AREAS = [
@@ -37,7 +38,7 @@ const AREAS = [
   ['equipment', 'Equipment Centre', () => [link('My kit', 'Cameras, lenses and extras.', 'you', '#d25555'), ...tools('know', pick(SHELVES, ['gear'])), link('Studio calculators', 'Depth of field and equivalent lenses.', 'studio/calculators', '#e2733b'), ...tools('create', pick(CREATE, ['maintenance'])), ...tools('work', [...pick(WORK, ['budget']), ...pick(BUSINESS, ['rentals'])]), ...tools('explore', pick(GAMES, ['lensid'])), ...tools('know', pick(SHELVES, ['cameras']))]],
   ['professional', 'Professional Hub', () => [...tools('work', BUSINESS), ...tools('work', WORK), ...tools('explore', pick(GAMES, ['decisions']))]],
   ['world', 'Photography World', () => [...tools('know', ONLINE), ...tools('explore', pick(GAMES, ['battle', 'contact', 'moment'])), link('Studio challenges', 'Settings puzzles.', 'studio/challenges', '#5f9e7a'), link('Streak and badges', 'Compete with your own record.', 'streak', '#8b90d6'), link('Instructor review', 'Swap submission and feedback files.', 'me', '#d25555'), link('The founder', 'Who made this and why.', 'founder', '#c9953f')]],
-  ['workspace', 'My Workspace', () => [...tools('space', HQ), ...tools('space', SPACE), ...tools('create', pick(CREATE, ['projects', 'portfolio', 'museum', 'calendar', 'places'])), link('Gallery', 'Your assignment photos.', 'gallery', '#4f93c4'), link('Journal', 'Notes after each shoot.', 'studio/journal', '#e2733b'), link('Profile', 'Kit, interests and goals.', 'you', '#c9953f'), link('Privacy and data', 'See, download or delete it.', 'you/privacy', '#8b90d6')]],
+  ['workspace', 'My Workspace', () => [...tools('space', HQ), ...tools('space', SPACE), ...tools('space', [ACCOUNT]), ...tools('create', pick(CREATE, ['projects', 'portfolio', 'museum', 'calendar', 'places'])), link('Gallery', 'Your assignment photos.', 'gallery', '#4f93c4'), link('Journal', 'Notes after each shoot.', 'studio/journal', '#e2733b'), link('Profile', 'Kit, interests and goals.', 'you', '#c9953f'), link('Privacy and data', 'See, download or delete it.', 'you/privacy', '#8b90d6')]],
 ];
 const NOTES = {
   intelligence: 'There is no AI model here. Analysis measures pixels and camera data; the coach follows written rules.',

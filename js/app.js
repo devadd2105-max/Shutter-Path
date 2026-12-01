@@ -12,6 +12,7 @@ import { youView, analyseHub } from './you.js';
 import * as E from './engine.js';
 import { applyAccess } from './space.js';
 import { dueSoon } from './hq.js';
+import * as C from './cloud.js';
 import { dailyView, streakView, inboxView } from './extras.js';
 import { notices, unread } from './notify.js';
 import { $, h, esc, shuffle, download } from './util.js';
@@ -20,17 +21,17 @@ const storage = (() => { try { localStorage.getItem('x'); return localStorage; }
 const GUEST = { id: 'guest', name: 'Guest', role: 'learner' };
 let user = null, state = S.fresh(), key = S.KEY;
 function enter(who) {
-  user = who; key = who.id === 'guest' ? S.KEY : A.progressKey(who.id); state = S.load(storage, key); inbox.length = 0;
+  user = who; key = who.id === 'guest' ? S.KEY : A.progressKey(who.id); state = S.load(storage, key); inbox.length = 0; C.use(key);
   try { who.id === 'guest' ? sessionStorage.setItem('shutterpath.guest', '1') : sessionStorage.removeItem('shutterpath.guest'); } catch { /* private mode */ }
 }
 function leave() {
-  A.signOut(storage); user = null; state = S.fresh(); inbox.length = 0;
+  C.forget(); A.signOut(storage); user = null; state = S.fresh(); inbox.length = 0;
   try { sessionStorage.removeItem('shutterpath.guest'); } catch { /* private mode */ }
   if (location.hash) location.hash = ''; else route();
 }
 const view = $('#view'), inbox = [];
 const framed = window.self !== window.top; // embedded previews block file downloads
-const persist = () => { if (!S.save(storage, state, key)) toast('Could not save: browser storage is full or blocked.'); };
+const persist = () => { if (!S.save(storage, state, key)) toast('Could not save: browser storage is full or blocked.'); C.changed(state, toast); };
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500); }
 const unitById = (id) => UNITS.find((u) => u.id === id);
 const exById = (qid) => { const [lid, n] = qid.split('#'), l = LESSON_LIST.find((x) => x.id === lid); return l?.ex[+n] && { ...l.ex[+n], qid }; };
@@ -97,7 +98,7 @@ function assignment(uid) {
   const u = unitById(uid), a = ASSIGNMENTS[uid]; if (!u || !a) return go('');
   const saved = state.work[uid], draft = a.slots.map((s, n) => saved?.photos?.[n] || null);
   view.innerHTML = `<section class="assign"><a class="back" href="#path/${uid}">Back to the chapter</a><p class="kicker">Photo assignment · ${esc(u.title)}</p><h1>${esc(a.title)}</h1><p>${esc(a.brief)}</p>
-    <p class="muted">Photos are checked on this device and never uploaded. Checks are guides: camera data is often missing, and composition detection can be wrong.</p>
+    <p class="muted">Photos are checked on this device. Only a small copy is kept, and it leaves the device only if you use cloud save. Checks are guides: camera data is often missing, and composition detection can be wrong.</p>
     ${saved?.feedback ? feedbackHtml(saved.feedback) : ''}<div class="slots"></div>
     <fieldset class="card"><legend>Your own check</legend>${a.self.map((s, n) => `<label class="tick"><input type="checkbox" data-self="${n}" ${saved?.passed ? 'checked' : ''}> ${esc(s)}</label>`).join('')}
     <label class="field">Your name (only needed for an instructor)<input id="myname" maxlength="60" value="${esc(state.name || (user.id === 'guest' ? '' : user.name))}"></label><label class="field">What were you going for?<textarea id="note" maxlength="600">${esc(saved?.note || '')}</textarea></label></fieldset>
@@ -175,6 +176,9 @@ function instructor() {
 /* --------------------------------------------------------------- router */
 const go = (hash) => { location.hash = hash; };
 function route() {
+  const back = C.takeRedirect();
+  if (back?.message) toast(back.message);
+  if (C.recovering()) { document.body.classList.add('out'); return C.recoveryView(view, (said) => { route(); if (said) toast(said); }); }
   const [page, arg] = location.hash.slice(1).split('/');
   window.scrollTo(0, 0);
   document.body.classList.toggle('out', !user && page !== 'founder');

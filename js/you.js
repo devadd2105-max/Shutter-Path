@@ -51,7 +51,7 @@ function profileForm(box, { state, persist, toast }) {
 const MINE = ['notes', 'bookmarks', 'recent', 'records', 'shoots', 'places', 'mood', 'edits', 'maintenance', 'story', 'projects', 'journal', 'debate', 'exam', 'academy', 'plans', 'goalText', 'hidden', 'disputed'];
 function privacy(box, { state, persist, toast }) {
   box.innerHTML = `<label class="tick"><input type="checkbox" data-track ${E.tracking(state) ? 'checked' : ''}> Use my quiz and game answers to personalise (turning this off stops new records)</label>
-    <p class="muted">Everything stays in this browser. Photos you analyse are never uploaded; only a small copy without camera or location data is kept, if you ask. Location is never read.</p>
+    <p class="muted">Your data stays in this browser unless you use cloud save. Photos are analysed on this device; if you ask, a small copy without location data is kept, and cloud save includes it. Location is never read.</p>
     <details><summary>See the data used to personalise</summary><pre class="data"></pre></details>
     <p class="muted">The reference search and weather tools contact outside services only when you press their buttons.</p>
     <div class="row"><button type="button" class="btn" data-dl>Download my data</button><button type="button" class="btn" data-mine>Delete my notes and records</button><button type="button" class="btn" data-reset>Reset recommendations</button><button type="button" class="btn" data-shots>Delete analysed photos</button></div>`;

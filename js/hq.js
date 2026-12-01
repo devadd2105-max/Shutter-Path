@@ -145,7 +145,7 @@ export function readBackup(text) {
 }
 function backup(box, { state, persist }) {
   const sizes = Object.entries(state).map(([k, v]) => [k, new Blob([JSON.stringify(v) || '']).size]).sort((a, b) => b[1] - a[1]), total = sizes.reduce((a, x) => a + x[1], 0);
-  box.innerHTML = `<section class="panel"><h3>Back up</h3><p>One file with your progress, notes, records and the small photo copies. Keep it private. There is no cloud sync: move this file to continue on another device.</p><button type="button" class="btn primary" data-save>Download backup</button></section>
+  box.innerHTML = `<section class="panel"><h3>Back up</h3><p>One file with your progress, notes, records and the small photo copies. Keep it private. Move this file to continue on another device, or use <a href="#space/cloud">Account and cloud save</a>.</p><button type="button" class="btn primary" data-save>Download backup</button></section>
     <section class="panel"><h3>Restore</h3><p>Replaces what this profile has now.</p><label class="btn">Choose a backup file<input type="file" accept=".json,application/json" class="sr"></label><p class="error" role="alert"></p></section>
     <section class="panel"><h3>Storage used: ${(total / 1024).toFixed(0)} KB</h3><ul>${sizes.slice(0, 6).map(([k, n]) => `<li>${esc(k)}: ${(n / 1024).toFixed(1)} KB</li>`).join('')}</ul><p class="muted">Browsers usually allow a few megabytes. Photo copies take the most room; delete them under <a href="#you/privacy">Privacy and data</a>.</p></section>`;
   $('[data-save]', box).onclick = () => download(`shutterpath-backup-${dayKey(Date.now())}.json`, JSON.stringify({ app: 'shutterpath', at: new Date().toISOString(), state }));
@@ -169,7 +169,7 @@ function help(box) {
     ['Where do I start?', 'Open Today and take the next lesson. Set up your profile so tips match your kit.'],
     ['Where is everything?', 'The All page lists eight departments and has a search box. Press / on a keyboard.'],
     ['Is there AI here?', 'No. The coach and analysis follow written rules and measure your picture.'],
-    ['Where is my data?', 'In this browser only. Back it up from Backup and storage.'],
+    ['Where is my data?', 'In this browser, unless you sign in and save to the cloud. You can also back it up to a file.'],
     ['Does it work offline?', 'Lessons and tools are cached after your first visit. Weather, reference search and some pictures need a connection.'],
     ['Can I undo a deletion?', 'No. You are asked first; keep backups.'],
     ['Keyboard', '/ searches. Tab moves between controls. Arrow keys move sliders and the tracking square.'],

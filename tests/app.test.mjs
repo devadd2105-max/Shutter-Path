@@ -25,6 +25,8 @@ import { examBank, specSearch, GAMUTS, area } from '../js/almanac.js';
 import { FREE, forecastRows } from '../js/online.js';
 import { dueSoon, loopSteps, readBackup, summary, monthly, TEMPLATES } from '../js/hq.js';
 import { fresh } from '../js/store.js';
+import * as Cloud from '../js/cloud.js';
+import { CLOUD } from '../js/cloud-config.js';
 import { measure, advise, recurring, evolution } from '../js/measure.js';
 import { analyse, paletteMatch, notes, adjust, NEUTRAL, cropRect, ROUNDS } from '../js/lab.js';
 import { level, quests, badges, heat, quizQuestion, playToday, roll, DICE } from '../js/dashboard.js';
@@ -396,4 +398,30 @@ test('camera look-up links stay on PetaPixel and encode what was typed', () => {
 test('wider colour spaces cover larger triangles than sRGB', () => {
   const k = (n) => area(GAMUTS[n]) / area(GAMUTS.sRGB);
   assert.equal(Math.round(k('Display P3') * 100), 136); assert.ok(k('Adobe RGB') > 1.3); assert.ok(k('Rec. 2020') > k('Display P3'));
+});
+
+test('cloud save accepts only browser-safe keys', () => {
+  const jwt = (role) => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.y`;
+  assert.ok(Cloud.usableKey('sb_publishable_abc-123'));
+  assert.ok(Cloud.usableKey(jwt('anon')));
+  assert.ok(!Cloud.usableKey('sb_secret_abc'));
+  assert.ok(!Cloud.usableKey(jwt('service_role')));
+  assert.ok(!Cloud.usableKey(''));
+  assert.ok(CLOUD.key === '' || Cloud.usableKey(CLOUD.key), 'the committed key must be public');
+});
+
+test('automatic cloud save never overwrites a copy changed elsewhere', async () => {
+  const mem = {}, calls = [], old = { fetch: globalThis.fetch, ls: globalThis.localStorage };
+  globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: (k) => { delete mem[k]; } };
+  Cloud.use('t');
+  mem['shutterpath.cloud:t'] = JSON.stringify({ access: 'a', refresh: 'r', expires: Date.now() + 3600e3, id: 'u1', auto: true, seen: '2026-12-01T10:00:00+00:00' });
+  globalThis.fetch = async (url, o) => { calls.push([url, o.method]); return { ok: true, status: 200, text: async () => '[]' }; };
+  try {
+    assert.equal(await Cloud.autoUpload({ xp: 1 }), false);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0][1], 'PATCH');
+    assert.match(calls[0][0], /updated_at=eq\.2026-12-01T10%3A00%3A00%2B00%3A00/);
+    assert.equal(JSON.parse(mem['shutterpath.cloud:t']).auto, false);
+    await assert.rejects(Cloud.autoUpload({ big: 'x'.repeat(Cloud.MAX_SAVE) }), /Too large/);
+  } finally { globalThis.fetch = old.fetch; globalThis.localStorage = old.ls; }
 });
