@@ -1,6 +1,6 @@
 // The learner's own pages: profile and privacy, path and skills, coach, settings assistant and photo analysis.
 import * as E from './engine.js';
-import { measure, advise, recurring, evolution } from './measure.js';
+import { measure, advise, recurring, evolution, explainExif } from './measure.js';
 import { parseExif } from './focal/exif.js';
 import { addXp, dayKey } from './store.js';
 import { $, h, esc, download } from './util.js';
@@ -48,7 +48,7 @@ function profileForm(box, { state, persist, toast }) {
     persist(); toast('Profile saved. Your path, challenges and tips have updated.');
   };
 }
-const MINE = ['notes', 'bookmarks', 'recent', 'records', 'shoots', 'places', 'mood', 'edits', 'maintenance', 'story', 'projects', 'journal', 'debate', 'exam', 'academy', 'plans', 'goalText', 'hidden', 'disputed'];
+const MINE = ['notes', 'bookmarks', 'recent', 'records', 'shoots', 'places', 'mood', 'edits', 'maintenance', 'story', 'projects', 'journal', 'debate', 'exam', 'academy', 'plans', 'goalText', 'hidden', 'disputed', 'course', 'cards'];
 function privacy(box, { state, persist, toast }) {
   box.innerHTML = `<label class="tick"><input type="checkbox" data-track ${E.tracking(state) ? 'checked' : ''}> Use my quiz and game answers to personalise (turning this off stops new records)</label>
     <p class="muted">Your data stays in this browser unless you use cloud save. Photos are analysed on this device; if you ask, a small copy without location data is kept, and cloud save includes it. Location is never read.</p>
@@ -109,11 +109,15 @@ function shrink(bitmap, max) {
   c.getContext('2d', { willReadFrequently: true }).drawImage(bitmap, 0, 0, c.width, c.height); return c;
 }
 const settingsLine = (x) => (x ? [x.camera, x.focal && `${Math.round(x.focal)} mm`, x.aperture && `f/${x.aperture}`, x.shutter && (x.shutter >= 0.4 ? `${x.shutter} s` : `1/${Math.round(1 / x.shutter)} s`), x.iso && `ISO ${x.iso}`].filter(Boolean).join(' · ') : '');
+const PRACTICE = ['Panning', 'Golden hour', 'Portrait', 'Street', 'Landscape', 'Night', 'Close-up', 'Composition'];
+/** First and latest analysed picture for each thing practised more than once. */
+export const pairs = (shots) => PRACTICE.map((tag) => [tag, (shots || []).filter((s) => s.tag === tag)]).filter(([, l]) => l.length > 1).map(([tag, l]) => [tag, l[0], l.at(-1)]);
 function analyseView(box, ctx) {
   const { state, persist, toast } = ctx;
   box.innerHTML = `<p class="muted">Measures exposure, sharpness, contrast, colour cast, noise and where the detail sits, and reads camera settings from JPEG files. It cannot judge emotion, story or originality: rate those yourself.</p>
     <label class="tick"><input type="checkbox" data-consent> I agree to this photo being examined on this device</label>
     <label class="tick"><input type="checkbox" data-keep checked> Keep a small copy and the results, so progress can be tracked</label>
+    <label class="field">What were you practising? (optional)<select data-tag><option value="">Nothing in particular</option>${PRACTICE.map((t) => `<option>${t}</option>`).join('')}</select></label>
     <div class="picker"><label class="btn primary">Choose a photo<input type="file" accept="image/*" class="sr" disabled></label><p class="error" role="alert"></p></div><div class="result" aria-live="polite"></div><div class="history"></div>`;
   const input = $('input[type=file]', box);
   $('[data-consent]', box).onchange = (e) => { input.disabled = !e.target.checked; };
@@ -121,6 +125,7 @@ function analyseView(box, ctx) {
     const shots = state.shots || [], again = recurring(shots), evo = evolution(shots);
     $('.history', box).innerHTML = !shots.length ? '' : `${again.length ? section('Recurring patterns', `<ul class="plain">${again.map((t) => `<li><b>${t.n} photos</b><small>${t.text}</small></li>`).join('')}</ul>`) : ''}
       ${evo ? section('Then and now', `<dl class="stats">${evo.map((e) => `<div><dt>${e.name}</dt><dd>${e.before} → ${e.after}</dd></div>`).join('')}</dl>`) : ''}
+      ${pairs(shots).map(([tag, first, last]) => section(`${tag}: first and latest`, `<div class="pair">${[first, last].map((s) => `<figure class="stage"><img src="${esc(s.thumb)}" alt="${esc(tag)} photo from ${esc(s.date)}"><figcaption>${esc(s.date)}</figcaption></figure>`).join('')}</div>`)).join('')}
       ${section(`Your photo record (${shots.length})`, `<div class="thumbs">${[...shots].reverse().map((s) => `<figure><img src="${esc(s.thumb)}" alt="Photo analysed on ${esc(s.date)}"><figcaption>${esc(s.date)}</figcaption></figure>`).join('')}</div>`)}`;
   };
   input.onchange = async () => {
@@ -131,10 +136,11 @@ function analyseView(box, ctx) {
       $('.error', box).textContent = '';
       r.tips = r.tips.filter((t) => !state.disputed?.includes(t.id));
       $('.result', box).innerHTML = `<div class="labgrid"><figure class="stage"><img src="${thumb}" alt="Your photo"></figure><section class="panel"><h2 class="label">Measured</h2><dl class="stats">${Object.entries(r.scores).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}/100</dd></div>`).join('')}</dl></section></div>
-        ${section('Try this next time', r.tips.length ? `<ul class="plain">${r.tips.map((t) => `<li><small>${t.text}</small> <a class="more" href="#${E.skillById(t.skill).tools[0]}">Practise</a> <button type="button" class="btn small" data-dispute="${t.id}">I meant to do this</button></li>`).join('')}</ul>` : '<p>No technical problems stood out. Now ask: what is this photo about, and does every part of the frame help?</p>')}
-        <p class="muted">${exif ? `Camera data: ${esc(settingsLine(exif))}` : 'No camera data found in this file.'}</p>`;
+        ${section('Try this next time', r.tips.length ? `<ul class="plain">${r.tips.map((t) => `<li><small>${t.text}</small> <a class="more" href="#${E.skillById(t.skill).tools[0]}">Practise</a> <a class="more" href="#lesson/${E.skillById(t.skill).lessons[0]}">Lesson</a> <button type="button" class="btn small" data-dispute="${t.id}">I meant to do this</button></li>`).join('')}</ul>` : '<p>No technical problems stood out. Now ask: what is this photo about, and does every part of the frame help?</p>')}
+        <p class="muted">${exif ? `Camera data: ${esc(settingsLine(exif))}` : 'No camera data found in this file.'}</p>
+        ${explainExif(exif).length ? section('What your settings did', `<ul class="plain">${explainExif(exif).map((r) => `<li><b>${r.name}: ${esc(r.value)}</b><small>${r.did} ${r.other}</small></li>`).join('')}</ul>`) : ''}`;
       if ($('[data-keep]', box).checked) {
-        state.shots = [...(state.shots || []), { id: String(Date.now()), date: dayKey(Date.now()), thumb, scores: r.scores, tips: r.tips, exif: exif ? { focal: exif.focal || null, aperture: exif.aperture || null, shutter: exif.shutter || null, iso: exif.iso || null } : null }].slice(-40);
+        state.shots = [...(state.shots || []), { id: String(Date.now()), date: dayKey(Date.now()), thumb, tag: $('[data-tag]', box).value, scores: r.scores, tips: r.tips, exif: exif ? { focal: exif.focal || null, aperture: exif.aperture || null, shutter: exif.shutter || null, iso: exif.iso || null } : null }].slice(-40);
         if (E.tracking(state)) for (const [skill, key] of [['exposure', 'Exposure'], ['focus', 'Focus']]) E.record(state, skill, r.scores[key] >= 60);
         addXp(state, 3); persist(); history();
       }

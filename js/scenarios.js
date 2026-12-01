@@ -8,6 +8,13 @@ export const SCENARIOS = [
     ['Cloud arrives and it gets darker. What gives first?', [['Raise ISO', 2, 'Some noise, but the action stays frozen.'], ['Slow the shutter to 1/250', 0, 'Blur cannot be repaired.'], ['Close the aperture to f/11', 0, 'Even less light.']]],
     ['The winning run is hit. What now?', [['Turn to the celebration', 2, 'Faces tell the result.'], ['Review your last frames', 0, 'The celebration lasts seconds and you missed it.'], ['Change lenses', 0, 'The moment passes while you fumble.']]],
   ]),
+  S('gym', 'Flickering gym', 'Indoor basketball: your shots are blurry and yellow.', 'motion', [
+    ['Players are blurred. Which shutter speed?', [['1/1000', 2, 'Hands and ball are frozen.'], ['1/125', 0, 'Movement smears.'], ['1/320', 1, 'Better, but fast hands still blur.']]],
+    ['Which aperture?', [['f/8', 0, 'Far too little light at this speed.'], ['f/2.8 or your widest', 2, 'Lets in the most light.'], ['f/5.6', 1, 'Usable only with a very high ISO.']]],
+    ['Everything looks yellow. What about white balance?', [['Custom, measured from something white on court', 2, 'Matches these lamps.'], ['Daylight', 0, 'Makes tungsten-like light look more orange.'], ['Auto, and shoot raw', 1, 'Fixable later, but it can drift between frames.']]],
+    ['Brightness jumps from frame to frame. What helps?', [['Anti-flicker shooting if the camera has it', 2, 'It times exposures to the brightest part of the cycle.'], ['A silent electronic shutter', 0, 'This often makes banding worse.'], ['Raise ISO further', 0, 'Flicker remains.']]],
+    ['Which metering for a bright floor and dark stands?', [['Manual exposure set from a player’s face', 2, 'Stays put while the background changes.'], ['Evaluative or matrix, auto everything', 1, 'Works until the background shifts.'], ['Spot on the ceiling lights', 0, 'Players go black.']]],
+  ]),
   S('shoot', 'What would you shoot?', 'Five scenes, five decisions.', 'genres', [
     ['A friend sits by a north-facing window. Where do you stand?', [['So the window lights them from the side', 2, 'Shape in the face and soft shadows.'], ['With the window behind them, metering for the room', 0, 'A bright window and a muddy face.'], ['With flash straight on', 0, 'Flat light, and the window quality is lost.']]],
     ['Neon reflections in puddles after rain. What do you try first?', [['Get low so the reflection fills the frame', 2, 'The reflection becomes the subject.'], ['Shoot from standing height with flash', 0, 'Flash kills the glow.'], ['Wait for the ground to dry', 0, 'The picture evaporates.']]],

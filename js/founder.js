@@ -21,6 +21,8 @@ export function founderView(root, { signedIn }) {
         <a class="btn primary" href="#">${signedIn ? 'Back to today' : 'Start learning'} ${ICONS.arrow}</a></div>
     </header>
 
+    <blockquote class="motto"><p>Photography is just drawing with light.</p><footer>Devadarshan · the word itself comes from the Greek for light and drawing</footer></blockquote>
+
     <section class="block"><div class="blockhead"><h2>Who I am</h2></div>
       <div class="aboutme"><img src="assets/founder-portrait.webp" alt="Portrait of Balamurugan Devadarshan, wearing glasses and a grey polo shirt" width="405" height="523">
       <div><p class="story">I'm Devadarshan, a student at St. Andrew's Junior College and President of its Infocomm Club. I led my school's photography team as Head of Photography from 2024 to 2025, and I write code with a growing interest in cybersecurity. Shutterpath is where photography and code meet.</p>

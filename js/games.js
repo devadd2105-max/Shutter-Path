@@ -55,7 +55,43 @@ function seascape(g, fault) {
 }
 const FAULT_NAMES = { blur: ['Soft focus or shake', 'Fine edges are smeared.'], dark: ['Under-exposed', 'Shadows swallow the detail.'], bright: ['Over-exposed', 'Highlights have no detail left.'], tilt: ['Tilted horizon', 'The sea would pour out of the frame.'], warm: ['Wrong white balance', 'Everything leans orange.'], noise: ['Heavy noise', 'Smooth areas are grainy.'], edge: ['Subject cut off at the edge', 'Leave the subject room to sit in the frame.'], merger: ['Object growing out of the subject', 'A pole sprouts from the lighthouse: move a step.'] };
 
-const spot = (box, ctx) => rounds(box, ctx, { skill: 'focus', total: 6, make: () => { const f = pickOf(Object.keys(FAULT_NAMES)); return { draw: (g) => seascape(g, f), q: 'What went wrong?', ...withAnswer(FAULT_NAMES[f][0], Object.keys(FAULT_NAMES).filter((k) => k !== f).map((k) => FAULT_NAMES[k][0])), why: FAULT_NAMES[f][1] }; } });
+export const FIXES = { blur: 'Use a faster shutter or steady the camera, and check focus', dark: 'Brighten: slower shutter, wider aperture or higher ISO', bright: 'Darken: faster shutter, smaller aperture or lower ISO', tilt: 'Level the camera, or straighten when editing', noise: 'Add light and lower the ISO', edge: 'Reframe to give the subject room at the edge', merger: 'Move your feet until the line leaves the subject', warm: 'Set white balance for the light' };
+/** Burst of one portrait: exactly one frame has open eyes, sharp focus, a clear background and the fullest smile. */
+export function makeBurst(random = Math.random, size = 10) {
+  const best = Math.floor(random() * size), faults = ['eyes', 'soft', 'intruder', 'smile'];
+  return Array.from({ length: size }, (_, i) => {
+    const f = { eyes: true, soft: false, intruder: false, smile: 1, shift: Math.round(random() * 8 - 4), best: i === best };
+    if (i !== best) { const k = faults[(i + Math.floor(random() * 4)) % 4]; if (k === 'eyes') f.eyes = false; if (k === 'soft') f.soft = true; if (k === 'intruder') f.intruder = true; if (k === 'smile') f.smile = 0; }
+    return f;
+  });
+}
+function face(g, f) {
+  g.filter = f.soft ? 'blur(3px)' : 'none';
+  g.fillStyle = '#6f8f86'; g.fillRect(-10, -10, 340, 260);
+  if (f.intruder) { g.fillStyle = '#c0392b'; g.beginPath(); g.arc(262, 90, 22, 0, 7); g.fill(); g.fillRect(244, 108, 36, 140); }
+  const x = 160 + f.shift;
+  g.fillStyle = '#31456b'; g.beginPath(); g.ellipse(x, 250, 95, 70, 0, 0, 7); g.fill(); g.fillStyle = '#d9a077'; g.beginPath(); g.ellipse(x, 118, 62, 76, 0, 0, 7); g.fill(); g.fillStyle = '#2a1d17'; g.beginPath(); g.arc(x, 88, 66, Math.PI, 0); g.fill();
+  g.strokeStyle = '#1b1b1e'; g.fillStyle = '#1b1b1e'; g.lineWidth = 3;
+  for (const side of [-24, 24]) { g.beginPath(); if (f.eyes) { g.arc(x + side, 112, 6, 0, 7); g.fill(); } else { g.moveTo(x + side - 8, 112); g.lineTo(x + side + 8, 112); g.stroke(); } }
+  g.beginPath(); if (f.smile) g.arc(x, 138, 24, 0.25, Math.PI - 0.25); else { g.moveTo(x - 16, 154); g.lineTo(x + 16, 154); } g.stroke(); g.filter = 'none';
+}
+function burst(box, ctx) {
+  const frames = makeBurst();
+  let at = 0, done = false;
+  box.innerHTML = '<p class="muted">Ten frames from one burst. Pick the strongest: check eyes, sharpness, background and expression. Arrow keys move, Enter picks.</p><figure class="stage"></figure><div class="sheet burst"></div><div class="row"><button type="button" class="btn primary" data-pick>Pick this frame</button><button type="button" class="btn" data-new>New burst</button></div><p class="feedback" aria-live="polite"></p>';
+  const big = canvas($('.stage', box), 320, 240, 'The selected frame').getContext('2d'), strip = $('.sheet', box);
+  frames.forEach((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Frame ${i + 1}`); face(canvas(b, 320, 240, `Frame ${i + 1}`).getContext('2d'), f); b.onclick = () => show(i); strip.append(b); });
+  const show = (i) => { at = (i + frames.length) % frames.length; face(big, frames[at]); [...strip.children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === at))); };
+  const choose = () => {
+    if (done) return; done = true; const f = frames[at], right = frames.findIndex((x) => x.best) + 1;
+    note(ctx, 'story', f.best);
+    $('.feedback', box).textContent = f.best ? `Yes, frame ${right}: eyes open, sharp, clear background, full smile.` : `Frame ${right} was stronger. Yours has ${!f.eyes ? 'closed eyes' : f.soft ? 'soft focus' : f.intruder ? 'someone behind the subject' : 'a flat expression'}.`;
+  };
+  box.onkeydown = (e) => { const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (step) { e.preventDefault(); show(at + step); } else if (e.key === 'Enter' && !e.target.closest('[data-new]')) { e.preventDefault(); choose(); } };
+  $('[data-pick]', box).onclick = choose; $('[data-new]', box).onclick = () => burst(box, ctx);
+  box.tabIndex = -1; show(0); box.focus({ preventScroll: true });
+}
+const spot = (box, ctx) => rounds(box, ctx, { skill: 'focus', total: 6, make: (n) => { const f = pickOf(Object.keys(FAULT_NAMES)), fix = n % 2 === 1; const base = { draw: (g) => seascape(g, f) }; return fix ? { ...base, q: `The fault: ${FAULT_NAMES[f][0].toLowerCase()}. Which change fixes it?`, ...withAnswer(FIXES[f], Object.keys(FIXES).filter((k) => k !== f).map((k) => FIXES[k])), why: FAULT_NAMES[f][1] } : { ...base, q: 'What went wrong?', ...withAnswer(FAULT_NAMES[f][0], Object.keys(FAULT_NAMES).filter((k) => k !== f).map((k) => FAULT_NAMES[k][0])), why: FAULT_NAMES[f][1] }; } });
 const lightspot = (box, ctx) => rounds(box, ctx, { skill: 'light', w: 260, h: 320, make: () => { const name = pickOf(Object.keys(LIGHT_PRESETS)), [a, e] = LIGHT_PRESETS[name], side = Math.random() < 0.5 ? -1 : 1; return { draw: (g, w, h) => renderHead(g, w, h, { az: a * side, el: e, power: 100, dist: 2, soft: 0, fill: 10, rim: 0, back: 0, tint: 1, reflector: false }), q: 'Where is the light? Name the pattern.', ...withAnswer(name, Object.keys(LIGHT_PRESETS).filter((k) => k !== name)), why: `${name}: the key sits about ${a}° around and ${e}° up. Follow the nose shadow.` }; } });
 const lensid = (box, ctx) => rounds(box, ctx, { skill: 'lenses', w: 600, h: 400, make: () => { const mm = pickOf([14, 24, 50, 85, 200]); return { draw: (g) => drawWorld(g, { focal: mm, dist: mm * 4 / 35 }), q: 'The person is the same size each time. Which focal length was this?', ...withAnswer(`${mm}mm`, [14, 24, 50, 85, 200].filter((x) => x !== mm).map((x) => `${x}mm`)), why: 'Judge the background: long lenses make it loom large and close; wide lenses push it far away.' }; } });
 function histOf(g, tone) {
@@ -181,6 +217,7 @@ export const GAMES = [
   game('moment', 'The decisive moment', 'One press. Make it count.', ['u6l2'], '#c06c9d', moment),
   game('distraction', 'Find the distraction', 'Tap what pulls the eye away.', ['u3l4'], '#d25555', distraction),
   game('memory', 'Five-second photographer', 'How much of the frame did you take in?', ['u3l4'], '#c9953f', memory),
+  game('burst', 'Burst cull', 'Ten near-identical frames. One is the keeper.', ['u7l4'], '#5f9e7a', burst),
   game('contact', 'Contact sheet', 'Edit twelve frames down to the keepers.', ['u7l4'], '#8b90d6', contact),
   game('match', 'Technique matching', 'Which method makes which picture?', ['u2l2', 'u5l2'], '#5f9e7a', settingsMatch),
   game('battle', 'Two-player quiz battle', 'Pass one device between two people.', [], '#4f93c4', battle),

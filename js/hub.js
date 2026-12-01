@@ -13,6 +13,8 @@ import { SIMS } from './simulators.js';
 import { BUSINESS, EDIT_RECORDS } from './records.js';
 import { SPACE, pageExtras } from './space.js';
 import { SHELVES } from './almanac.js';
+import { FIELD_TOOLS, CARD_TOOL } from './fieldcraft.js';
+import { CLASS_TOOLS, STUDY_PAGES } from './guides.js';
 import { ONLINE } from './online.js';
 import { skillOfLesson } from './engine.js';
 import { MISSIONS } from './bank.js';
@@ -24,17 +26,17 @@ const pick = (list, ids) => ids.map((id) => list.find((x) => x.id === id));
 
 /** Route prefixes that hold tools. */
 export const PAGES = {
-  explore: { title: 'Experiment', lead: 'Change one thing and watch what happens. Nothing here can be broken.', groups: [['Simulators', [...EXPERIMENTS, ...SIMS]], ['Labs', LABS], ['Games', GAMES]] },
-  create: { title: 'Create', lead: 'Things to shoot, plan, sequence and show.', groups: [['Create', CREATE]] },
+  explore: { title: 'Experiment', lead: 'Change one thing and watch what happens. Nothing here can be broken.', groups: [['Simulators', [...EXPERIMENTS, ...SIMS]], ['Labs', LABS], ['Seeing and field tools', FIELD_TOOLS], ['Games', GAMES]] },
+  create: { title: 'Create', lead: 'Things to shoot, plan, sequence and show.', groups: [['Class and recipes', CLASS_TOOLS], ['Create', [...CREATE, CARD_TOOL]]] },
   edit: { title: 'Edit', lead: 'Learn what each adjustment does, then apply it in your own editor.', groups: [['Editing apps', EDITING_TOOLS], ['Editing labs', EDIT_LABS], ['Your editing records', EDIT_RECORDS]] },
-  know: { title: 'Reference', lead: 'Shelves, exam, debates and sources.', groups: [['Shelves', SHELVES], ['Live look-ups', ONLINE]] },
+  know: { title: 'Reference', lead: 'Shelves, exam, debates and sources.', groups: [['Guides', STUDY_PAGES], ['Shelves', SHELVES], ['Live look-ups', ONLINE]] },
   space: { title: 'My workspace', lead: 'Your saved pages, notes and settings.', groups: [['Headquarters', HQ], ['Workspace', [...SPACE, ACCOUNT, CONTACT]]] },
   work: { title: 'Work', lead: 'The business side of photography.', groups: [['Business records', BUSINESS], ['Learn the trade', WORK]] },
 };
 const AREAS = [
-  ['academy', 'Academy', () => [link('Journey', 'Seven chapters, 29 lessons.', 'path', '#d25555'), link('Library', 'Guides, glossary, photographers, history and cheat sheets.', 'library', '#c9953f'), ...tools('know', pick(SHELVES, ['exam', 'mistakes', 'formulas', 'patterns', 'genres', 'artistic', 'movements', 'cameras', 'colourspace', 'myths', 'debate'])), link('Your quiz', 'Built from your answers.', 'quiz', '#5f9e7a'), link('Daily', 'Photo of the day, news and facts.', 'daily', '#8b90d6')]],
+  ['academy', 'Academy', () => [...tools('create', CLASS_TOOLS), ...tools('know', STUDY_PAGES), link('Journey', 'Seven chapters, 29 lessons.', 'path', '#d25555'), link('Library', 'Guides, glossary, photographers, history and cheat sheets.', 'library', '#c9953f'), ...tools('know', pick(SHELVES, ['exam', 'mistakes', 'formulas', 'patterns', 'genres', 'artistic', 'movements', 'cameras', 'colourspace', 'myths', 'debate'])), link('Your quiz', 'Built from your answers.', 'quiz', '#5f9e7a'), link('Daily', 'Photo of the day, news and facts.', 'daily', '#8b90d6')]],
   ['intelligence', 'Intelligence', () => [link('Photo analysis', 'Measure your own photographs.', 'analyse/photo', '#d25555'), link('Coach', 'Rule-based answers for your level.', 'analyse/coach', '#c9953f'), link('Skills', 'What your results show.', 'analyse/skills', '#8b90d6'), link('Skill map', 'How the ideas connect.', 'universe', '#5f9e7a'), link('Settings assistant', 'Starting settings for your kit.', 'analyse/settings', '#4f93c4'), ...tools('know', [...pick(SHELVES, ['research']), ...pick(ONLINE, ['references'])])]],
-  ['studio', 'Creative Studio', () => [link('All simulators, labs and games', 'Every experiment.', 'explore', '#d25555'), ...tools('explore', [...EXPERIMENTS, ...SIMS]), ...tools('explore', LABS), ...tools('create', pick(CREATE, ['daily', 'missions', 'roulette', 'planner', 'storyboard', 'moodboard']))]],
+  ['studio', 'Creative Studio', () => [link('All simulators, labs and games', 'Every experiment.', 'explore', '#d25555'), ...tools('explore', [...EXPERIMENTS, ...SIMS]), ...tools('explore', LABS), ...tools('explore', FIELD_TOOLS), ...tools('create', [CARD_TOOL]), ...tools('create', pick(CREATE, ['daily', 'missions', 'roulette', 'planner', 'storyboard', 'moodboard']))]],
   ['editing', 'Editing Suite', () => [...tools('edit', EDITING_TOOLS), ...tools('edit', EDIT_LABS), ...tools('edit', EDIT_RECORDS), ...tools('know', pick(SHELVES, ['export', 'printing', 'batch', 'apps']))]],
   ['equipment', 'Equipment Centre', () => [link('My kit', 'Cameras, lenses and extras.', 'you', '#d25555'), ...tools('know', pick(SHELVES, ['gear'])), link('Studio calculators', 'Depth of field and equivalent lenses.', 'studio/calculators', '#e2733b'), ...tools('create', pick(CREATE, ['maintenance'])), ...tools('work', [...pick(WORK, ['budget']), ...pick(BUSINESS, ['rentals'])]), ...tools('explore', pick(GAMES, ['lensid'])), ...tools('know', pick(SHELVES, ['cameras']))]],
   ['professional', 'Professional Hub', () => [...tools('work', BUSINESS), ...tools('work', WORK), ...tools('explore', pick(GAMES, ['decisions']))]],

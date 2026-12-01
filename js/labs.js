@@ -2,7 +2,8 @@
 import { canvas, slider, chips, controls, label, layout } from './experiments.js';
 import { sourcePicker } from './tools.js';
 import * as P from './pictures.js';
-import { lightTimes, clock } from './solar.js';
+import { lightTimes, clock, sunPosition } from './solar.js';
+import { analyse } from './lab.js';
 import { defects } from './physics.js';
 import { $ } from './util.js';
 
@@ -46,20 +47,38 @@ function guides(g, w, h, kind) {
   if (kind === 'thirds' || kind === 'golden') for (const f of kind === 'thirds' ? [1 / 3, 2 / 3] : [0.382, 0.618]) { line(w * f, 0, w * f, h); line(0, h * f, w, h * f); }
   if (kind === 'diagonals') { line(0, 0, w, h); line(w, 0, 0, h); }
   if (kind === 'triangles') { line(0, h, w, 0); const t = (w * w) / (w * w + h * h); line(0, 0, w * (1 - t), h * t); line(w, h, w * t, h * (1 - t)); }
+  if (kind === 'symmetry') { line(0, 0, w, h); line(w, 0, 0, h); const t = Math.min(h / w, w / h), dx = h * t, dy = w * t; line(w, 0, w - dx, dy); line(0, 0, dx, dy); line(w, h, w - dx, h - dy); line(0, h, dx, h - dy); }
   if (kind === 'centre') { line(w / 2, 0, w / 2, h); line(0, h / 2, w, h / 2); }
   if (kind === 'spiral') { let x = 0, y = 0, a = w, b = h; for (let i = 0; i < 7; i++) { const side = i % 4, s = Math.min(a, b) * 0.62; g.beginPath(); const [cx, cy] = side === 0 ? [x + s, y + b] : side === 1 ? [x, y + s] : side === 2 ? [x + a - s, y] : [x + a, y + b - s]; g.ellipse(cx, cy, side % 2 ? a * 0.618 : s, side % 2 ? s : b * 0.618, 0, [Math.PI, 1.5 * Math.PI, 0, 0.5 * Math.PI][side], [1.5 * Math.PI, 2 * Math.PI, 0.5 * Math.PI, Math.PI][side]); g.stroke(); if (side === 0) { x += a * 0.618; a *= 0.382; } else if (side === 1) { y += b * 0.618; b *= 0.382; } else if (side === 2) { a *= 0.382; } else { b *= 0.382; } } }
 }
-const overlay = photoTool('Lay composition guides over your picture. They are questions to ask, not rules to obey.', `${chips('guide', [['thirds', 'Thirds'], ['golden', 'Golden ratio'], ['diagonals', 'Diagonals'], ['triangles', 'Triangles'], ['spiral', 'Spiral'], ['centre', 'Centre']], 'thirds')}<label class="tick"><input type="checkbox" data-k="flip"> Mirror the guide</label>`, { guide: 'thirds', flip: false }, ({ g, v, src, put }) => {
+const overlay = photoTool('Lay composition guides over your picture. They are questions to ask, not rules to obey.', `${chips('guide', [['thirds', 'Thirds'], ['golden', 'Golden ratio'], ['diagonals', 'Diagonals'], ['symmetry', 'Dynamic symmetry'], ['triangles', 'Triangles'], ['spiral', 'Spiral'], ['centre', 'Centre']], 'thirds')}<label class="tick"><input type="checkbox" data-k="flip"> Mirror the guide</label>`, { guide: 'thirds', flip: false }, ({ g, v, src, put }) => {
   put(src.data); g.save(); if (v.flip) { g.translate(src.w, 0); g.scale(-1, 1); } guides(g, src.w, src.h, v.guide); g.restore();
 });
 
 /* ------------------------------------------------------ virtual camera */
 const AP = [1.8, 2.8, 4, 5.6, 8, 11, 16], SH = [2000, 1000, 500, 250, 125, 60, 30, 15], ISO = [100, 200, 400, 800, 1600, 3200, 6400, 12800];
 /** Stops brighter (+) or darker (−) than a correct exposure for this evening scene (EV 10). */
-export const exposureError = (a, s, i) => Math.log2(ISO[i] / 100) - Math.log2(AP[a] ** 2 * SH[s]) + 10;
+export const exposureError = (a, s, i, ev = 10) => Math.log2(ISO[i] / 100) - Math.log2(AP[a] ** 2 * SH[s]) + ev;
+export const LIGHT_LEVELS = [[15, 'Bright sun'], [10, 'Evening'], [7, 'Indoors']];
+export const CAMERA_GOALS = {
+  free: ['Free play', '', () => true],
+  freeze: ['Freeze the runner', 'Correct exposure at 1/500 s or faster.', (a, s) => SH[s] >= 500],
+  motion: ['Show movement', 'Correct exposure at 1/30 s or slower.', (a, s) => SH[s] <= 30],
+  blur: ['Soft background', 'Correct exposure at f/2.8 or wider.', (a) => AP[a] <= 2.8],
+  clean: ['Cleanest file', 'Correct exposure at ISO 200 or lower, 1/125 s or faster.', (a, s, i) => ISO[i] <= 200 && SH[s] >= 125],
+};
+export const goalMet = (goal, a, s, i, ev = 10) => goal !== 'free' && Math.abs(exposureError(a, s, i, ev)) < 0.6 && CAMERA_GOALS[goal][2](a, s, i);
+/** With exposure held, moving one control makes another answer: aperture or shutter move ISO, ISO moves the shutter. */
+export function holdExposure(v, moved, ev = 10) {
+  const key = moved === 'i' ? 's' : 'i', size = key === 's' ? SH.length : ISO.length;
+  let best = v[key], off = Infinity;
+  for (let n = 0; n < size; n++) { const t = { ...v, [key]: n }, e = Math.abs(exposureError(t.a, t.s, t.i, ev)); if (e < off) { off = e; best = n; } }
+  return { ...v, [key]: best };
+}
 function camera(box) {
-  const stage = layout(box, `${slider('a', 'Aperture', 0, AP.length - 1, 3)}${slider('s', 'Shutter', 0, SH.length - 1, 3)}${slider('i', 'ISO', 0, ISO.length - 1, 1)}<button type="button" class="btn primary" data-shoot>Take the photo</button><p class="reading" aria-live="polite"></p>`, '<section class="block"><div class="blockhead"><h2>Compare your shots</h2></div><div class="thumbs shots"><p class="muted">Take photos with different settings and they line up here.</p></div></section>');
-  const c = canvas(stage, 480, 320, 'The view through the virtual camera'), g = c.getContext('2d', { willReadFrequently: true }), v = { a: 3, s: 3, i: 1 };
+  const stage = layout(box, `${chips('goal', Object.entries(CAMERA_GOALS).map(([k, g]) => [k, g[0]]), 'free')}<p class="camgoal" aria-live="polite"></p>${chips('ev', LIGHT_LEVELS, 10)}${slider('a', 'Aperture', 0, AP.length - 1, 3)}${slider('s', 'Shutter', 0, SH.length - 1, 3)}${slider('i', 'ISO', 0, ISO.length - 1, 1)}<label class="tick"><input type="checkbox" data-k="lock"> Hold exposure: when you move one control, another answers</label><button type="button" class="btn primary" data-shoot>Take the photo</button><p class="reading" aria-live="polite"></p>`, '<section class="block"><div class="blockhead"><h2>Compare your shots</h2></div><div class="thumbs shots"><p class="muted">Take photos with different settings and they line up here.</p></div></section>');
+  const c = canvas(stage, 480, 320, 'The view through the virtual camera'), g = c.getContext('2d', { willReadFrequently: true }), v = { a: 3, s: 3, i: 1, goal: 'free', ev: 10, lock: false };
+  stage.insertAdjacentHTML('beforeend', '<div class="histo camhisto" role="img" aria-label="Live histogram, black on the left"></div>');
   const draw = () => {
     const defocus = (8 / AP[v.a]) * 2.2, smear = 900 / SH[v.s];
     g.filter = `blur(${defocus.toFixed(1)}px)`; const sky = g.createLinearGradient(0, 0, 0, 320); sky.addColorStop(0, '#6a86b0'); sky.addColorStop(1, '#d8a777'); g.fillStyle = sky; g.fillRect(-20, -20, 520, 360);
@@ -70,13 +89,23 @@ function camera(box) {
     const n = Math.max(1, Math.min(30, Math.round(smear / 2)));
     for (let k = 0; k < n; k++) { const x = 340 - smear / 2 + smear * k / n; g.globalAlpha = n === 1 ? 1 : Math.min(1, 2.2 / n); g.fillStyle = '#c0392b'; g.fillRect(x - 10, 200, 20, 42); g.fillRect(x - 14, 242, 8, 30); g.fillRect(x + 6, 242, 8, 30); g.beginPath(); g.arc(x, 188, 11, 0, 7); g.fill(); }
     g.globalAlpha = 1;
-    const err = exposureError(v.a, v.s, v.i), img = g.getImageData(0, 0, 480, 320), gain = 2 ** (Math.max(-5, Math.min(5, err)) / 2.2), grain = Math.max(0, v.i - 1) * 9, r = seeded(11);
+    const err = exposureError(v.a, v.s, v.i, v.ev), img = g.getImageData(0, 0, 480, 320), gain = 2 ** (Math.max(-5, Math.min(5, err)) / 2.2), grain = Math.max(0, v.i - 1) * 9, r = seeded(11);
     for (let k = 0; k < img.data.length; k += 4) { const noise = grain ? (r() - 0.5) * grain : 0; for (let j = 0; j < 3; j++) img.data[k + j] = img.data[k + j] * gain + noise; }
     g.putImageData(img, 0, 0);
     label(box, 'a', `f/${AP[v.a]}`); label(box, 's', `1/${SH[v.s]}`); label(box, 'i', ISO[v.i]);
-    $('.reading', box).textContent = Math.abs(err) < 0.6 ? 'Exposure looks right.' : `${Math.abs(err).toFixed(1)} stops too ${err > 0 ? 'bright' : 'dark'}.`;
+    $('.reading', box).textContent = Math.abs(err) < 0.6 ? 'Exposure looks right.' : `${Math.abs(err).toFixed(1)} stops too ${err > 0 ? 'bright' : 'dark'}.${err > 0.6 && exposureError(AP.length - 1, v.s, 0, v.ev) > 0.6 ? ' Even f/16 at ISO 100 is too bright at this speed: this is when you need an ND filter.' : ''}`;
+    $('.camgoal', box).textContent = v.goal === 'free' ? '' : goalMet(v.goal, v.a, v.s, v.i, v.ev) ? 'Challenge met.' : CAMERA_GOALS[v.goal][1];
+    const hist = analyse(img.data).hist, top = Math.max(...hist);
+    $('.histo', box).innerHTML = hist.map((n) => `<i style="height:${n / top * 100}%"></i>`).join('');
   };
-  controls(box, v, soon(draw)); draw();
+  const redraw = soon(draw);
+  // registered before controls(), so the held value is in place when the frame is drawn
+  box.addEventListener('input', (e) => {
+    const k = e.target.dataset.k; if (!v.lock || !['a', 's', 'i'].includes(k)) return;
+    Object.assign(v, holdExposure({ ...v, [k]: +e.target.value }, k, v.ev));
+    for (const c of ['a', 's', 'i']) $(`[data-k="${c}"]`, box).value = v[c];
+  });
+  controls(box, v, redraw); draw();
   $('[data-shoot]', box).onclick = () => {
     draw(); const row = $('.shots', box); row.querySelector('p')?.remove();
     const fig = document.createElement('figure'); fig.innerHTML = `<img src="${c.toDataURL('image/jpeg', 0.8)}" alt="A captured frame"><figcaption>f/${AP[v.a]} · 1/${SH[v.s]} · ISO ${ISO[v.i]}</figcaption>`;
@@ -164,11 +193,15 @@ function golden(box) {
   const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   box.innerHTML = `<p class="muted">Calculated on this device from the sun’s position, to within a few minutes. It does not know your weather or hills.</p>
     <form class="prefs"><div class="chips">${[['Singapore', 1.35, 103.82, 8], ['Mumbai', 19.08, 72.88, 5.5], ['London', 51.5, -0.13, 0], ['New York', 40.71, -74, -5], ['Sydney', -33.87, 151.21, 11], ['Tokyo', 35.68, 139.69, 9]].map((c) => `<button type="button" class="pill" data-city="${c.slice(1)}"><span>${c[0]}</span></button>`).join('')}</div>
-    <div class="row profile"><label class="field">Date<input name="date" type="date" value="${iso}"></label><label class="field">Latitude<input name="lat" type="number" step="0.01" min="-90" max="90" value="1.35"></label><label class="field">Longitude<input name="lon" type="number" step="0.01" min="-180" max="180" value="103.82"></label><label class="field">Hours from UTC<input name="tz" type="number" step="0.25" min="-12" max="14" value="8"></label></div></form><div class="panel out" aria-live="polite"></div>`;
+    <div class="row profile"><label class="field">Date<input name="date" type="date" value="${iso}"></label><label class="field">Latitude<input name="lat" type="number" step="0.01" min="-90" max="90" value="1.35"></label><label class="field">Longitude<input name="lon" type="number" step="0.01" min="-180" max="180" value="103.82"></label><label class="field">Hours from UTC<input name="tz" type="number" step="0.25" min="-12" max="14" value="8"></label><label class="field">Time of day<input name="time" type="time" value="17:30"></label></div></form><p class="sunat" aria-live="polite"></p><div class="panel out" aria-live="polite"></div>`;
   const form = $('form', box);
   const draw = () => {
     const e = form.elements, [y, m, d] = e.date.value.split('-').map(Number); if (!y) return;
-    const times = lightTimes(y, m, d, +e.lat.value, +e.lon.value, +e.tz.value);
+    const times = lightTimes(y, m, d, +e.lat.value, +e.lon.value, +e.tz.value), [hh, mm] = e.time.value.split(':').map(Number);
+    if (!Number.isNaN(hh)) {
+      const { altitude, azimuth } = sunPosition(new Date(Date.UTC(y, m - 1, d, hh, mm - e.tz.value * 60)), +e.lat.value, +e.lon.value), point = (a) => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(a / 45) % 8];
+      $('.sunat', box).textContent = altitude <= 0 ? `The sun is below the horizon (${altitude.toFixed(0)}°).` : `Sun ${altitude.toFixed(0)}° high in the ${point(azimuth)} (bearing ${azimuth.toFixed(0)}°). Shadows point ${point(azimuth + 180)}${altitude > 3 ? `, about ${(1 / Math.tan(altitude * Math.PI / 180)).toFixed(1)} times as long as the object is tall` : ' and are very long'}.`;
+    }
     $('.out', box).innerHTML = times.length ? `<dl class="stats">${times.map(([p, a, b]) => `<div><dt>${p === 'golden' ? 'Golden light' : 'Blue hour'}</dt><dd>${clock(a)} to ${clock(b)}</dd></div>`).join('')}</dl>` : '<p>No golden or blue period on this day at this place.</p>';
   };
   box.addEventListener('input', draw); form.onsubmit = (e) => e.preventDefault();

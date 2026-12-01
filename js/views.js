@@ -37,7 +37,7 @@ export function loginView(root, storage, { onIn, onGuest }) {
   let mode = users.length ? 'in' : 'up';
   const draw = (error = '') => {
     root.innerHTML = `<div class="entry">
-      <div class="coverpage">${plate('cover', 'fill')}<div class="covertext"><p class="kicker">Shutterpath · a photography course</p><h1>Learn to see before you shoot.</h1><p>Seven chapters, a camera you can experiment with, photo assignments and a field library.</p><button class="btn accent" type="button" id="guest">Begin the journey ${ICONS.arrow}</button></div></div>
+      <div class="coverpage">${plate('cover', 'fill')}<div class="covertext"><p class="kicker">Shutterpath · a photography course</p><h1>Learn to see before you shoot.</h1><blockquote class="motto"><p>Photography is just drawing with light.</p><footer>Devadarshan, founder</footer></blockquote><p>Seven chapters, a camera you can experiment with, photo assignments and a field library.</p><button class="btn accent" type="button" id="guest">Begin the journey ${ICONS.arrow}</button></div></div>
       <div class="entryside">
         <form class="authcard" novalidate><a href="#founder"><img class="biglogo" src="assets/logo.png" alt="Shutterpath, Frames by Deva: meet the founder" width="260" height="241"></a><div class="brandline"><b>Keep your own progress</b><button type="button" class="theme"></button></div>
           <div class="tabs" role="tablist"><button type="button" role="tab" data-m="in" aria-selected="${mode === 'in'}" ${users.length ? '' : 'disabled'}>Sign in</button><button type="button" role="tab" data-m="up" aria-selected="${mode === 'up'}">Create profile</button></div>
@@ -96,6 +96,7 @@ export function todayView(root, { state, user, due, onPrefs, persist = () => {},
   const hour = new Date().getHours(), hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const film = `<section class="panel"><h2 class="label">Chapters</h2><div class="film">${UNITS.map((u, i) => `<a href="#path/${u.id}" ${next?.unit.id === u.id ? 'aria-current="true"' : ''}>${plate(u.id, '', false)}<span>${two(i + 1)} · ${esc(u.title)}</span></a>`).join('')}</div></section>`;
   root.innerHTML = `<header class="hello"><p class="kicker">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${hello}, ${esc(user.name)}.</h1></header>
+  <blockquote class="motto"><p>Photography is just drawing with light.</p><footer>Devadarshan, founder</footer></blockquote>
   ${ringRow(state)(target)}
   ${state.prefs ? '' : `<section class="setup"><div>${kicker('Make it yours')}<h2>Four questions, then a plan built around you</h2></div><div id="setup"></div></section>`}
   <div class="desk">

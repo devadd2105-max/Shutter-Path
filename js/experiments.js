@@ -1,6 +1,6 @@
 // Experiments: change one thing in a drawn world and watch what happens.
 import { SENSOR_SIZES, blurDisc, angleOfView, airyDisc, pixelPitch, travel, stopsBetween, direction, head, shadowed, LIGHT_PRESETS, namePattern, defects } from './physics.js';
-import { depthOfField, shutterText } from './optics.js';
+import { depthOfField, shutterText, SENSORS } from './optics.js';
 import { sourcePicker } from './tools.js';
 import { $, h } from './util.js';
 
@@ -72,29 +72,29 @@ function shutter(box) {
 /* ------------------------------------------------ depth of field and bokeh */
 const STOPS = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16];
 function bokeh(box) {
-  const stage = layout(box, `${slider('a', 'Aperture', 0, STOPS.length - 1, 2)}${slider('focal', 'Focal length (mm)', 24, 200, 85)}${slider('s', 'Distance to subject (m)', 1, 10, 2.5, 0.5)}${slider('gap', 'Subject to background (m)', 0.5, 30, 6, 0.5)}<dl class="stats reading" aria-live="polite"></dl>`,
-    '<p class="muted small">Full frame, thin-lens approximation. The blur of the background is calculated; the shapes are drawn.</p>');
+  const stage = layout(box, `${slider('a', 'Aperture', 0, STOPS.length - 1, 2)}${slider('focal', 'Focal length (mm)', 24, 200, 85)}${slider('s', 'Distance to subject (m)', 1, 10, 2.5, 0.5)}${slider('gap', 'Subject to background (m)', 0.5, 30, 6, 0.5)}${chips('sensor', Object.keys(SENSOR_SIZES).map((k) => [k, k]), 'Full frame')}<dl class="stats reading" aria-live="polite"></dl>`,
+    '<p class="muted small">Thin-lens approximation. The blur of the background is calculated; the shapes are drawn.</p>');
   const c = canvas(stage, 600, 400, 'A figure in front of a row of small lights'), g = c.getContext('2d');
   const draw = (v) => {
-    const f = STOPS[v.a], bgAt = v.s + v.gap, blur = blurDisc(v.focal, f, v.s, bgAt), px = blur / 36 * 600;
+    const f = STOPS[v.a], bgAt = v.s + v.gap, blur = blurDisc(v.focal, f, v.s, bgAt), wide = SENSOR_SIZES[v.sensor][0], px = blur / wide * 600;
     const sky = g.createLinearGradient(0, 0, 0, 400); sky.addColorStop(0, '#14203a'); sky.addColorStop(1, '#2c2230'); g.fillStyle = sky; g.fillRect(0, 0, 600, 400);
-    const mag = (v.focal / 36 * 600) / bgAt; // pixels per metre at the background
+    const mag = (v.focal / wide * 600) / bgAt; // pixels per metre at the background
     g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 60; i++) {
       const wx = ((i * 37) % 60 - 30) * 0.12, wy = ((i * 23) % 17 - 8) * 0.12, x = 300 + wx * mag, y = 190 + wy * mag, r = Math.max(2, px / 2);
       g.fillStyle = `hsla(${[38, 12, 190, 320][i % 4]},85%,62%,${Math.max(0.1, Math.min(0.95, 14 / r))})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     }
     g.globalCompositeOperation = 'source-over';
-    const tall = 0.55 * (v.focal / 36 * 600) / v.s, top = 200 - tall * 0.35; // head and shoulders, 55 cm
+    const tall = 0.55 * (v.focal / wide * 600) / v.s, top = 200 - tall * 0.35; // head and shoulders, 55 cm
     g.fillStyle = '#e0a47c'; g.beginPath(); g.ellipse(300, top + tall * 0.2, tall * 0.17, tall * 0.22, 0, 0, 7); g.fill();
     g.fillStyle = '#3b6ea5'; g.beginPath(); g.ellipse(300, top + tall * 0.8, tall * 0.42, tall * 0.38, 0, Math.PI, 0); g.rect(300 - tall * 0.42, top + tall * 0.8, tall * 0.84, 400); g.fill();
     g.fillStyle = '#2a1d17'; g.beginPath(); g.arc(300, top + tall * 0.11, tall * 0.18, Math.PI, 0); g.fill();
     for (const side of [-1, 1]) { g.fillStyle = '#1b1b1e'; g.beginPath(); g.arc(300 + side * tall * 0.065, top + tall * 0.2, tall * 0.018, 0, 7); g.fill(); }
-    const d = depthOfField(v.focal, f, v.s, 0.03), m = (x) => (x === Infinity ? 'infinity' : `${x.toFixed(2)} m`);
+    const d = depthOfField(v.focal, f, v.s, SENSORS[v.sensor]), m = (x) => (x === Infinity ? 'infinity' : `${x.toFixed(2)} m`);
     label(box, 'a', `f/${f}`); label(box, 'focal', v.focal); label(box, 's', v.s); label(box, 'gap', v.gap);
     $('.reading', box).innerHTML = `<div><dt>Background blur disc</dt><dd>${blur.toFixed(2)} mm</dd></div><div><dt>Sharp from</dt><dd>${m(d.near)}</dd></div><div><dt>Sharp to</dt><dd>${m(d.far)}</dd></div>`;
   };
-  controls(box, { a: 2, focal: 85, s: 2.5, gap: 6 }, draw);
+  controls(box, { a: 2, focal: 85, s: 2.5, gap: 6, sensor: 'Full frame' }, draw);
 }
 
 /* ------------------------------------------------------ focal length portal */
@@ -145,7 +145,7 @@ export function renderHead(g, w, ht, v) {
       const len = Math.hypot(zx, zy, 1), n = [-zx / len, -zy / len, 1 / len];
       let lit = 0;
       for (const l of offsets) { const d = Math.max(0, dot(n, l)); if (d && !shadowed(x, y, z, l)) lit += d; }
-      lit = lit / offsets.length * strength;
+      lit = lit / offsets.length * strength * (v.grid ? Math.exp(-(x * x + (y - 0.15) ** 2) / 0.35) : 1);
       const fl = Math.max(0, dot(n, fill)) * v.fill / 100 * 0.7, edge = Math.max(0, dot(n, rim)) ** 2 * v.rim / 100 * 1.6, bounce = v.reflector ? Math.max(0, dot(n, direction(-v.az, -25))) * strength * 0.3 : 0;
       rgb = skin.map((s, c) => s * (0.045 + lit * tint[c] + fl + bounce) + 255 * edge * 0.8);
     }
@@ -160,12 +160,13 @@ function diagram(az, fill, rim) {
 }
 function lighting(box) {
   const stage = layout(box, `${chips('preset', Object.keys(LIGHT_PRESETS).map((k) => [k, k]), '')}
+    ${chips('mod', [['bare', 'Bare bulb'], ['softbox', 'Softbox'], ['grid', 'Grid']], 'bare')}
     ${slider('az', 'Key light around the subject (°)', -170, 170, 50, 5)}${slider('el', 'Key light height (°)', -30, 70, 35, 5)}${slider('power', 'Key power', 20, 150, 100, 5)}${slider('dist', 'Key distance (m)', 1.5, 3.5, 2, 0.1)}${slider('soft', 'Softness (source size)', 0, 100, 0, 5)}${slider('fill', 'Fill light', 0, 100, 15, 5)}${slider('rim', 'Rim light', 0, 100, 0, 5)}${slider('back', 'Background brightness', 0, 100, 0, 5)}
     ${chips('tint', TINTS.map(([n], i) => [i, n]), 1)}<label class="tick"><input type="checkbox" data-k="reflector"> Reflector opposite the key</label>`,
   `<div class="columns"><section class="panel"><h2 class="label">Plan view</h2><div class="plan"></div></section><section class="panel" aria-live="polite"><h2 class="label">Reading</h2><div class="reading"></div></section><section class="panel"><h2 class="label">Match the pattern</h2><p class="target">Can you make a named pattern from memory?</p><button type="button" class="btn" data-challenge>Give me a target</button><p class="result" aria-live="polite"></p></section></div><p class="muted small">A simplified head and light model. It shows direction, falloff and softness; it is not a photographic render.</p>`);
   const c = canvas(stage, 260, 320, 'A modelled head lit by your lights'), g = c.getContext('2d');
-  const v = { az: 50, el: 35, power: 100, dist: 2, soft: 0, fill: 15, rim: 0, back: 0, tint: 1, reflector: false, preset: '' };
-  let last = '', waiting = false, target = null;
+  const v = { az: 50, el: 35, power: 100, dist: 2, soft: 0, fill: 15, rim: 0, back: 0, tint: 1, reflector: false, preset: '', mod: 'bare', grid: false };
+  let last = '', lastMod = 'bare', waiting = false, target = null;
   const paint = () => {
     renderHead(g, 260, 320, v);
     for (const k of ['az', 'el', 'power', 'dist', 'soft', 'fill', 'rim', 'back']) label(box, k, v[k]);
@@ -178,6 +179,7 @@ function lighting(box) {
     }
   };
   const draw = () => {
+    if (v.mod !== lastMod) { lastMod = v.mod; v.grid = v.mod === 'grid'; v.soft = v.mod === 'softbox' ? 70 : 0; $('[data-k="soft"]', box).value = v.soft; }
     if (v.preset && v.preset !== last) { last = v.preset; [v.az, v.el] = LIGHT_PRESETS[v.preset]; $('[data-k="az"]', box).value = v.az; $('[data-k="el"]', box).value = v.el; }
     if (waiting) return; waiting = true; requestAnimationFrame(() => { waiting = false; if (box.isConnected) paint(); });
   };

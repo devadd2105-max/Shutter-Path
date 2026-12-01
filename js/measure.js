@@ -59,3 +59,15 @@ export function evolution(shots) {
   const mid = Math.floor(shots.length / 2), avg = (list, k) => Math.round(list.reduce((a, s) => a + s.scores[k], 0) / list.length);
   return Object.keys(shots[0].scores).map((k) => ({ name: k, before: avg(shots.slice(0, mid), k), after: avg(shots.slice(mid), k) }));
 }
+/** What each recorded setting did, and one alternative. Reads only what the file says. */
+export function explainExif(x) {
+  const out = [], say = (name, value, did, other) => out.push({ name, value, did, other });
+  if (!x) return out;
+  const focal = x.focal35 || x.focal;
+  if (x.shutter) { const text = x.shutter >= 0.4 ? `${+x.shutter.toFixed(1)} s` : `1/${Math.round(1 / x.shutter)} s`;
+    say('Shutter', text, x.shutter <= 1 / 500 ? 'Fast enough to freeze most action.' : x.shutter <= 1 / 100 ? 'Fine for still or slow subjects; quick movement can blur.' : 'Slow: movement and camera shake record as blur.', x.shutter <= 1 / 500 ? 'If nothing moved, a slower speed would have allowed a lower ISO.' : 'Use 1/500 s or faster to freeze action, or go slower on purpose with a tripod.'); }
+  if (x.aperture) say('Aperture', `f/${x.aperture}`, x.aperture <= 2.8 ? 'Wide: lots of light and a thin zone of focus.' : x.aperture <= 7 ? 'Middle: a moderate zone of focus.' : 'Narrow: deep focus, less light.', x.aperture <= 2.8 ? 'Stop down to f/5.6 if more needed to be sharp.' : 'Open up to separate the subject from the background.');
+  if (x.iso) say('ISO', String(x.iso), x.iso <= 400 ? 'Low: clean detail and the most room to edit.' : x.iso <= 3200 ? 'Raised: some noise in exchange for a usable shutter and aperture.' : 'High: noticeable noise and less shadow detail.', x.iso <= 400 ? 'You could raise it if you needed a faster shutter.' : 'Add light, open the aperture or slow the shutter if the subject allows.');
+  if (focal) say('Focal length', `${Math.round(focal)} mm`, focal < 35 ? 'Wide: more of the scene, nearby things look large.' : focal <= 70 ? 'Normal: a natural-looking view.' : 'Long: a narrow view that picks the subject out.', focal < 35 ? 'Step back and use a longer length for calmer proportions.' : 'Move closer with a wider length to include the surroundings.');
+  return out;
+}

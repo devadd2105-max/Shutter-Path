@@ -12,11 +12,14 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 - **Studio:** a free exposure playground, six challenges, and depth-of-field and equivalent-exposure calculators.
 - **Library:** field guides, project ideas, a searchable glossary, a history timeline, fun facts and photo credits.
 - **Gallery and assignments:** a photo task per chapter, checked on the device with the analysis engine from [Focal](https://github.com/devadd2105-max/Focal) plus camera data.
+- **Field tools:** camera challenges with a live histogram, sensor and light-modifier controls, dynamic range, colour harmony and grading, edge check, drawing the light over a picture, ND, time-lapse and sun calculators, field cards.
+- **Study:** a ten-week photo class, a twelve-stage syllabus, genre playbooks, recreate-this-shot plans, composition and lighting terms, connected ideas and a searchable list of outside resources.
 - A darkroom look (dark by default, light available) with a colour of the day.
 - A founder page (select the logo), cheat sheets, an editing guide, photographers to study and a pre-shoot checklist.
 - Instructor review by file, local profiles.
 
 ## Limits
+- Outside resources are mostly unchecked and labelled that way in the app.
 - Automatic checks are rules, not an AI judge. They cannot judge story, expression or originality.
 - Camera data is often missing (screenshots, messaging apps). Missing data never fails a task.
 - Logins are local profiles, not online accounts. The passcode is stored as a salted PBKDF2 hash, but the progress data is not encrypted.

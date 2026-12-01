@@ -209,6 +209,18 @@ with sync_playwright() as p:
     pg.goto(U + '#explore/spot')
     for _ in range(6): pg.click('.answers button >> nth=0'); pg.click('[data-next]')
     assert 'of 6' in pg.inner_text('.hubbody')
+    # newer tools: camera challenge, burst, calculators, class, library, quote
+    pg.goto(U + '#explore/camera'); pg.wait_for_selector('.camhisto i'); pg.click('[data-val=freeze]'); pg.wait_for_selector('.camgoal:has-text("1/500")'); pg.screenshot(path=f'{OUT}/x-camera.png', full_page=True)
+    pg.goto(U + '#explore/burst'); pg.wait_for_selector('.sheet.burst button'); assert pg.locator('.sheet.burst button').count() == 10; pg.keyboard.press('ArrowRight'); pg.keyboard.press('Enter'); assert 'rame' in pg.inner_text('.feedback')
+    pg.goto(U + '#explore/nd'); pg.click('text=Save as field card'); pg.goto(U + '#create/cards'); assert 'ND long exposure' in pg.inner_text('.cardlist')
+    pg.goto(U + '#create/class'); pg.fill('[data-week="0"] textarea', 'noticed the bin'); pg.check('[data-week="0"] input[type=checkbox]'); assert '1 of 10' in pg.inner_text('.count'); pg.reload(); pg.wait_for_selector('[data-week="1"][open]'); pg.screenshot(path=f'{OUT}/x-class.png', full_page=True)
+    pg.goto(U + '#know/resources'); pg.fill('input[type=search]', 'strobist'); assert 'Checked' in pg.inner_text('.list')
+    for h in ['explore/range', 'explore/lapse', 'know/syllabus', 'know/connections', 'know/composing', 'know/lightterms', 'know/playbooks', 'know/words', 'know/elsewhere', 'create/blueprints', 'explore/lighting', 'explore/bokeh', 'explore/golden']:
+        pg.goto(U + '#' + h); pg.wait_for_selector('.hubbody > *'); w = pg.evaluate('document.documentElement.scrollWidth'); assert w <= 391, (h, w); pg.screenshot(path=f'{OUT}/x-{h.replace("/", "-")}.png')
+    for h in ['explore/harmony', 'explore/edges', 'explore/anatomy', 'edit/overlay']:
+        pg.goto(U + '#' + h); pg.wait_for_selector('[data-sample]'); pg.click('[data-sample]'); pg.wait_for_selector('.stage canvas'); time.sleep(0.3); w = pg.evaluate('document.documentElement.scrollWidth'); assert w <= 391, (h, w); pg.screenshot(path=f'{OUT}/x-{h.replace("/", "-")}.png', full_page=True)
+    pg.goto(U + '#explore/golden'); assert 'Sun' in pg.inner_text('.sunat') or 'sun' in pg.inner_text('.sunat')
+    pg.goto(U); pg.wait_for_selector('.motto'); assert 'drawing with light' in pg.inner_text('.motto'); pg.screenshot(path=f'{OUT}/x-today.png')
     pg.goto(U + '#explore/camera'); pg.click('[data-shoot]'); assert pg.query_selector('.shots img')
     pg.goto(U + '#explore/moment'); pg.click('[data-start]'); time.sleep(0.5); pg.click('[data-snap]'); assert pg.inner_text('.feedback')
     pg.goto(U + '#create/planner'); pg.fill('[name=subject]', 'dance practice'); pg.click('text=Plan it'); assert 'Shot list' in pg.inner_text('.out'); pg.click('[data-save]')

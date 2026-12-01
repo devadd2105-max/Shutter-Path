@@ -483,3 +483,53 @@ test('contact links go to the founder with a subject', () => {
   assert.equal(address(), 'framesbydeva@gmail.com');
   assert.match(mailto('A question'), /^mailto:framesbydeva@gmail\.com\?subject=Shutterpath%3A%20A%20question$/);
 });
+
+import { goalMet, holdExposure, CAMERA_GOALS, LIGHT_LEVELS } from '../js/labs.js';
+import { makeBurst, FIXES } from '../js/games.js';
+import { lostStops, levelsPerStop, ndTime, longTime, toHsl, toRgb, harmony, grade, busyEdges, timelapse } from '../js/fieldcraft.js';
+import { WEEKS, SYLLABUS, ELSEWHERE, filterResources, weeksDone, COMPOSING, LIGHT_TERMS } from '../js/guides.js';
+import { RESOURCES, CHECKED } from '../js/resources.js';
+import { explainExif } from '../js/measure.js';
+import { sunPosition } from '../js/solar.js';
+import { pairs } from '../js/you.js';
+
+test('every camera challenge can be met indoors and in the evening; bright sun blocks slow shutters', () => {
+  const solve = (g, ev) => { for (let a = 0; a < 7; a++) for (let s = 0; s < 8; s++) for (let i = 0; i < 8; i++) if (goalMet(g, a, s, i, ev)) return true; return false; };
+  for (const g of Object.keys(CAMERA_GOALS).filter((k) => k !== 'free')) { assert.ok(solve(g, 10), g); assert.ok(LIGHT_LEVELS.some(([ev]) => solve(g, ev)), g); }
+  assert.equal(solve('motion', 15), false);
+  const held = holdExposure({ a: 3, s: 1, i: 1 }, 's', 10); assert.equal(held.s, 1); assert.notEqual(held.i, 1);
+});
+test('range, ND, time-lapse and colour sums', () => {
+  assert.deepEqual(lostStops(14, 12, 0), { highlights: 1, shadows: 1 }); assert.deepEqual(lostStops(10, 12, 0), { highlights: 0, shadows: 0 }); assert.deepEqual(lostStops(12, 12, 2), { highlights: 2, shadows: 0 });
+  assert.deepEqual(levelsPerStop(14, 3), [8192, 4096, 2048]);
+  assert.equal(ndTime(1 / 60, 6), 64 / 60); assert.equal(longTime(128), '2 min 8 s'); assert.deepEqual(timelapse(60, 10, 25), { frames: 250, interval: 14.4 });
+  assert.deepEqual(toRgb(toHsl([200, 100, 50])).map(Math.round), [200, 100, 50]);
+  assert.deepEqual(harmony(350, 'Complementary'), [350, 170]);
+  const px = new Uint8ClampedArray([200, 100, 50, 255]); assert.deepEqual([...grade(px, {})], [...px]);
+});
+test('edge check marks detail at the border and leaves a plain frame alone', () => {
+  const w = 120, h = 80, plain = new Uint8ClampedArray(w * h * 4).fill(120);
+  assert.equal(busyEdges(plain, w, h).busy.length, 0);
+  const busy = plain.slice(); for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) if ((x + y) % 2) busy.fill(255, (y * w + x) * 4, (y * w + x) * 4 + 3);
+  assert.ok(busyEdges(busy, w, h).busy.some((c) => c.x === 0 && c.y === 0));
+});
+test('a burst has exactly one keeper and every fault has a fix', () => {
+  for (let n = 0; n < 50; n++) { const f = makeBurst(); assert.equal(f.filter((x) => x.best).length, 1); for (const x of f) assert.equal(x.best, x.eyes && !x.soft && !x.intruder && x.smile === 1); }
+  assert.equal(Object.keys(FIXES).length, 8);
+});
+test('class, syllabus, terms and library point at things that exist', () => {
+  const lessons = new Set(LESSON_LIST.map((l) => l.id)), routes = new Set([...Object.entries(PAGES).flatMap(([b, p]) => p.groups.flatMap(([, l]) => l.map((x) => `${b}/${x.id}`))), 'studio/edit']);
+  for (const [, ls, tools] of WEEKS) { for (const l of ls) assert.ok(lessons.has(l), l); for (const t of tools) assert.ok(routes.has(t), t); }
+  for (const [, , ls, tools] of SYLLABUS) { for (const l of ls) assert.ok(lessons.has(l), l); for (const t of tools) assert.ok(routes.has(t), t); }
+  assert.equal(SYLLABUS.length, 12); assert.equal(COMPOSING.length, 25); assert.equal(LIGHT_TERMS.length, 25); assert.equal(weeksDone({ course: { 0: { done: true }, 1: { note: 'x' } } }), 1);
+  const names = new Set(RESOURCES.map((r) => r[0])); for (const k of Object.keys(CHECKED)) assert.ok(names.has(k), k);
+  for (const [n, , u] of RESOURCES) assert.ok(u === '' || (u.startsWith('https://') && !/utm_|images\.openai/.test(u)), n);
+  for (const [, list] of ELSEWHERE) for (const [n, u] of list) assert.ok(u.startsWith('https://'), n);
+  assert.ok(filterResources('strobist').length); assert.ok(filterResources('', 'Lighting').length > 5); assert.equal(filterResources('zzzz').length, 0);
+});
+test('camera data explanation, practice pairs and sun bearing', () => {
+  assert.equal(explainExif(null).length, 0); assert.deepEqual(explainExif({ shutter: 1 / 1000, aperture: 2, iso: 6400, focal: 85 }).map((r) => r.value), ['1/1000 s', 'f/2', '6400', '85 mm']);
+  assert.equal(pairs([{ tag: 'Street', id: 1 }, { tag: '', id: 2 }, { tag: 'Street', id: 3 }])[0][2].id, 3); assert.equal(pairs([{ tag: 'Night' }]).length, 0);
+  const morning = sunPosition(new Date(Date.UTC(2026, 11, 1, 0, 0)), 1.35, 103.82), evening = sunPosition(new Date(Date.UTC(2026, 11, 1, 10, 0)), 1.35, 103.82);
+  assert.ok(morning.azimuth > 90 && morning.azimuth < 135, String(morning.azimuth)); assert.ok(evening.azimuth > 225 && evening.azimuth < 270, String(evening.azimuth));
+});

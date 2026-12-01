@@ -381,3 +381,15 @@ table.ref th,table.ref td{overflow-wrap:normal;hyphens:manual}table.ref{font-siz
 .myshots figcaption { color: var(--muted); font-size: .85rem; padding-top: .3rem; }
 @media (max-width: 560px) { .aboutme { grid-template-columns: 1fr; } .aboutme img { max-width: 220px; } .myshots { columns: 2 130px; } }
 .contactme .row { margin-bottom: .8rem; }
+
+/* the founder's line, and the newer field tools */
+.motto{margin:18px 0;padding:14px 18px;border-left:5px solid var(--orange);background:var(--card);border-radius:8px;color:var(--ink)}
+.motto p{margin:0;font-family:var(--head);font-size:clamp(1.35rem,5vw,2rem);line-height:1.25}
+.motto footer{margin-top:6px;font-size:.8rem;color:var(--muted)}
+.covertext .motto{background:rgba(0,0,0,.55);color:#fff}.covertext .motto footer{color:#ddd}
+.mottoline{font-style:italic}
+.stage:has(.camhisto){flex-direction:column}.camhisto{height:70px;gap:0;margin-top:8px;min-width:0;overflow:hidden}.camhisto i{background:#eee;min-width:0}
+.wheelbox canvas{display:block;margin:auto;max-width:100%}
+.pair figcaption{color:#eee;font-size:.75rem}
+.sheet.burst button[aria-pressed=true]{outline:3px solid var(--orange)}
+.stage canvas.drag{touch-action:none}
