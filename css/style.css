@@ -361,7 +361,7 @@ nav a{white-space:nowrap}
 .museum li{margin-bottom:8px}.museum img{display:block;width:120px;border-radius:6px;margin-top:4px}
 .academy{padding-left:1.2em;display:grid;gap:10px}.wipe canvas{width:100%;border-radius:8px}.wipe input{width:100%}
 .search input{padding:12px;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}
-.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.areas a{display:block;text-align:center;text-decoration:none;padding:16px 4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-weight:700;overflow:hidden;text-overflow:ellipsis}.areas a[aria-current]{border-color:var(--orange)}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}.areas a{display:block;text-align:center;text-decoration:none;padding:16px 4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-weight:700;overflow-wrap:break-word}.areas a[aria-current]{border-color:var(--orange)}
 .universe{width:100%;max-width:600px;display:block;margin:auto}.universe .spoke{stroke:var(--line)}.universe .link{stroke:var(--orange);fill:none;opacity:.4}.universe text{fill:var(--ink);font-size:15px;font-weight:700}.universe .pc{fill:#111}.universe .hub{fill:var(--panel);stroke:var(--orange);stroke-width:3}.universe .node{cursor:pointer}
 /* reference, records, workspace */
 .scroll{overflow-x:auto;max-width:100%}table.ref{border-collapse:collapse;width:100%;font-size:.92rem}table.ref th,table.ref td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px;overflow-wrap:anywhere}
