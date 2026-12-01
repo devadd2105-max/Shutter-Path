@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS, ASSIGNMENTS, LESSON_LIST } from '../js/content.js';
 import * as S from '../js/store.js';
+import * as A from '../js/accounts.js';
 import { GOALS, START, stops, PICS, SHUTTERS, APERTURES, ISOS, KELVINS, thirdsHit } from '../js/sims.js';
 import { CHECKS, judge, blocked } from '../js/judge.js';
 import { makeSubmission, readSubmission, readFeedback, makeFeedback } from '../js/review.js';
@@ -65,4 +66,19 @@ test('instructor files round trip and reject hostile content', () => {
   const fb = readFeedback(JSON.stringify(makeFeedback(sub, [4, 9, 0, 'x'], 'ok', 'pass', 'T')));
   assert.deepEqual(fb.scores, [4, 4, 1, 1]);
   assert.throws(() => readFeedback('{"kind":"other"}')); assert.throws(() => readSubmission('{"kind":"shutterpath-submission","unit":"__proto__","photos":[]}'));
+});
+test('profiles: sign up, wrong passcode, separate progress, old progress moves over', async () => {
+  const m = {}, store = { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } };
+  store.setItem(A.OLD_KEY, '{"xp":50}');
+  const one = await A.signUp(store, { name: 'Ann', pass: 'secret1' });
+  assert.equal(S.load(store, A.progressKey(one.id)).xp, 50); assert.equal(store.getItem(A.OLD_KEY), null);
+  assert.ok(!JSON.stringify(m).includes('secret1'));
+  await assert.rejects(A.signUp(store, { name: 'ann', pass: 'secret2' }));
+  await assert.rejects(A.signUp(store, { name: 'Bob', pass: '123' }));
+  const two = await A.signUp(store, { name: 'Bob', pass: 'secret2', role: 'instructor' });
+  assert.equal(S.load(store, A.progressKey(two.id)).xp, 0);
+  A.signOut(store); assert.equal(A.currentUser(store), null);
+  await assert.rejects(A.signIn(store, one.id, 'wrong!!')); assert.equal(A.currentUser(store), null);
+  await A.signIn(store, one.id, 'secret1'); assert.equal(A.currentUser(store).name, 'Ann');
+  A.removeProfile(store, one.id); assert.equal(store.getItem(A.progressKey(one.id)), null);
 });

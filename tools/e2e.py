@@ -33,7 +33,10 @@ with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True); pg = ctx.new_page()
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
     U = 'http://localhost:8765/'
-    pg.goto(U); pg.wait_for_selector('.unit'); pg.screenshot(path=f'{OUT}/1-path.png')
+    pg.goto(U); pg.wait_for_selector('.login'); pg.screenshot(path=f'{OUT}/0-login.png')
+    pg.fill('#name', 'Sam'); pg.fill('#pass', '123'); pg.click('[type=submit]'); pg.wait_for_function("document.querySelector('.error').textContent.length > 0")
+    pg.fill('#pass', 'lens-cap-9'); pg.click('[type=submit]'); pg.wait_for_selector('.dash'); pg.screenshot(path=f'{OUT}/0-dash-empty.png', full_page=True)
+    pg.goto(U + '#path'); pg.wait_for_selector('.unit'); pg.screenshot(path=f'{OUT}/1-path.png')
     ids = pg.evaluate("async () => (await import('/js/content.js')).LESSON_LIST.map(l => l.id)")
     kinds, shot = set(), set()
     for lid in ids:
@@ -61,19 +64,29 @@ with sync_playwright() as p:
     with pg.expect_download() as d: pg.click('[data-v="pass"]')
     d.value.save_as(f'{OUT}/fb.json'); pg.screenshot(path=f'{OUT}/5-instructor.png', full_page=True)
     pg.goto(U + '#assign/u1'); pg.set_input_files('#fbfile', f'{OUT}/fb.json'); pg.wait_for_selector('.fbcard'); assert 'Ms Lee: Passed' in pg.inner_text('.fbcard')
-    pg.goto(U + '#me'); pg.wait_for_selector('.badges'); assert pg.query_selector('.grid img')
-    pg.reload(); pg.wait_for_selector('.badges'); assert pg.query_selector('.grid img'), 'progress persists'
-    pg.click('#reset'); pg.click('#reset'); pg.wait_for_selector('.unit'); assert pg.inner_text('#xp') == '0'
+    pg.goto(U + '#gallery'); pg.wait_for_selector('.frame'); pg.click('.frame'); pg.wait_for_selector('dialog[open]'); pg.screenshot(path=f'{OUT}/7-gallery.png'); pg.click('dialog button')
+    pg.reload(); pg.wait_for_selector('.frame'), 'progress persists'
+    pg.goto(U); pg.wait_for_selector('.dash'); pg.screenshot(path=f'{OUT}/8-dash.png', full_page=True)
+    pg.set_viewport_size({'width': 1280, 'height': 850}); pg.screenshot(path=f'{OUT}/9-dash-wide.png', full_page=True); pg.set_viewport_size({'width': 390, 'height': 844})
+    # sign out, wrong passcode, sign back in
+    pg.goto(U + '#me'); pg.click('#out'); pg.wait_for_selector('.login'); pg.screenshot(path=f'{OUT}/0-signin.png', full_page=True)
+    pg.goto(U + '#gallery'); pg.wait_for_selector('.login'); assert not pg.query_selector('.frame'), 'signed out hides data'
+    pg.fill('#pass', 'nope-nope'); pg.click('[type=submit]'); pg.wait_for_function("document.querySelector('.error').textContent.includes('Wrong')")
+    pg.fill('#pass', 'lens-cap-9'); pg.click('[type=submit]'); pg.wait_for_selector('.frame')
+    pg.goto(U + '#me'); pg.wait_for_selector('.badges')
+    pg.click('#reset'); pg.click('#reset'); pg.wait_for_selector('.dash'); assert pg.inner_text('#xp') == '0'
     pg.goto(U + '#me'); pg.wait_for_selector('.badges')
     # fresh learner tests into level 3
     ctx2 = b.new_context(viewport={'width': 1200, 'height': 800}, color_scheme='dark'); q = ctx2.new_page(); q.on('pageerror', lambda e: errors.append(str(e)))
-    q.goto(U + '#test/u3'); q.wait_for_selector('.player')
+    q.goto(U); q.click('#guest'); q.wait_for_selector('.dash'); q.goto(U + '#test/u3'); q.wait_for_selector('.player')
     while q.query_selector('.player'): q.evaluate(SOLVE)
-    assert 'Tested in' in q.inner_text('#view'); q.goto(U); q.wait_for_selector('.unit'); q.screenshot(path=f'{OUT}/6-desktop-dark.png')
+    assert 'Tested in' in q.inner_text('#view'); q.goto(U + '#path'); q.wait_for_selector('.unit'); q.screenshot(path=f'{OUT}/6-desktop-dark.png')
     # narrow phones must not scroll sideways
-    for h in ['', '#lesson/u1l1', '#me', '#instructor']:
+    for h in ['', '#path', '#gallery', '#lesson/u1l1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
+    q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.login'); q2.screenshot(path=f'{OUT}/10-login-wide.png')
+    q2.set_viewport_size({'width': 320, 'height': 640}); assert q2.evaluate('document.documentElement.scrollWidth') <= 320, 'login'
     b.close()
 srv.terminate()
 print('errors', errors); assert not errors; print('E2E OK')

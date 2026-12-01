@@ -5,6 +5,7 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 **Live site:** https://devadd2105-max.github.io/Shutter-Path/ (once GitHub Pages is turned on)
 
 ## What is in it
+- A login screen with separate profiles per device, a dashboard and a photo gallery.
 - 7 levels, 22 lessons: first shots, exposure, composition, light and colour, lenses and gear, genres, advanced craft.
 - Exercises: multiple choice, true or false, matching, ordering, tap-the-frame, picture choice, and a camera simulator.
 - XP, daily goal, streaks, hearts, badges, spaced review of missed questions, and "test in" to skip ahead.
@@ -14,6 +15,7 @@ Learn photography a short lesson at a time, then prove it with real photos. No b
 ## Limits
 - Automatic checks are rules, not an AI judge. They cannot judge story, expression or originality.
 - Camera data is often missing (screenshots, messaging apps). Missing data never fails a task.
+- Logins are local profiles, not online accounts. The passcode is stored as a salted PBKDF2 hash, but the progress data is not encrypted.
 - Progress lives in one browser. Clearing site data erases it.
 - Instructor mode has no classes or logins. Files are not signed, so they are not proof of a grade.
 - Photos of real cameras have not been tested yet.

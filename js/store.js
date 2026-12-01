@@ -34,7 +34,7 @@ export function unitOpen(s, units, i) { return i === 0 || !!s.skipped[units[i].i
 export function lessonOpen(s, units, i, j) { return unitOpen(s, units, i) && (j === 0 || !!s.done[units[i].lessons[j - 1].id] || !!s.done[units[i].lessons[j].id]); }
 export const workOpen = (s, u) => u.lessons.every((l) => s.done[l.id]);
 
-export function load(storage) {
-  try { return { ...fresh(), ...JSON.parse(storage.getItem(KEY) || '{}') }; } catch { return fresh(); }
+export function load(storage, key = KEY) {
+  try { return { ...fresh(), ...JSON.parse(storage.getItem(key) || '{}') }; } catch { return fresh(); }
 }
-export function save(storage, s) { try { storage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
+export function save(storage, s, key = KEY) { try { storage.setItem(key, JSON.stringify(s)); return true; } catch { return false; } }

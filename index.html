@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shutterpath: learn photography a lesson at a time</title>
 <meta name="description" content="Short photography lessons, camera simulators and real photo assignments.">
-<meta name="theme-color" content="#15171c">
+<meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Shutterpath</span></a>
+  <a class="brand" href="#"><img src="assets/icon.svg" alt="" width="30" height="30"><span>Shutterpath</span></a>
+  <nav aria-label="Main">
+    <a data-nav="" href="#">Home</a><a data-nav="path" href="#path">Learn</a><a data-nav="gallery" href="#gallery">Gallery</a><a data-nav="instructor" href="#instructor" hidden>Review</a>
+  </nav>
   <div class="stats">
     <span title="Day streak">🔥 <b id="streak">0</b></span><span title="Experience points">⚡ <b id="xp">0</b></span><span title="Hearts">♥ <b id="hearts">5</b></span>
-    <a href="#me" class="me">You</a>
+    <a href="#me" id="avatar" data-nav="me" class="avatar" aria-label="Your profile">?</a>
   </div>
-  <div id="goal" class="goal"><i></i></div>
 </header>
 <main id="view" aria-live="off"></main>
 <div id="toast" role="status"></div>
