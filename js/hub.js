@@ -6,11 +6,14 @@ import { GAMES } from './games.js';
 import { CREATE } from './create.js';
 import { EDITING_TOOLS } from './edit.js';
 import { WORK, universe, buildIndex, search } from './work.js';
+import { HQ } from './hq.js';
 import { SIMS } from './simulators.js';
 import { BUSINESS, EDIT_RECORDS } from './records.js';
 import { SPACE, pageExtras } from './space.js';
 import { SHELVES } from './almanac.js';
 import { ONLINE } from './online.js';
+import { skillOfLesson } from './engine.js';
+import { MISSIONS } from './bank.js';
 import { $, esc } from './util.js';
 
 const link = (name, blurb, href, colour = '#9a9a9a') => ({ name, blurb, href, colour });
@@ -23,7 +26,7 @@ export const PAGES = {
   create: { title: 'Create', lead: 'Things to shoot, plan, sequence and show.', groups: [['Create', CREATE]] },
   edit: { title: 'Edit', lead: 'Learn what each adjustment does, then apply it in your own editor.', groups: [['Editing apps', EDITING_TOOLS], ['Editing labs', EDIT_LABS], ['Your editing records', EDIT_RECORDS]] },
   know: { title: 'Reference', lead: 'Shelves, exam, debates and sources.', groups: [['Shelves', SHELVES], ['Live look-ups', ONLINE]] },
-  space: { title: 'My workspace', lead: 'Your saved pages, notes and settings.', groups: [['Workspace', SPACE]] },
+  space: { title: 'My workspace', lead: 'Your saved pages, notes and settings.', groups: [['Headquarters', HQ], ['Workspace', SPACE]] },
   work: { title: 'Work', lead: 'The business side of photography.', groups: [['Business records', BUSINESS], ['Learn the trade', WORK]] },
 };
 const AREAS = [
@@ -34,7 +37,7 @@ const AREAS = [
   ['equipment', 'Equipment Centre', () => [link('My kit', 'Cameras, lenses and extras.', 'you', '#d25555'), link('Studio calculators', 'Depth of field and equivalent lenses.', 'studio/calculators', '#e2733b'), ...tools('create', pick(CREATE, ['maintenance'])), ...tools('work', [...pick(WORK, ['budget']), ...pick(BUSINESS, ['rentals'])]), ...tools('explore', pick(GAMES, ['lensid'])), ...tools('know', pick(SHELVES, ['cameras']))]],
   ['professional', 'Professional Hub', () => [...tools('work', BUSINESS), ...tools('work', WORK), ...tools('explore', pick(GAMES, ['decisions']))]],
   ['world', 'Photography World', () => [...tools('know', ONLINE), ...tools('explore', pick(GAMES, ['battle', 'contact', 'moment'])), link('Studio challenges', 'Settings puzzles.', 'studio/challenges', '#5f9e7a'), link('Streak and badges', 'Compete with your own record.', 'streak', '#8b90d6'), link('Instructor review', 'Swap submission and feedback files.', 'me', '#d25555'), link('The founder', 'Who made this and why.', 'founder', '#c9953f')]],
-  ['workspace', 'My Workspace', () => [...tools('space', SPACE), ...tools('create', pick(CREATE, ['projects', 'portfolio', 'museum', 'calendar', 'places'])), link('Gallery', 'Your assignment photos.', 'gallery', '#4f93c4'), link('Journal', 'Notes after each shoot.', 'studio/journal', '#e2733b'), link('Profile', 'Kit, interests and goals.', 'you', '#c9953f'), link('Privacy and data', 'See, download or delete it.', 'you/privacy', '#8b90d6')]],
+  ['workspace', 'My Workspace', () => [...tools('space', HQ), ...tools('space', SPACE), ...tools('create', pick(CREATE, ['projects', 'portfolio', 'museum', 'calendar', 'places'])), link('Gallery', 'Your assignment photos.', 'gallery', '#4f93c4'), link('Journal', 'Notes after each shoot.', 'studio/journal', '#e2733b'), link('Profile', 'Kit, interests and goals.', 'you', '#c9953f'), link('Privacy and data', 'See, download or delete it.', 'you/privacy', '#8b90d6')]],
 ];
 const NOTES = {
   intelligence: 'There is no AI model here. Analysis measures pixels and camera data; the coach follows written rules.',
@@ -45,16 +48,19 @@ const card = (x) => `<a class="hubcard" href="#${x.href}" style="--g:${x.colour}
 const header = (kicker, title, lead) => `<header class="pagehead"><p class="kicker">${kicker}</p><h1>${title}</h1><p class="lead">${lead}</p></header>`;
 const allTools = () => Object.entries(PAGES).flatMap(([base, p]) => p.groups.flatMap(([, list]) => tools(base, list)));
 
-export function menuView(root, { area }) {
+export function menuView(root, { area, state = {} }) {
   root.innerHTML = `${header('Everything', 'The Photography Institute', 'Eight departments. Every stage of photography.')}
-    <label class="field search">Search lessons, tools, terms and missions<input type="search" id="q" autocomplete="off"></label><div class="hubgrid results" aria-live="polite"></div>
+    <label class="field search">Search lessons, tools, terms and missions<input type="search" id="q" autocomplete="off"></label><div class="chips kinds" role="group" aria-label="Filter results">${['All', 'Lesson', 'Tool', 'Glossary', 'Guide', 'Mission', 'Project', 'Note'].map((k, i) => `<button type="button" class="pill ${i ? '' : 'on'}" data-kind="${k}" aria-pressed="${!i}"><span>${k}</span></button>`).join('')}</div><div class="hubgrid results" aria-live="polite"></div>
     <nav class="areas">${AREAS.map(([id, name]) => `<a href="#menu/${id}" ${area === id ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
     <div class="menubody">${AREAS.filter(([id]) => !area || id === area).map(([id, name, list]) => `<section class="block"><div class="blockhead"><h2>${name}</h2></div><div class="hubgrid">${list().map(card).join('')}</div>${NOTES[id] ? `<p class="muted">${NOTES[id]}</p>` : ''}</section>`).join('')}</div>`;
-  const index = buildIndex(allTools());
-  $('#q', root).oninput = (e) => {
-    const found = search(index, e.target.value);
-    $('.results', root).innerHTML = found.map((f) => `<a class="hubcard" href="#${f.href}" style="--g:var(--orange)"><p class="kicker">${f.kind}</p><h3>${esc(f.title)}</h3></a>`).join('') || (e.target.value.trim() ? '<p class="muted">Nothing found.</p>' : '');
+  const index = [...buildIndex(allTools()), ...Object.entries(state.notes || {}).filter(([h]) => /^[a-z]+(\/[a-z0-9]+){0,2}$/i.test(h)).map(([href, n]) => ({ kind: 'Note', title: n.title, href, text: `${n.title} ${n.text} note`.toLowerCase() }))];
+  let kind = 'All';
+  const run = () => {
+    const term = $('#q', root).value, found = search(index, term, kind);
+    $('.results', root).innerHTML = found.map((f) => `<a class="hubcard" href="#${f.href}" style="--g:var(--orange)"><p class="kicker">${f.kind}</p><h3>${esc(f.title)}</h3></a>`).join('') || (term.trim() ? '<p class="muted">Nothing found.</p>' : '');
   };
+  $('#q', root).oninput = run;
+  $('.kinds', root).onclick = (e) => { const b = e.target.closest('[data-kind]'); if (!b) return; kind = b.dataset.kind; root.querySelectorAll('[data-kind]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); run(); };
 }
 
 export function hubView(root, { base, id, state, persist }) {
@@ -64,7 +70,9 @@ export function hubView(root, { base, id, state, persist }) {
     return;
   }
   const lessons = (item.lessons || []).map((lid) => LESSON_LIST.find((l) => l.id === lid)).filter(Boolean);
-  root.innerHTML = `<p><a class="more" href="#${base}">All of ${page.title}</a></p>${header(page.title, item.name, item.blurb)}<div class="hubbody"></div>
+  const skill = ['explore', 'edit'].includes(base) && lessons[0] ? skillOfLesson(lessons[0].id) : null, missions = skill ? MISSIONS.filter((m) => m.skill === skill).slice(0, 3) : [];
+  root.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a href="#menu">All</a> / <a href="#${base}">${page.title}</a> / <span>${item.name}</span></nav>${header(page.title, item.name, item.blurb)}<div class="hubbody"></div>
+    ${missions.length ? `<section class="block"><div class="blockhead"><h2>Try it for real</h2></div><div class="chips">${missions.map((m) => `<a class="pill" href="#create/missions"><span>${esc(m.name)}</span></a>`).join('')}</div></section>` : ''}
     ${lessons.length ? `<section class="block"><div class="blockhead"><h2>Learn the idea behind it</h2></div><div class="chips">${lessons.map((l) => `<a class="pill" href="#lesson/${l.id}"><span>${esc(l.title)}${state.done[l.id] ? ' ✓' : ''}</span></a>`).join('')}</div></section>` : ''}`;
   item.render($('.hubbody', root), { state, persist });
   if (base !== 'space') pageExtras(root, { state, persist }, `${base}/${id}`, item.name);

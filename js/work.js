@@ -39,9 +39,9 @@ const templates = (box) => {
 };
 
 /* ------------------------------------------------------------ search */
-export function search(index, q) {
+export function search(index, q, kind = 'All') {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  return !words.length ? [] : index.filter((i) => words.every((w) => i.text.includes(w))).slice(0, 40);
+  return !words.length ? [] : index.filter((i) => (kind === 'All' || i.kind === kind) && words.every((w) => i.text.includes(w))).slice(0, 40);
 }
 export function buildIndex(extra = []) {
   const item = (kind, title, href, more = '') => ({ kind, title, href, text: `${title} ${more} ${kind}`.toLowerCase() });

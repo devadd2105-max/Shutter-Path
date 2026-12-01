@@ -18,7 +18,7 @@ function recordTool(key, { fields, lead, total }) {
         list(state, key).push(r); persist(); draw();
       };
     };
-    box.onclick = (e) => { const d = e.target.dataset.del; if (d !== undefined) { list(state, key).splice(+d, 1); persist(); draw(); } };
+    box.onclick = (e) => { const d = e.target.dataset.del; if (d !== undefined && confirm('Remove this entry? This cannot be undone.')) { list(state, key).splice(+d, 1); persist(); draw(); } };
     box.onchange = (e) => { const d = e.target.dataset.done; if (d !== undefined) { list(state, key)[+d].done = e.target.checked; persist(); } };
     draw();
   };

@@ -23,6 +23,7 @@ import { invoiceTotal, invoicePage, ledger } from '../js/records.js';
 import { remember, toggleMark } from '../js/space.js';
 import { examBank } from '../js/almanac.js';
 import { FREE, forecastRows } from '../js/online.js';
+import { dueSoon, loopSteps, readBackup, summary, monthly, TEMPLATES } from '../js/hq.js';
 import { fresh } from '../js/store.js';
 import { measure, advise, recurring, evolution } from '../js/measure.js';
 import { analyse, paletteMatch, notes, adjust, NEUTRAL, cropRect, ROUNDS } from '../js/lab.js';
@@ -369,4 +370,20 @@ test('invoices, ledger, bookmarks, exam and licence filter', () => {
   for (const no of ['Fair use', 'CC BY-NC 4.0', 'CC BY-ND 2.0', '']) assert.ok(!FREE.test(no), no);
   const rows = forecastRows({ daily: { time: ['d'], sunrise: ['2026-12-02T06:48'], sunset: ['2026-12-02T18:50'], precipitation_probability_max: [1], wind_speed_10m_max: [2] }, hourly: { time: ['2026-12-02T18:00'], cloud_cover: [40] } });
   assert.equal(rows[0].cloud, 40); assert.equal(rows[0].sunset, '18:50');
+});
+
+test('headquarters: deadlines, learning loop, monthly report and project summary', () => {
+  const s = fresh(), now = new Date(2026, 11, 1, 12).getTime();
+  s.shoots = [{ title: 'Match', date: '2026-12-05' }, { title: 'Later', date: '2027-03-01' }]; s.records = { rentals: [{ item: 'Lens', due: '2026-11-30' }] };
+  const due = dueSoon(s, now); assert.deepEqual(due.map((d) => d.text), ['Return: Lens', 'Shoot: Match']); assert.ok(due[0].late);
+  s.shots = [{ date: '2026-12-01', tips: [{ id: 'slow', skill: 'motion', text: 'Slow shutter.' }], scores: {} }];
+  const l = loopSteps(s); assert.equal(l.skill.id, 'motion'); assert.equal(l.steps.length, 7); assert.ok(l.steps[0][2]); assert.match(l.why, /Slow shutter/);
+  assert.equal(monthly(s, '2026-12').photos, 1);
+  for (const t of Object.values(TEMPLATES)) assert.ok(E.skillById(t.skill) && t.steps.length > 4);
+  assert.match(summary({ name: 'n', type: 'Sports', goal: '', deadline: '', place: '', shots: '', notes: '', steps: ['a'], done: [0], kit: ['k'] }), /\[x\] a/);
+});
+test('backups are checked and cannot smuggle markup or prototype changes', () => {
+  assert.throws(() => readBackup('{"app":"other","state":{}}')); assert.throws(() => readBackup('nonsense')); assert.throws(() => readBackup('{"app":"shutterpath","state":[]}'));
+  const s = readBackup('{"app":"shutterpath","state":{"name":"<img src=x onerror=\\"a\\">","__proto__":{"bad":1},"done":{}}}');
+  assert.ok(!/[<>"]/.test(s.name)); assert.equal({}.bad, undefined); assert.ok(!Object.hasOwn(s, '__proto__'));
 });

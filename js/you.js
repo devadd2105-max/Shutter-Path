@@ -48,7 +48,7 @@ function profileForm(box, { state, persist, toast }) {
     persist(); toast('Profile saved. Your path, challenges and tips have updated.');
   };
 }
-const MINE = ['notes', 'bookmarks', 'recent', 'records', 'shoots', 'places', 'mood', 'edits', 'maintenance', 'story', 'projects', 'journal', 'debate', 'exam', 'academy'];
+const MINE = ['notes', 'bookmarks', 'recent', 'records', 'shoots', 'places', 'mood', 'edits', 'maintenance', 'story', 'projects', 'journal', 'debate', 'exam', 'academy', 'plans', 'goalText', 'hidden', 'disputed'];
 function privacy(box, { state, persist, toast }) {
   box.innerHTML = `<label class="tick"><input type="checkbox" data-track ${E.tracking(state) ? 'checked' : ''}> Use my quiz and game answers to personalise (turning this off stops new records)</label>
     <p class="muted">Everything stays in this browser. Photos you analyse are never uploaded; only a small copy without camera or location data is kept, if you ask. Location is never read.</p>
@@ -87,8 +87,14 @@ function coachView(box, { state, persist }) {
     e.preventDefault(); const q = e.target.q.value.trim(); if (!q) return;
     const a = E.coach(state, q);
     if (a.understood && E.tracking(state)) { state.asked = [...(state.asked || []), a.skill].slice(-30); persist(); }
-    $('.answer', box).innerHTML = !a.understood ? `<p class="panel">${a.text}</p>` : `<div class="panel"><h2 class="label">${a.name}</h2><p class="big-text">${esc(a.text)}</p><p>${esc(a.gear)}</p>${a.settings ? settingsHtml(a.settings) : ''}${a.memory ? `<p class="muted">${a.memory}</p>` : ''}<div class="row"><a class="btn" href="#${a.exercise}">Practise it</a><a class="btn" href="#lesson/${a.lesson}">Open the lesson</a></div></div>`;
+    $('.answer', box).innerHTML = !a.understood ? `<p class="panel">${a.text}</p>` : `<div class="panel"><h2 class="label">${a.name}</h2><p class="big-text">${esc(a.text)}</p><p>${esc(a.gear)}</p>${a.settings ? settingsHtml(a.settings) : ''}${a.memory ? `<p class="muted">${a.memory}</p>` : ''}${evidence(state, a.skill)}<div class="row"><a class="btn" href="#${a.exercise}">Practise it</a><a class="btn" href="#lesson/${a.lesson}">Open the lesson</a></div></div>`;
   };
+}
+function evidence(state, skill) {
+  const shots = (state.shots || []).filter((s) => s.tips.some((t) => t.skill === skill));
+  if (!shots.length) return '';
+  const last = shots.at(-1);
+  return `<p><b>From your photographs:</b> ${shots.length} of ${state.shots.length} showed this. Latest (${esc(last.date)}): ${esc(last.tips.find((t) => t.skill === skill).text)}${last.exif ? ` Settings: ${esc(settingsLine(last.exif))}.` : ''}</p>`;
 }
 const settingsHtml = (r) => `<dl class="stats"><div><dt>Aperture</dt><dd>${r.aperture}</dd></div><div><dt>Shutter</dt><dd>${r.shutter}</dd></div><div><dt>ISO</dt><dd>${r.iso}</dd></div><div><dt>Focus</dt><dd>${r.focus}</dd></div></dl><p>${r.tip}</p>${r.notes.map((n) => `<p class="muted">${n}</p>`).join('')}<p class="muted small">${r.why}</p>`;
 function assistant(box, { state }) {
@@ -123,8 +129,9 @@ function analyseView(box, ctx) {
       const exif = parseExif(await file.slice(0, 262144).arrayBuffer()), bitmap = await createImageBitmap(file);
       const c = shrink(bitmap, 480), r = advise(measure(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height), exif), thumb = shrink(bitmap, 320).toDataURL('image/jpeg', 0.7);
       $('.error', box).textContent = '';
+      r.tips = r.tips.filter((t) => !state.disputed?.includes(t.id));
       $('.result', box).innerHTML = `<div class="labgrid"><figure class="stage"><img src="${thumb}" alt="Your photo"></figure><section class="panel"><h2 class="label">Measured</h2><dl class="stats">${Object.entries(r.scores).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}/100</dd></div>`).join('')}</dl></section></div>
-        ${section('Try this next time', r.tips.length ? `<ul class="plain">${r.tips.map((t) => `<li><small>${t.text}</small> <a class="more" href="#${E.skillById(t.skill).tools[0]}">Practise</a></li>`).join('')}</ul>` : '<p>No technical problems stood out. Now ask: what is this photo about, and does every part of the frame help?</p>')}
+        ${section('Try this next time', r.tips.length ? `<ul class="plain">${r.tips.map((t) => `<li><small>${t.text}</small> <a class="more" href="#${E.skillById(t.skill).tools[0]}">Practise</a> <button type="button" class="btn small" data-dispute="${t.id}">I meant to do this</button></li>`).join('')}</ul>` : '<p>No technical problems stood out. Now ask: what is this photo about, and does every part of the frame help?</p>')}
         <p class="muted">${exif ? `Camera data: ${esc(settingsLine(exif))}` : 'No camera data found in this file.'}</p>`;
       if ($('[data-keep]', box).checked) {
         state.shots = [...(state.shots || []), { id: String(Date.now()), date: dayKey(Date.now()), thumb, scores: r.scores, tips: r.tips, exif: exif ? { focal: exif.focal || null, aperture: exif.aperture || null, shutter: exif.shutter || null, iso: exif.iso || null } : null }].slice(-40);
@@ -133,6 +140,12 @@ function analyseView(box, ctx) {
       }
     } catch (err) { console.error(err); $('.error', box).textContent = 'That file could not be opened. Try a JPEG or PNG.'; }
     input.value = '';
+  };
+  $('.result', box).onclick = (e) => {
+    const b = e.target.closest('[data-dispute]'); if (!b) return;
+    state.disputed = [...new Set([...(state.disputed || []), b.dataset.dispute])];
+    const last = state.shots?.at(-1); if (last) last.tips = last.tips.filter((t) => t.id !== b.dataset.dispute);
+    persist(); b.closest('li').innerHTML = '<small>Noted as a creative choice. It will not be raised again.</small>'; history();
   };
   history();
 }

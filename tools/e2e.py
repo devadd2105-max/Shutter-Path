@@ -161,9 +161,9 @@ with sync_playwright() as p:
     total = 0
     for base in ['explore', 'create', 'edit', 'work', 'know', 'space']:
         pg.goto(U + '#' + base); pg.wait_for_selector('.hubcard')
-        ids = [h.split('/')[1] for h in pg.eval_on_selector_all('#view .hubcard', "(n) => n.map((a) => a.getAttribute('href'))")]
+        cards = [h.split('/')[1] for h in pg.eval_on_selector_all('#view .hubcard', "(n) => n.map((a) => a.getAttribute('href'))")]
         pg.screenshot(path=f'{OUT}/x-{base}.png', full_page=True)
-        for xid in ids:
+        for xid in cards:
             pg.goto(f'{U}#{base}/{xid}'); pg.wait_for_selector('.hubbody > *', state='attached')
             if pg.query_selector('.hubbody [data-sample]'): pg.click('.hubbody [data-sample]')
             for r in pg.query_selector_all('.hubbody input[type=range]')[:3]:
@@ -193,6 +193,13 @@ with sync_playwright() as p:
     pg.goto(U + '#space/access'); pg.select_option('[data-a=size]', '100'); pg.uncheck('[data-a=contrast]')
     pg.goto(U + '#explore/tracking'); pg.click('[data-start]'); time.sleep(8.6); assert 'On target' in pg.inner_text('.hubbody')
     pg.goto(U + '#menu'); pg.screenshot(path=f'{OUT}/x-institute.png', full_page=True)
+    pg.goto(U + '#space/projects'); pg.fill('[name=name]', 'Club match'); pg.select_option('[name=type]', 'Sports'); pg.click('text=Create project'); pg.check('[data-step="0"]'); assert '1/7' in pg.inner_text('.hubbody summary')
+    pg.goto(U + '#space/hq'); assert 'Club match' in pg.inner_text('.hubbody'); pg.screenshot(path=f'{OUT}/x-hq.png', full_page=True)
+    pg.goto(U + '#space/loop'); assert pg.locator('.hubbody .route li').count() == 7
+    pg.goto(U + '#space/backup')
+    with pg.expect_download() as dl: pg.click('[data-save]')
+    saved = f'{OUT}/backup.json'; dl.value.save_as(saved); pg.once('dialog', lambda d: d.accept()); pg.set_input_files('.hubbody input[type=file]', saved); pg.wait_for_function("location.hash === '#space/hq'"); assert 'Club match' in pg.inner_text('.hubbody')
+    pg.goto(U + '#'); assert pg.query_selector('.hqstrip')
 
     # play a few
     pg.goto(U + '#explore/decisions'); pg.click('[data-id=cricket]')

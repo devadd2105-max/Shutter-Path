@@ -11,6 +11,7 @@ import { hubView, menuView, universeView } from './hub.js';
 import { youView, analyseHub } from './you.js';
 import * as E from './engine.js';
 import { applyAccess } from './space.js';
+import { dueSoon } from './hq.js';
 import { dailyView, streakView, inboxView } from './extras.js';
 import { notices, unread } from './notify.js';
 import { $, h, esc, shuffle, download } from './util.js';
@@ -186,7 +187,11 @@ function route() {
   applyAccess(state);
   const sub = location.hash.slice(1).split('/')[2];
   const onPrefs = (p) => { state.prefs = p; persist(); toast('Your plan is saved.'); route(); };
-  const today = () => todayView(view, { state, user, due: dueCount(), onPrefs, persist });
+  const today = () => {
+    todayView(view, { state, user, due: dueCount(), onPrefs, persist });
+    const soon = dueSoon(state).slice(0, 3), last = (state.recent || []).find((r) => r.href !== 'space/hq' && /^[a-z]+(\/[a-z0-9]+){0,2}$/i.test(r.href));
+    view.append(h(`<section class="block hqstrip"><div class="blockhead"><h2>Photographer HQ</h2><a class="more" href="#space/hq">Open</a></div><div class="row">${last ? `<a class="btn" href="#${last.href}">Continue: ${esc(last.title)}</a>` : ''}<a class="btn" href="#space/loop">Learning loop</a><a class="btn" href="#analyse/photo">Analyse a photo</a></div>${soon.length ? `<ul>${soon.map((d) => `<li>${esc(d.date)} · ${esc(d.text)}</li>`).join('')}</ul>` : ''}</section>`));
+  };
   ({
     lesson: () => runLesson(arg), review: runReview, assign: () => assignment(arg), instructor,
     path: () => journeyView(view, { state, focus: arg }), studio: () => studioView(view, { tab: arg, arg: sub, state, persist }),
@@ -196,7 +201,7 @@ function route() {
     explore: () => hubView(view, { base: 'explore', id: arg, state, persist }), create: () => hubView(view, { base: 'create', id: arg, state, persist }),
     edit: () => hubView(view, { base: 'edit', id: arg, state, persist }), work: () => hubView(view, { base: 'work', id: arg, state, persist }),
     know: () => hubView(view, { base: 'know', id: arg, state, persist }), space: () => hubView(view, { base: 'space', id: arg, state, persist }),
-    menu: () => menuView(view, { area: arg }), universe: () => universeView(view, { state }),
+    menu: () => menuView(view, { area: arg, state }), universe: () => universeView(view, { state }),
     daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
     streak: () => streakView(view, { state }),
     inbox: () => { const draw = () => { inboxView(view, { state, due: dueCount(), persist, framed, toast, refresh: () => { draw(); header(); } }); }; draw(); },
