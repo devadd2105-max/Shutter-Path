@@ -627,3 +627,35 @@ test('no two questions share the same wording, so each can be identified', () =>
   const seen = new Map();
   for (const l of LESSON_LIST) for (const e of l.ex) { if (e.t === 'info') continue; assert.ok(!seen.has(e.q), `"${e.q}" is in ${seen.get(e.q)} and ${l.id}`); seen.set(e.q, l.id); }
 });
+
+/* ---- anonymous usage counts ---- */
+import * as USAGE from '../js/usage.js';
+test('usage snapshot sends only five clamped counts and no personal data', () => {
+  const state = { done: { u1l1: true, u1l2: true }, cur: { tests: { m1: { passed: true }, m2: { passed: false } }, practical: { m1: { ok: 1 } }, reflect: { m1: 'my private words' } }, prefs: { name: 'Alice' }, notes: 'secret' };
+  const s = USAGE.snapshot(state);
+  assert.deepEqual(Object.keys(s).sort(), ['p_lessons', 'p_modules', 'p_reflections', 'p_tasks']);
+  assert.deepEqual(s, { p_lessons: 2, p_modules: 1, p_tasks: 1, p_reflections: 1 });
+  assert.ok(!JSON.stringify(s).includes('Alice') && !JSON.stringify(s).includes('secret') && !JSON.stringify(s).includes('private'));
+  assert.deepEqual(USAGE.snapshot({}), { p_lessons: 0, p_modules: 0, p_tasks: 0, p_reflections: 0 });
+});
+test('usage is off until chosen, and nothing is sent when off', () => {
+  const state = { done: { u1l1: true } }, sent = [];
+  assert.ok(USAGE.undecided(state)); assert.equal(USAGE.report(state, { send: (a) => sent.push(a) }), false);
+  USAGE.choose(state, false); assert.equal(USAGE.report(state, { send: (a) => sent.push(a) }), false); assert.equal(sent.length, 0);
+  USAGE.choose(state, true); assert.ok(state.usage.id);
+});
+test('usage reports at most once a day unless the counts change, and forgets the id when turned off', () => {
+  const state = { done: { u1l1: true } }, sent = [], send = (a) => sent.push(a), t = Date.UTC(2026, 11, 2, 5);
+  USAGE.choose(state, true);
+  assert.equal(USAGE.report(state, { now: t, send }), true);
+  assert.equal(USAGE.report(state, { now: t + 3600e3, send }), false);
+  state.done.u1l2 = true; assert.equal(USAGE.report(state, { now: t + 7200e3, send }), true);
+  assert.equal(USAGE.report(state, { now: t + 86400e3, send }), true);
+  assert.deepEqual(Object.keys(sent[0]).sort(), ['p_device', 'p_lessons', 'p_modules', 'p_reflections', 'p_tasks']);
+  USAGE.choose(state, false); assert.ok(!state.usage.id);
+});
+test('usage summary page renders totals and handles an empty database', () => {
+  const html = USAGE.summaryHtml({ total: 3, today: 1, week: 2, month: 3, new_week: 2, returning: 1, started: 2, avg_lessons: 4.5, lessons_total: 14, modules_total: 1, tasks_total: 2, reflections_total: 1, by_lessons: { '0': 1, '1-5': 2 }, by_modules: { '0': 2, '1': 1 }, new_by_day: {} });
+  assert.ok(html.includes('Devices counted') && html.includes('4.5') && html.includes('only people who said yes'));
+  assert.ok(USAGE.summaryHtml({ total: 0, avg_lessons: 0 }).includes('Devices counted'));
+});

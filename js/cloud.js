@@ -39,6 +39,9 @@ async function token() {
   }
   return s;
 }
+/** Calls a database function as the signed-in person. Used by the owner's usage page. */
+export async function rpc(fn, args) { const s = await token(); return call(`/rest/v1/rpc/${fn}`, { method: 'POST', token: s.access, body: args }); }
+export const signedIn = () => !!session();
 const here = () => encodeURIComponent(location.origin + location.pathname);
 export const signUp = (email, password) => call(`/auth/v1/signup?redirect_to=${here()}`, { method: 'POST', body: { email, password } });
 export const recover = (email) => call(`/auth/v1/recover?redirect_to=${here()}`, { method: 'POST', body: { email } });

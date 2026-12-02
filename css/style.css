@@ -560,3 +560,9 @@ fieldset.shut>*:not(legend){display:none!important}fieldset.shut{padding-bottom:
 .row.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
 .deck>details.more{grid-column:1/-1;border:var(--bw) solid var(--hard);box-shadow:var(--sh);background:var(--card);padding:12px 14px}
 .deck .deckin{margin:6px 0 0}
+/* usage page */
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:6px}.bars li{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center}
+.bars i{display:block;height:14px;background:linear-gradient(var(--blue,#2f6fed),var(--blue,#2f6fed)) 0/var(--w) 100% no-repeat,var(--panel);border:2px solid var(--hard)}
+.bars b{text-align:right}
+.daybars{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;align-items:end;height:90px}.daybars i{display:block;height:max(var(--h),3%);background:var(--yellow);border:2px solid var(--hard)}
+.consent{margin:12px 0}

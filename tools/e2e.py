@@ -253,6 +253,16 @@ with sync_playwright() as p:
     with pg.expect_download() as dl: pg.click('[data-export]')
     assert dl.value.suggested_filename == 'portfolio.html'
     pg.goto(U + '#you/privacy'); pg.wait_for_selector('pre.data', state='attached'); assert 'R6 II' in pg.text_content('pre.data')
+    # anonymous usage counts: off until chosen, nothing sent when off, stats page needs sign-in
+    sent = []
+    pg.route('**/rpc/report_usage', lambda route: (sent.append(route.request.post_data), route.fulfill(status=204, body='')))
+    assert not pg.is_checked('[data-usage]'), 'usage sharing starts off'
+    pg.goto(U); pg.wait_for_selector('.consent'); assert sent == []
+    pg.click('.consent [data-no]'); pg.wait_for_selector('.consent', state='detached'); pg.goto(U); pg.wait_for_selector('.feature'); assert pg.locator('.consent').count() == 0 and sent == [], 'declined: nothing sent'
+    pg.goto(U + '#you/privacy'); pg.check('[data-usage]'); pg.wait_for_timeout(400)
+    assert len(sent) == 1, 'one report after opting in'
+    body = __import__('json').loads(sent[0]); assert sorted(body) == ['p_device', 'p_lessons', 'p_modules', 'p_reflections', 'p_tasks'], body
+    pg.goto(U + '#stats'); pg.wait_for_selector('text=Sign in with your cloud account')
     pg.goto(U + '#quiz'); pg.wait_for_selector('#view .btn'); pg.screenshot(path=f'{OUT}/y-quiz.png')
     pg.goto(U + '#'); pg.wait_for_selector('.hubcard'); pg.screenshot(path=f'{OUT}/y-today.png', full_page=True)
     # sign out, wrong passcode, sign back in

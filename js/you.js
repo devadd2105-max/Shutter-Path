@@ -1,5 +1,6 @@
 // The learner's own pages: profile and privacy, path and skills, coach, settings assistant and photo analysis.
 import * as E from './engine.js';
+import * as U from './usage.js';
 import { measure, advise, recurring, evolution, explainExif } from './measure.js';
 import { parseExif } from './focal/exif.js';
 import { addXp, dayKey } from './store.js';
@@ -58,12 +59,14 @@ function profileForm(box, { state, persist, toast }) {
 const MINE = ['notes', 'bookmarks', 'recent', 'records', 'shoots', 'places', 'mood', 'edits', 'maintenance', 'story', 'projects', 'journal', 'debate', 'exam', 'academy', 'plans', 'goalText', 'hidden', 'disputed', 'course', 'cards'];
 function privacy(box, { state, persist, toast }) {
   box.innerHTML = `<label class="tick"><input type="checkbox" data-track ${E.tracking(state) ? 'checked' : ''}> Use my quiz and game answers to personalise (turning this off stops new records)</label>
+    <label class="tick"><input type="checkbox" data-usage ${U.isOn(state) ? 'checked' : ''}> Share anonymous usage counts (lessons and modules finished, days used; no name, email, answers or photos)</label>
     <p class="muted">Your data stays in this browser unless you use cloud save. Photos are analysed on this device; if you ask, a small copy without location data is kept, and cloud save includes it. Location is never read.</p>
     <details><summary>See the data used to personalise</summary><pre class="data"></pre></details>
     <p class="muted">The reference search and weather tools contact outside services only when you press their buttons.</p>
     <div class="row"><button type="button" class="btn" data-dl>Download my data</button><button type="button" class="btn" data-mine>Delete my notes and records</button><button type="button" class="btn" data-reset>Reset recommendations</button><button type="button" class="btn" data-shots>Delete analysed photos</button></div>`;
   const data = () => JSON.stringify({ profile: E.profile(state), stats: state.stats || {}, asked: state.asked || [], challenges: state.challenges || {}, ...Object.fromEntries(MINE.filter((k) => state[k]).map((k) => [k, k === 'mood' ? `${state[k].length} pictures` : state[k]])), photos: (state.shots || []).map(({ thumb, ...s }) => s) }, null, 1);
   const show = () => { $('.data', box).textContent = data(); }; show();
+  $('[data-usage]', box).onchange = (e) => { U.choose(state, e.target.checked); U.report(state); persist(); };
   $('[data-track]', box).onchange = (e) => { state.track = e.target.checked; persist(); };
   $('[data-dl]', box).onclick = () => download('shutterpath-my-data.json', data());
   $('[data-reset]', box).onclick = () => { if (confirm('Forget quiz and game results, coach questions and challenge history? Lessons you finished stay.')) { E.resetRecommendations(state); persist(); show(); toast('Recommendations reset.'); } };

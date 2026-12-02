@@ -15,6 +15,7 @@ import * as E from './engine.js';
 import { applyAccess } from './space.js';
 import { dueSoon } from './hq.js';
 import * as C from './cloud.js';
+import * as U from './usage.js';
 import { dailyView, streakView, inboxView } from './extras.js';
 import { notices, unread } from './notify.js';
 import { $, h, esc, shuffle, download } from './util.js';
@@ -24,6 +25,7 @@ const GUEST = { id: 'guest', name: 'Guest', role: 'learner' };
 let user = null, state = S.fresh(), key = S.KEY;
 function enter(who) {
   user = who; key = who.id === 'guest' ? S.KEY : A.progressKey(who.id); state = S.load(storage, key); inbox.length = 0; C.use(key);
+  if (U.report(state)) S.save(storage, state, key);
   try { who.id === 'guest' ? sessionStorage.setItem('shutterpath.guest', '1') : sessionStorage.removeItem('shutterpath.guest'); } catch { /* private mode */ }
 }
 function leave() {
@@ -33,7 +35,7 @@ function leave() {
 }
 const view = $('#view'), inbox = [];
 const framed = window.self !== window.top; // embedded previews block file downloads
-const persist = () => { if (!S.save(storage, state, key)) toast('Could not save: browser storage is full or blocked.'); C.changed(state, toast); };
+const persist = () => { U.report(state); if (!S.save(storage, state, key)) toast('Could not save: browser storage is full or blocked.'); C.changed(state, toast); };
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500); }
 const unitById = (id) => UNITS.find((u) => u.id === id) || (CU.MODULE_ASSIGNMENTS[id] && { id, title: CU.byId(id).title, module: CU.byId(id) });
 const ASSIGN = CU.ASSIGN;
@@ -41,7 +43,7 @@ const exById = (qid) => { const [lid, n] = qid.split('#'), l = LESSON_LIST.find(
 const withIds = (l) => l.ex.map((e, n) => ({ ...e, qid: `${l.id}#${n}` }));
 
 function header() {
-  const page = location.hash.slice(1).split('/')[0], TAB = { path: 'path', journey: 'path', module: 'path', lesson: 'path', assign: 'path', review: 'path', unit: 'path', explore: 'practise', create: 'practise', edit: 'practise', analyse: 'practise', studio: 'practise', universe: 'practise', practise: 'practise', library: 'library', daily: 'library', gallery: 'library', know: 'library', menu: 'library', me: 'me', you: 'me', space: 'me', work: 'me', streak: 'me', inbox: 'me' };
+  const page = location.hash.slice(1).split('/')[0], TAB = { stats: 'me', path: 'path', journey: 'path', module: 'path', lesson: 'path', assign: 'path', review: 'path', unit: 'path', explore: 'practise', create: 'practise', edit: 'practise', analyse: 'practise', studio: 'practise', universe: 'practise', practise: 'practise', library: 'library', daily: 'library', gallery: 'library', know: 'library', menu: 'library', me: 'me', you: 'me', space: 'me', work: 'me', streak: 'me', inbox: 'me' };
   const tab = page in TAB ? TAB[page] : page;
   document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === tab));
   $('[data-nav=instructor]').hidden = user?.role !== 'instructor';
@@ -230,10 +232,12 @@ function route() {
   const onPrefs = (p) => { state.prefs = p; persist(); toast('Your plan is saved.'); route(); };
   const today = () => {
     todayView(view, { state, user, due: dueCount(), onPrefs, persist });
+    if (U.undecided(state)) view.querySelector('.feature')?.before(U.consentCard(state, { persist }));
     const soon = dueSoon(state).slice(0, 3), last = (state.recent || []).find((r) => r.href !== 'space/hq' && /^[a-z]+(\/[a-z0-9]+){0,2}$/i.test(r.href));
     view.append(h(`<section class="block hqstrip"><div class="blockhead"><h2>Photographer HQ</h2><a class="more" href="#space/hq">Open</a></div><div class="row">${last ? `<a class="btn" href="#${last.href}">Continue: ${esc(last.title)}</a>` : ''}<a class="btn" href="#space/loop">Learning loop</a><a class="btn" href="#analyse/photo">Analyse a photo</a></div>${soon.length ? `<ul>${soon.map((d) => `<li>${esc(d.date)} · ${esc(d.text)}</li>`).join('')}</ul>` : ''}</section>`));
   };
   ({
+    stats: () => U.statsView(view),
     lesson: () => runLesson(arg), review: runReview, assign: () => assignment(arg), instructor,
     path: () => journeyView(view, { state, focus: arg }),
     journey: () => (arg === 'check' ? runCheck() : academyView(view, { state, persist })),
