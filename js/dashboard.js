@@ -86,9 +86,11 @@ export const playDeck = () => {
       <div class="thumbs">${(THEME_PHOTOS[c.name] || []).slice(0, 4).map(([f]) => `<a class="shot" href="#library/colour" aria-label="See ${esc(c.name)} photographs"><img src="${commonsSrc(f, 250)}" alt="" loading="lazy" onerror="this.closest('.shot').classList.add('missing')"></a>`).join('')}</div></article>
     <article class="tile quiz" style="--g:#c9953f"><h2>Quick quiz</h2><p class="term"></p><div class="answers"></div><p class="result" aria-live="polite"></p><button class="btn" type="button" data-next>Next word</button></article>
     <article class="tile dice" style="--g:#5f9e7a"><h2>Shot dice</h2><p class="muted">Stuck for something to shoot? Roll.</p><dl aria-live="polite"></dl><button class="btn accent" type="button" data-roll>Roll the dice</button></article>
+    <details class="fold more"><summary class="label">History, activity and badges</summary><div class="deck deckin">
     <article class="tile machine wide" style="--g:#8b90d6"><h2>Time machine</h2><label class="sr" for="when">Move through photography history</label><input id="when" type="range" min="0" max="${TIMELINE.length - 1}" step="1"><div class="then" aria-live="polite"></div><a class="more" href="#library/history">Full timeline</a></article>
     <article class="tile activity wide" style="--g:#4f93c4"><h2>Your last twelve weeks</h2><div class="heat"></div><p class="muted daynote" aria-live="polite">Tap a square to see that day.</p></article>
     <article class="tile awards wide" style="--g:#c06c9d"><h2>Badges</h2><ul></ul></article>
+    </div></details>
   </section>`;
 };
 

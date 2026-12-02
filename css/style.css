@@ -558,3 +558,5 @@ fieldset>legend[role=button]{cursor:pointer}fieldset>legend[role=button]::after{
 fieldset.shut>legend[role=button]::after{content:" +"}fieldset:not(.shut)>legend[role=button]::after{content:" \2212"}
 fieldset.shut>*:not(legend){display:none!important}fieldset.shut{padding-bottom:6px}
 .row.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.deck>details.more{grid-column:1/-1;border:var(--bw) solid var(--hard);box-shadow:var(--sh);background:var(--card);padding:12px 14px}
+.deck .deckin{margin:6px 0 0}

@@ -141,7 +141,7 @@ with sync_playwright() as p:
     pg.locator('.answers button', has_text=right).first.click(); assert pg.inner_text('.quiz .result') == 'Correct!' and pg.locator('.quests li').nth(1).get_attribute('class') == 'ok'
     pg.click('[data-next]'); assert pg.inner_text('.quiz .term') != term
     pg.click('[data-roll]'); assert len(pg.query_selector_all('.dice dd')) == 3
-    pg.fill('#when', '0'); assert '1820s' in pg.inner_text('.then'); pg.fill('#when', '12'); assert '1975' in pg.inner_text('.then')
+    pg.evaluate("document.querySelector('.deck details.more').open = true"); pg.fill('#when', '0'); assert '1820s' in pg.inner_text('.then'); pg.fill('#when', '12'); assert '1975' in pg.inner_text('.then')
     pg.locator('.heat button:not([disabled])').last.click(); assert 'XP' in pg.inner_text('.daynote') or 'no practice' in pg.inner_text('.daynote')
     pg.reload(); pg.wait_for_selector('[data-tab=create]'); pg.click('[data-tab=create]'); pg.wait_for_selector('.deck .answers button'); assert pg.locator('[data-hex]').nth(0).get_attribute('aria-pressed') == 'true', 'hunt saved'
     pg.screenshot(path=f'{OUT}/8-today.png', full_page=True)
