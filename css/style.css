@@ -425,3 +425,15 @@ h1{font-size:clamp(2.6rem,9vw,4.4rem)}h2{font-size:1.9rem}h3{font-size:1.4rem}.t
 @media (max-width:640px){h1{font-size:2.6rem}}
 .blockhead{min-width:0}.blockhead h2,.hubcard h3,.tile h2{overflow-wrap:anywhere;min-width:0;max-width:100%}
 .calhead h2{font-size:1.4rem;min-width:0;text-align:center}.calhead .btn{padding:8px 12px;min-width:44px;flex:none}
+/* the rest of the pages, in the same poster style */
+button,.areas a,.stage,.potd,.darkroom,.shot,.day,.got,.answers button,input:not([type=checkbox]):not([type=radio]):not([type=range]){border-radius:0!important}
+.areas a{border:var(--bw) solid var(--hard)!important;box-shadow:3px 3px 0 var(--hard);font-family:var(--display);font-size:1.25rem;text-transform:uppercase;font-weight:400;letter-spacing:.05em;background:var(--card)!important}
+.areas a[aria-current]{background:var(--yellow)!important;color:#14130f}
+.stage,.potd,.darkroom{border:var(--bw) solid var(--hard)!important;box-shadow:var(--sh)}
+.day{border:2px solid var(--hard)}.day.on{background:var(--navy);color:#fff}.day.today{outline:3px solid var(--yellow)}
+.answers button{border:var(--bw) solid var(--hard)!important;box-shadow:3px 3px 0 var(--hard);background:var(--card);font-weight:700}
+.answers button:hover:enabled{box-shadow:5px 5px 0 var(--navy)}
+.subnav{border-bottom:var(--bw) solid var(--hard)}.subnav a,.subnav button{font-family:var(--display);font-size:1.15rem;letter-spacing:.05em;text-transform:uppercase;font-weight:400;border-radius:0}
+.blockhead{border-top:var(--bw) solid var(--hard)}
+.crumbs,.back{font-weight:600}
+.areas a{white-space:normal;overflow-wrap:anywhere;min-width:0;font-size:1.1rem;padding:12px 4px}
