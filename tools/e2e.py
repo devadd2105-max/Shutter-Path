@@ -47,8 +47,8 @@ with sync_playwright() as p:
     # the plan form personalises the dashboard
     pg.select_option('[name=level]', 'some'); pg.select_option('[name=minutes]', '120'); pg.locator('.pill', has_text='macro').click(); pg.click('.prefs button'); pg.wait_for_function("!document.querySelector('.setup')")
     t = pg.inner_text('#view'); assert 'Module 03' in t.replace('MODULE', 'Module') and '/12' in t, t[:600]
-    assert len(pg.query_selector_all('.swatches li')) == 4 and len(pg.query_selector_all('.film a')) == 7 and pg.evaluate('document.querySelector(".brand img").naturalWidth') > 0
-    first = pg.inner_text('#fact'); pg.click('#nextfact'); assert pg.inner_text('#fact') != first
+    assert len(pg.query_selector_all('.swatches li')) == 4 and len(pg.query_selector_all('.tabbar .tab')) == 3 and pg.evaluate('document.querySelector(".brand img").naturalWidth') > 0
+    pg.click('[data-tab=discover]'); first = pg.inner_text('#fact'); pg.click('#nextfact'); assert pg.inner_text('#fact') != first
     pg.goto(U + '#path'); pg.wait_for_selector('.chapter'); assert len(pg.query_selector_all('.chapter')) == 7; pg.screenshot(path=f'{OUT}/1-journey.png')
     # studio: playground, a challenge, calculators
     pg.goto(U + '#studio'); pg.wait_for_selector('.sim'); assert len(pg.query_selector_all('.ctl')) == 4; pg.screenshot(path=f'{OUT}/s-playground.png', full_page=True)
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     # the logo opens the founder page
     pg.goto(U); pg.wait_for_selector('.feature'); pg.click('.brand'); pg.wait_for_selector('.founder'); assert 'deva' in pg.inner_text('.founder h1').lower(); pg.screenshot(path=f'{OUT}/f-founder.png', full_page=True)
     # streak, notifications and the daily journal
-    pg.goto(U); pg.wait_for_selector('.potd'); assert pg.inner_text('#streakchip').strip() == '0' and int(pg.inner_text('#badge')) >= 2
+    pg.goto(U); pg.wait_for_selector('[data-tab=discover]'); pg.click('[data-tab=discover]'); pg.wait_for_selector('.potd'); assert pg.inner_text('#streakchip').strip() == '0' and int(pg.inner_text('#badge')) >= 2
     assert len(pg.query_selector_all('.headlines article')) == 3
     pg.goto(U + '#inbox'); pg.wait_for_selector('.notices li'); pg.screenshot(path=f'{OUT}/n-inbox.png', full_page=True)
     with pg.expect_download() as d: pg.click('#ics')
@@ -134,7 +134,7 @@ with sync_playwright() as p:
     pg.goto(U + '#assign/u1'); pg.set_input_files('#fbfile', f'{OUT}/fb.json'); pg.wait_for_selector('.fbcard'); assert 'Ms Lee: Passed' in pg.inner_text('.fbcard')
     pg.goto(U + '#gallery'); pg.wait_for_selector('.frame'); pg.click('.frame'); pg.wait_for_selector('dialog[open]'); pg.screenshot(path=f'{OUT}/7-gallery.png'); pg.click('dialog button')
     pg.reload(); pg.wait_for_selector('.frame'), 'progress persists'
-    pg.goto(U); pg.wait_for_selector('.deck .answers button')
+    pg.goto(U); pg.click('[data-tab=create]'); pg.wait_for_selector('.deck .answers button')
     assert len(pg.query_selector_all('.ring')) == 5 and len(pg.query_selector_all('.heat button')) == 84 and len(pg.query_selector_all('.awards li')) == 7
     pg.locator('[data-hex]').nth(0).click(); pg.locator('[data-hex]').nth(1).click(); assert pg.locator('.quests li').nth(2).get_attribute('class') == 'ok'
     term = pg.inner_text('.quiz .term'); right = pg.evaluate("async (t) => (await import('/js/library.js')).GLOSSARY.find(([w]) => t.includes('\u201c' + w + '\u201d'))[1]", term)
@@ -143,7 +143,7 @@ with sync_playwright() as p:
     pg.click('[data-roll]'); assert len(pg.query_selector_all('.dice dd')) == 3
     pg.fill('#when', '0'); assert '1820s' in pg.inner_text('.then'); pg.fill('#when', '12'); assert '1975' in pg.inner_text('.then')
     pg.locator('.heat button:not([disabled])').last.click(); assert 'XP' in pg.inner_text('.daynote') or 'no practice' in pg.inner_text('.daynote')
-    pg.reload(); pg.wait_for_selector('.deck .answers button'); assert pg.locator('[data-hex]').nth(0).get_attribute('aria-pressed') == 'true', 'hunt saved'
+    pg.reload(); pg.wait_for_selector('[data-tab=create]'); pg.click('[data-tab=create]'); pg.wait_for_selector('.deck .answers button'); assert pg.locator('[data-hex]').nth(0).get_attribute('aria-pressed') == 'true', 'hunt saved'
     pg.screenshot(path=f'{OUT}/8-today.png', full_page=True)
     pg.set_viewport_size({'width': 1280, 'height': 850}); pg.screenshot(path=f'{OUT}/9-today-wide.png', full_page=True); pg.set_viewport_size({'width': 390, 'height': 844})
     # studio tools
@@ -313,17 +313,17 @@ with sync_playwright() as p:
     pg.goto(U + '#journey'); pg.wait_for_selector('.modcard'); assert len(pg.query_selector_all('.modcard')) == 12 and pg.query_selector('.nextcard') and len(pg.query_selector_all('.tracks > div')) == 4
     pg.screenshot(path=f'{OUT}/j-journey.png', full_page=True)
     pg.click('[data-path=technical]'); pg.wait_for_selector('[data-path=technical].on'); pg.click('[data-path=complete]'); pg.wait_for_selector('[data-path=complete].on')
-    pg.goto(U + '#module/3'); pg.wait_for_selector('.stages'); assert len(pg.query_selector_all('.stages li')) == 5 and len(pg.query_selector_all('.index li')) == 4 and 'of 4 lessons' in pg.inner_text('.stages')
+    pg.goto(U + '#module/3'); pg.wait_for_selector('.tabbar'); assert len(pg.query_selector_all('.tabbar .tab')) == 5 and len(pg.query_selector_all('.index li')) == 4 and '/4' in pg.inner_text('.tabbar')
     assert 'Autofocus areas and tracking' in pg.inner_text('.index'); pg.screenshot(path=f'{OUT}/j-module.png', full_page=True)
-    for n in (1, 7, 12): pg.goto(U + f'#module/{n}'); pg.wait_for_selector('.stages'); assert pg.query_selector('.hubgrid a'), n
+    for n in (1, 7, 12): pg.goto(U + f'#module/{n}'); pg.wait_for_selector('.tabbar'); assert pg.query_selector('.hubgrid a'), n
     pg.goto(U + '#module/2/test'); pg.wait_for_selector('.player')
     while pg.query_selector('.player'): pg.evaluate(SOLVE)
     assert 'Module test passed' in pg.inner_text('#view'), pg.inner_text('#view')[:200]
     pg.goto(U + '#module/8/task'); pg.wait_for_selector('[data-self]'); pg.click('#save'); assert 'Tick every item' in pg.inner_text('#why')
     for box in pg.query_selector_all('[data-self]'): box.check()
-    pg.click('#save'); pg.wait_for_selector('.stages'); assert 'Task done' in pg.inner_text('.stages')
-    pg.goto(U + '#module/8/reflect'); pg.fill('#text', 'x'); pg.click('#save'); assert 'a little more' in pg.inner_text('#why'); pg.fill('#text', 'Warm suited the scene best.'); pg.click('#save'); pg.wait_for_selector('.quote')
-    pg.goto(U + '#module/3/task'); pg.wait_for_selector('.stages')  # no task here: falls back to the module page
+    pg.click('#save'); pg.wait_for_selector('.tabbar'); assert '✓ Create' in pg.inner_text('.tabbar')
+    pg.goto(U + '#module/8/reflect'); pg.fill('#text', 'x'); pg.click('#save'); assert 'a little more' in pg.inner_text('#why'); pg.fill('#text', 'Warm suited the scene best.'); pg.click('#save'); pg.wait_for_selector('.quote', state='attached')
+    pg.goto(U + '#module/3/task'); pg.wait_for_selector('.tabbar')  # no task here: falls back to the module page
     pg.goto(U + '#assign/m3'); pg.wait_for_selector('.slot'); assert 'Sharp subject' in pg.inner_text('h1') and 'module' in pg.inner_text('.back').lower()
     pg.goto(U + '#explore/shutter'); pg.wait_for_selector('.connects'); assert 'Module 02' in pg.inner_text('.connects') and 'Module 06' in pg.inner_text('.connects')
     pg.goto(U + '#create/missions'); pg.wait_for_selector('.connects')

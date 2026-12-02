@@ -15,7 +15,7 @@ export function play(root, exercises, opts) {
     render(ex);
   };
   function render(ex) {
-    root.innerHTML = `<div class="player"><div class="ptop"><button class="x" aria-label="Leave lesson">${ICONS.close}</button><span class="mono">${esc(opts.title || '')}</span><span class="mono">${Math.min(done + 1, count)} / ${count}</span></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${count}" aria-valuenow="${done}"><i style="width:${done / count * 100}%"></i></div>
+    root.innerHTML = `<div class="player"><div class="ptop"><button class="x" aria-label="Leave lesson">${ICONS.close}</button><span class="mono">${esc(opts.title || '')}</span><span class="mono">${Math.min(done + 1, count)} / ${count}</span></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${count}" aria-valuenow="${done}"><i style="width:${done / count * 100}%"></i></div>${opts.aside ? `<p class="lessonbar">${opts.aside}</p>` : ''}
     <div class="stage"></div><div class="foot"><div class="fb" aria-live="polite"></div><button class="btn primary" id="go" disabled>Check</button></div></div>`;
     $('.x', root).onclick = opts.onQuit;
     const stage = $('.stage', root), go = $('#go', root), fb = $('.fb', root);

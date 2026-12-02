@@ -20,7 +20,7 @@ import { skillOfLesson } from './engine.js';
 import { MISSIONS } from './bank.js';
 import { cur } from './curriculum.js';
 import { connectionsHtml } from './journey.js';
-import { $, esc } from './util.js';
+import { $, esc, tabsHtml, panelHtml, wireTabs } from './util.js';
 
 const link = (name, blurb, href, colour = '#9a9a9a') => ({ name, blurb, href, colour });
 const tools = (base, list) => list.map((x) => ({ ...x, href: `${base}/${x.id}` }));
@@ -74,8 +74,8 @@ export function practiseView(root) {
 export function menuView(root, { area, state = {} }) {
   root.innerHTML = `${header('Everything', 'The Photography Institute', 'Eight departments. Every stage of photography.')}
     <label class="field search">Search lessons, tools, terms and missions<input type="search" id="q" autocomplete="off"></label><div class="chips kinds" role="group" aria-label="Filter results">${['All', 'Lesson', 'Tool', 'Glossary', 'Guide', 'Mission', 'Project', 'Note'].map((k, i) => `<button type="button" class="pill ${i ? '' : 'on'}" data-kind="${k}" aria-pressed="${!i}"><span>${k}</span></button>`).join('')}</div><div class="hubgrid results" aria-live="polite"></div>
-    <nav class="areas">${AREAS.map(([id, name]) => `<a href="#menu/${id}" ${area === id ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
-    <div class="menubody">${AREAS.filter(([id]) => !area || id === area).map(([id, name, list]) => `<section class="block"><div class="blockhead"><h2>${name}</h2></div><div class="hubgrid">${list().map(card).join('')}</div>${NOTES[id] ? `<p class="muted">${NOTES[id]}</p>` : ''}</section>`).join('')}</div>`;
+    ${area ? `<nav class="areas">${AREAS.map(([id, name]) => `<a href="#menu/${id}" ${area === id ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>` : ''}
+    <div class="menubody">${area ? AREAS.filter(([id]) => id === area).map(([id, name, list]) => `<section class="block"><div class="blockhead"><h2>${name}</h2><a class="more" href="#menu">All departments</a></div><div class="hubgrid">${list().map(card).join('')}</div>${NOTES[id] ? `<p class="muted">${NOTES[id]}</p>` : ''}</section>`).join('') : `<div class="hubgrid depts">${AREAS.map(([id, name, list], i) => { const items = list(); return `<a class="hubcard" href="#menu/${id}" style="--g:${['#2f6fed', '#c9953f', '#5f9e7a', '#8b90d6', '#c06c9d', '#e0743a', '#4f93c4', '#7a8f3a'][i % 8]}"><h3>${name}</h3><p>${items.length} pages · ${esc(items.slice(0, 3).map((x) => x.name).join(', '))}</p></a>`; }).join('')}</div>`}</div>`;
   const index = [...buildIndex(allTools()), ...Object.entries(state.notes || {}).filter(([h]) => /^[a-z]+(\/[a-z0-9]+){0,2}$/i.test(h)).map(([href, n]) => ({ kind: 'Note', title: n.title, href, text: `${n.title} ${n.text} note`.toLowerCase() }))];
   let kind = 'All';
   const run = () => {
@@ -89,7 +89,9 @@ export function menuView(root, { area, state = {} }) {
 export function hubView(root, { base, id, state, persist }) {
   const page = PAGES[base], item = page.groups.flatMap(([, list]) => list).find((x) => x.id === id);
   if (!item) {
-    root.innerHTML = `${header('Shutterpath', page.title, page.lead)}${page.groups.map(([name, list]) => `<section class="block">${page.groups.length > 1 ? `<div class="blockhead"><h2>${name}</h2></div>` : ''}<div class="hubgrid">${tools(base, list).map(card).join('')}</div></section>`).join('')}`;
+    const many = page.groups.length > 1, ids = page.groups.map(([name]) => name.toLowerCase().replace(/[^a-z]+/g, '-'));
+    root.innerHTML = `${header('Shutterpath', page.title, page.lead)}${many ? tabsHtml(page.groups.map(([name, list], i) => [ids[i], `${name} <small>${list.length}</small>`]), 0, `${page.title} sections`) : ''}${page.groups.map(([, list], i) => many ? panelHtml(ids[i], `<div class="hubgrid">${tools(base, list).map(card).join('')}</div>`, i === 0) : `<section class="block"><div class="hubgrid">${tools(base, list).map(card).join('')}</div></section>`).join('')}`;
+    if (many) wireTabs(root);
     return;
   }
   { const c = cur(state), k = `${base}/${id}`; if (!c.tried[k]) { c.tried[k] = Date.now(); persist(); } }

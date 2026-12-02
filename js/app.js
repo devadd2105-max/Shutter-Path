@@ -64,8 +64,12 @@ function results(title, lines, extra = '') {
 }
 function runLesson(id) {
   const l = LESSON_LIST.find((x) => x.id === id); if (!l) return go('path');
-  const mod = l.unit.extra ? CU.moduleOf(id)[0] : null;
+  const mod = l.unit.extra ? CU.moduleOf(id)[0] : null, home = CU.moduleOf(id)[0];
+  const here = home ? `Module ${home.n} · lesson ${home.lessons.indexOf(id) + 1} of ${home.lessons.length}` : '';
+  const tools = (home?.experiment || []).slice(0, 2).map((h) => findTool(h)).filter(Boolean);
+  const aside = home ? `${esc(here)}${tools.length ? ` · Try it (new tab): ${tools.map((t) => `<a href="#${t.href}" target="_blank" rel="noopener">${esc(t.name)}</a>`).join(' · ')}` : ''}` : '';
   play(view, withIds(l), {
+    aside,
     title: `${mod ? `Module ${mod.n} · ` : `${l.unit.title} · `}${l.title}`, onQuit: () => go(mod ? `module/${mod.n}` : `path/${l.unit.id}`),
     onAnswer: (ex, ok) => { if (!ok) S.missed(state, ex.qid); E.record(state, E.skillOfLesson(ex.qid.split('#')[0]), ok); persist(); return true; },
     onDone: ({ firstTry, total }) => {
