@@ -97,6 +97,7 @@ export function todayView(root, { state, user, due, onPrefs, persist = () => {},
   const film = `<section class="panel"><h2 class="label">Chapters</h2><div class="film">${UNITS.map((u, i) => `<a href="#path/${u.id}" ${next?.unit.id === u.id ? 'aria-current="true"' : ''}>${plate(u.id, '', false)}<span>${two(i + 1)} · ${esc(u.title)}</span></a>`).join('')}</div></section>`;
   root.innerHTML = `<header class="hello"><p class="kicker">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${hello}, ${esc(user.name)}.</h1></header>
   <blockquote class="motto"><p>Photography is just drawing with light.</p><footer>Devadarshan, founder</footer></blockquote>
+  <nav class="quick" aria-label="Quick start"><a class="btn primary" href="${next ? `#lesson/${next.id}` : '#review'}">${next ? (done ? 'Resume lesson' : 'Start first lesson') : 'Practise'}</a><a class="btn" href="#create/daily">Today’s challenge</a><a class="btn" href="#analyse/photo">Check a photo</a><a class="btn" href="#practise">Try a tool</a></nav>
   ${ringRow(state)(target)}
   ${state.prefs ? '' : `<section class="setup"><div>${kicker('Make it yours')}<h2>Four questions, then a plan built around you</h2></div><div id="setup"></div></section>`}
   <div class="desk">
@@ -195,7 +196,7 @@ export function studioView(root, { tab = 'playground', arg, state, persist }) {
 export function libraryView(root, { tab = 'guides', arg, state }) {
   const tabs = [['guides', 'Field guides'], ['sheets', 'Cheat sheets'], ['editing', 'Editing room'], ['masters', 'Photographers'], ['colour', 'Colour'], ['ideas', 'Project ideas'], ['glossary', 'Glossary'], ['history', 'History'], ['facts', 'Fun facts'], ['credits', 'Photo credits']];
   if (!tabs.some(([id]) => id === tab)) tab = 'guides';
-  root.innerHTML = `${head('Library', 'Look it up', 'Short, practical reference to keep beside you while shooting.')}${subnav('library', tabs, tab)}<div id="lib"></div>`;
+  root.innerHTML = `${head('Library', 'Look it up', 'Short, practical reference to keep beside you while shooting.')}<p class="row libmore"><a class="more" href="#daily">Photo of the day</a><a class="more" href="#gallery">Gallery</a><a class="more" href="#know">Terms and playbooks</a><a class="more" href="#menu">Search everything</a></p>${subnav('library', tabs, tab)}<div id="lib"></div>`;
   const box = $('#lib', root);
   if (tab === 'guides') {
     const g = GUIDES.find((x) => x.id === arg);

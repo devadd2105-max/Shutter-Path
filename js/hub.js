@@ -52,6 +52,20 @@ const card = (x) => `<a class="hubcard" href="#${x.href}" style="--g:${x.colour}
 const header = (kicker, title, lead) => `<header class="pagehead"><p class="kicker">${kicker}</p><h1>${title}</h1><p class="lead">${lead}</p></header>`;
 const allTools = () => Object.entries(PAGES).flatMap(([base, p]) => p.groups.flatMap(([, list]) => tools(base, list)));
 
+const DOORS = [ // what do you want to do?
+  ['Try camera settings', 'Virtual camera, depth of field, lighting, flash and games.', 'explore', '#2f6fed'],
+  ['Check my photo', 'Measure exposure, sharpness and composition on your own picture.', 'analyse/photo', '#c9953f'],
+  ['Edit a photo', 'Curves, colour, crop, black and white, before and after.', 'edit', '#5f9e7a'],
+  ['Make something', 'Daily challenge, missions, projects, portfolio and the weekly class.', 'create', '#e0743a'],
+  ['Look something up', 'Terms, composition, lighting, genres and outside resources.', 'know', '#8b90d6'],
+  ['Photography as work', 'Quotes, invoices, clients, contracts and careers.', 'work', '#c06c9d'],
+];
+export function practiseView(root) {
+  root.innerHTML = `${header('Practise', 'What do you want to do?', 'Pick one. Each opens a short list of tools.')}
+    <div class="hubgrid doors">${DOORS.map(([t, d, href, g]) => `<a class="hubcard" href="#${href}" style="--g:${g}"><h3>${t}</h3><p>${d}</p></a>`).join('')}</div>
+    <p class="row"><a class="btn" href="#menu">Search everything</a><a class="btn" href="#create/daily">Today’s challenge</a></p>`;
+}
+
 export function menuView(root, { area, state = {} }) {
   root.innerHTML = `${header('Everything', 'The Photography Institute', 'Eight departments. Every stage of photography.')}
     <label class="field search">Search lessons, tools, terms and missions<input type="search" id="q" autocomplete="off"></label><div class="chips kinds" role="group" aria-label="Filter results">${['All', 'Lesson', 'Tool', 'Glossary', 'Guide', 'Mission', 'Project', 'Note'].map((k, i) => `<button type="button" class="pill ${i ? '' : 'on'}" data-kind="${k}" aria-pressed="${!i}"><span>${k}</span></button>`).join('')}</div><div class="hubgrid results" aria-live="polite"></div>

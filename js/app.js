@@ -7,7 +7,7 @@ import * as A from './accounts.js';
 import { loginView, todayView, journeyView, studioView, libraryView, galleryView, profileView } from './views.js';
 import { queue } from './personal.js';
 import { founderView } from './founder.js';
-import { hubView, menuView, universeView } from './hub.js';
+import { hubView, menuView, universeView, practiseView } from './hub.js';
 import { youView, analyseHub } from './you.js';
 import * as E from './engine.js';
 import { applyAccess } from './space.js';
@@ -38,8 +38,9 @@ const exById = (qid) => { const [lid, n] = qid.split('#'), l = LESSON_LIST.find(
 const withIds = (l) => l.ex.map((e, n) => ({ ...e, qid: `${l.id}#${n}` }));
 
 function header() {
-  const page = location.hash.slice(1).split('/')[0];
-  document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === page));
+  const page = location.hash.slice(1).split('/')[0], TAB = { path: 'path', lesson: 'path', assign: 'path', review: 'path', unit: 'path', explore: 'practise', create: 'practise', edit: 'practise', analyse: 'practise', studio: 'practise', universe: 'practise', practise: 'practise', library: 'library', daily: 'library', gallery: 'library', know: 'library', menu: 'library', me: 'me', you: 'me', space: 'me', work: 'me', streak: 'me', inbox: 'me' };
+  const tab = page in TAB ? TAB[page] : page;
+  document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === tab));
   $('[data-nav=instructor]').hidden = user?.role !== 'instructor';
   $('#avatar').textContent = (user?.name || '?').slice(0, 1).toUpperCase();
   for (const id of ['#streakchip', '#bell', '#avatar']) $(id).hidden = !user;
@@ -205,7 +206,7 @@ function route() {
     explore: () => hubView(view, { base: 'explore', id: arg, state, persist }), create: () => hubView(view, { base: 'create', id: arg, state, persist }),
     edit: () => hubView(view, { base: 'edit', id: arg, state, persist }), work: () => hubView(view, { base: 'work', id: arg, state, persist }),
     know: () => hubView(view, { base: 'know', id: arg, state, persist }), space: () => hubView(view, { base: 'space', id: arg, state, persist }),
-    menu: () => menuView(view, { area: arg, state }), universe: () => universeView(view, { state }),
+    menu: () => menuView(view, { area: arg, state }), practise: () => practiseView(view), universe: () => universeView(view, { state }),
     daily: () => { dailyView(view, { tab: arg, state, persist }); header(); },
     streak: () => streakView(view, { state }),
     inbox: () => { const draw = () => { inboxView(view, { state, due: dueCount(), persist, framed, toast, refresh: () => { draw(); header(); } }); }; draw(); },
