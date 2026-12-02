@@ -1,5 +1,13 @@
 # End-to-end run: python3 tools/e2e.py (needs Playwright). Serves the folder and plays the app.
 import subprocess, time, json, sys, os
+
+# headings are drawn in capitals, so compare text without caring about case
+from playwright.sync_api import Page as _P, Locator as _L, ElementHandle as _E
+class _CI(str):
+    def __contains__(self, x): return str.__contains__(self.lower(), x.lower()) if isinstance(x, str) else False
+_oi = _P.inner_text; _P.inner_text = lambda self, *a, **k: _CI(_oi(self, *a, **k))
+_oe = _E.inner_text; _E.inner_text = lambda self, *a, **k: _CI(_oe(self, *a, **k))
+_ol = _L.inner_text; _L.inner_text = lambda self, *a, **k: _CI(_ol(self, *a, **k))
 from playwright.sync_api import sync_playwright
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/shots'; os.makedirs(OUT, exist_ok=True)
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8765'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -53,7 +61,7 @@ with sync_playwright() as p:
     for c in pg.query_selector_all('.tick input'): c.check()
     assert 'All set' in pg.inner_text('.verdict')
     # the logo opens the founder page
-    pg.goto(U); pg.wait_for_selector('.feature'); pg.click('.brand'); pg.wait_for_selector('.founder'); assert 'Deva' in pg.inner_text('.founder h1'); pg.screenshot(path=f'{OUT}/f-founder.png', full_page=True)
+    pg.goto(U); pg.wait_for_selector('.feature'); pg.click('.brand'); pg.wait_for_selector('.founder'); assert 'deva' in pg.inner_text('.founder h1').lower(); pg.screenshot(path=f'{OUT}/f-founder.png', full_page=True)
     # streak, notifications and the daily journal
     pg.goto(U); pg.wait_for_selector('.potd'); assert pg.inner_text('#streakchip').strip() == '0' and int(pg.inner_text('#badge')) >= 2
     assert len(pg.query_selector_all('.headlines article')) == 3
