@@ -299,8 +299,8 @@ with sync_playwright() as p:
     q.goto(U); q.click('#guest'); q.wait_for_selector('.feature'); q.screenshot(path=f'{OUT}/d-today.png', full_page=True)
     for h, sel in [('#path', '.chapter'), ('#library', '.shelf'), ('#studio', '.sim')]:
         q.goto(U + h); q.wait_for_selector(sel); q.screenshot(path=f'{OUT}/d-{h[1:]}.png')
-    assert q.evaluate('document.documentElement.dataset.theme') == 'dark'
-    q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'light'; q.screenshot(path=f'{OUT}/d-light.png', full_page=True); q.click('.theme')
+    assert q.evaluate('document.documentElement.dataset.theme') == 'light'
+    q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'dark'; q.screenshot(path=f'{OUT}/d-dark.png', full_page=True); q.click('.theme')
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
     for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#studio/lab', '#studio/edit', '#studio/crop', '#studio/guess', '#studio/journal', '#explore', '#create', '#edit', '#work', '#menu', '#universe', '#you', '#you/privacy', '#analyse', '#analyse/skills', '#analyse/photo', '#analyse/coach', '#analyse/settings', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:

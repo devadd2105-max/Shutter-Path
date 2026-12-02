@@ -208,14 +208,14 @@ function decisions(box, ctx) {
 
 const game = (id, name, blurb, lessons, colour, render) => ({ id, name, blurb, lessons, colour, render });
 export const GAMES = [
-  game('decisions', 'Decision rooms', 'Cricket match, client, ethics, escape room and more.', ['u6l2', 'u7l3'], '#d25555', decisions),
+  game('decisions', 'Decision rooms', 'Cricket match, client, ethics, escape room and more.', ['u6l2', 'u7l3'], '#2f6fed', decisions),
   game('spot', 'Spot the mistake', 'One thing is wrong. Name it.', ['u1l2', 'u2l5'], '#c9953f', spot),
   game('lightspot', 'Lighting detective', 'Read the shadows and find the lamp.', ['u4l1', 'u4l4'], '#8b90d6', lightspot),
   game('lensid', 'Which lens?', 'Guess the focal length from the background.', ['u5l1'], '#5f9e7a', lensid),
   game('histogram', 'Histogram trainer', 'Predict the graph from the picture.', ['u2l5'], '#4f93c4', histogram),
   game('rescue', 'Exposure rescue', 'Bring a spoiled frame back.', ['u2l3', 'u7l2'], '#e2733b', rescue),
   game('moment', 'The decisive moment', 'One press. Make it count.', ['u6l2'], '#c06c9d', moment),
-  game('distraction', 'Find the distraction', 'Tap what pulls the eye away.', ['u3l4'], '#d25555', distraction),
+  game('distraction', 'Find the distraction', 'Tap what pulls the eye away.', ['u3l4'], '#2f6fed', distraction),
   game('memory', 'Five-second photographer', 'How much of the frame did you take in?', ['u3l4'], '#c9953f', memory),
   game('burst', 'Burst cull', 'Ten near-identical frames. One is the keeper.', ['u7l4'], '#5f9e7a', burst),
   game('contact', 'Contact sheet', 'Edit twelve frames down to the keepers.', ['u7l4'], '#8b90d6', contact),

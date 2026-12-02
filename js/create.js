@@ -147,14 +147,14 @@ function museum(box, { state }) {
 
 const make = (id, name, blurb, colour, render, lessons = []) => ({ id, name, blurb, colour, render, lessons });
 export const CREATE = [
-  make('daily', 'Today’s challenge', 'One mission picked for you.', '#d25555', daily),
+  make('daily', 'Today’s challenge', 'One mission picked for you.', '#2f6fed', daily),
   make('missions', 'Missions', 'Real-world tasks, each tied to a skill.', '#c9953f', missions),
   make('projects', 'Projects', '365 days, seven portraits, your first book and more.', '#8b90d6', projects),
   make('roulette', 'Brief roulette', 'Random subject, light, mood and constraint.', '#5f9e7a', roulette),
   make('planner', 'Shoot planner', 'Shot list, settings, light and location advice.', '#4f93c4', planner),
   make('storyboard', 'Storyboard', 'Six frames, planned.', '#e2733b', storyboard, ['u7l4']),
   make('moodboard', 'Moodboard', 'Gather references in one place.', '#c06c9d', moodboard),
-  make('portfolio', 'Portfolio builder', 'Curate, caption and export a page of your work.', '#d25555', portfolio, ['u7l3', 'u7l4']),
+  make('portfolio', 'Portfolio builder', 'Curate, caption and export a page of your work.', '#2f6fed', portfolio, ['u7l3', 'u7l4']),
   make('museum', 'Your photography museum', 'Everything you have done, in order.', '#c9953f', museum),
   make('calendar', 'Shoot calendar', 'Plan dates and export them.', '#8b90d6', calendar),
   make('places', 'Location notes', 'Places worth returning to.', '#5f9e7a', places),

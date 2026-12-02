@@ -57,7 +57,7 @@ export function buildIndex(extra = []) {
 
 /* ---------------------------------------------------------- skill map */
 export function universe(box, { state }) {
-  const skills = E.allSkills(state), colour = (c) => (c.weak ? '#d25555' : { mastered: '#5f9e7a', secure: '#5f9e7a', practising: '#c9953f', learning: '#c9953f' }[c.level] || '#6b6b72');
+  const skills = E.allSkills(state), colour = (c) => (c.weak ? '#2f6fed' : { mastered: '#5f9e7a', secure: '#5f9e7a', practising: '#c9953f', learning: '#c9953f' }[c.level] || '#6b6b72');
   const pos = (i) => { const a = i / skills.length * Math.PI * 2 - Math.PI / 2; return [300 + Math.cos(a) * 215, 300 + Math.sin(a) * 215]; };
   const links = [['exposure', 'depth'], ['exposure', 'motion'], ['depth', 'lenses'], ['light', 'colour'], ['composition', 'story'], ['colour', 'editing'], ['focus', 'depth'], ['genres', 'story'], ['camera', 'focus']];
   box.innerHTML = `<p class="muted">Each node is a skill, coloured by your evidence: green secure, gold in progress, red needs work, grey not started. Tap one.</p>
@@ -77,7 +77,7 @@ export const unitCount = UNITS.length;
 
 const make = (id, name, blurb, colour, render, lessons = ['u7l3']) => ({ id, name, blurb, colour, render, lessons });
 export const WORK = [
-  make('pricing', 'Quote calculator', 'Price a job from time and costs.', '#d25555', pricing),
+  make('pricing', 'Quote calculator', 'Price a job from time and costs.', '#2f6fed', pricing),
   make('budget', 'Budget and storage planner', 'Rental, backups and space.', '#c9953f', budget),
   make('print', 'Print size calculator', 'How large your file can go.', '#8b90d6', printing, ['u7l2']),
   make('legal', 'Copyright, licensing and releases', 'The ideas to understand before paid work.', '#5f9e7a', legal),

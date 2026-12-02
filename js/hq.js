@@ -180,7 +180,7 @@ function help(box) {
 
 const make = (id, name, blurb, colour, render) => ({ id, name, blurb, colour, render, lessons: [] });
 export const HQ = [
-  make('hq', 'Photographer HQ', 'Resume, deadlines, favourites and activity.', '#d25555', headquarters),
+  make('hq', 'Photographer HQ', 'Resume, deadlines, favourites and activity.', '#2f6fed', headquarters),
   make('loop', 'Learning loop', 'From one photograph to the next, step by step.', '#e2733b', loop),
   make('projects', 'Project planner', 'Six templates with steps, kit and export.', '#c9953f', projects),
   make('report', 'Progress report', 'This month, evidence, mistakes and goals.', '#5f9e7a', report),

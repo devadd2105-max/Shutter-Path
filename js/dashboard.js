@@ -69,7 +69,7 @@ export function ringRow(state) {
   const week = weekCount(state);
   const streak = S.streak(state), goal = S.MILESTONES.find((m) => m > streak) || streak, lv = level(state.xp);
   return (target) => `<div class="figures rings">
-    ${ring(week, target, `${week}<small>/${target}</small>`, 'lessons this week', '#d25555')}
+    ${ring(week, target, `${week}<small>/${target}</small>`, 'lessons this week', '#2f6fed')}
     ${ring(done, LESSON_LIST.length, `${done}<small>/${LESSON_LIST.length}</small>`, 'lessons complete', '#c9953f')}
     ${ring(passed, UNITS.length, `${passed}<small>/${UNITS.length}</small>`, 'photo assignments', '#5f9e7a')}
     ${ring(streak, goal, `${streak}`, `<a href="#streak">day${streak === 1 ? '' : 's'} in a row</a>`, '#e0743a', `<em>next mark: ${goal}</em>`)}
@@ -80,7 +80,7 @@ export function ringRow(state) {
 export const playDeck = () => {
   const c = colourOfDay();
   return `<section class="deck" aria-label="Play and discover">
-    <article class="tile quests" style="--g:#d25555"><h2>Today’s quests</h2><ul></ul><p class="cheer" aria-live="polite"></p></article>
+    <article class="tile quests" style="--g:#2f6fed"><h2>Today’s quests</h2><ul></ul><p class="cheer" aria-live="polite"></p></article>
     <article class="tile hunt" style="--g:${c.colours[0][1]}"><h2>Colour hunt: ${c.name}</h2><p class="muted">Tap a colour when you spot it around you.</p>
       <div class="chipsrow">${c.colours.map(([n, hex]) => `<button type="button" data-hex="${hex}" aria-pressed="false" style="--c:${hex}"><i></i><span>${n}</span></button>`).join('')}</div>
       <div class="thumbs">${(THEME_PHOTOS[c.name] || []).slice(0, 4).map(([f]) => `<a class="shot" href="#library/colour" aria-label="See ${esc(c.name)} photographs"><img src="${commonsSrc(f, 250)}" alt="" loading="lazy" onerror="this.closest('.shot').classList.add('missing')"></a>`).join('')}</div></article>

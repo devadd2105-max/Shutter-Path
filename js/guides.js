@@ -186,13 +186,13 @@ const terms = (list, tries) => (box) => { box.innerHTML = `<p class="row">${trie
 
 const make = (id, name, blurb, colour, render, lessons = []) => ({ id, name, blurb, colour, render, lessons });
 export const CLASS_TOOLS = [
-  make('class', 'Weekly photo class', 'Ten weeks of lessons, practice, assignments and self-review.', '#d25555', course),
+  make('class', 'Weekly photo class', 'Ten weeks of lessons, practice, assignments and self-review.', '#2f6fed', course),
   make('blueprints', 'Recreate this shot', 'Six lighting looks with things you have at home.', '#c9953f', cardsOf('Start with the recipe, then change one thing. Never drape paper or cloth over a hot lamp.', BLUEPRINTS), ['u4l1']),
 ];
 export const STUDY_PAGES = [
   make('playbooks', 'Field playbooks', 'Tricky light and conditions, with a starting point.', '#e2733b', cardsOf('Starting points, not rules. Adjust to what is in front of you.', PLAYBOOKS), ['u6l3']),
   make('words', 'Your camera’s words', 'Mode and focus names by brand.', '#4f93c4', words, ['u1l2']),
-  make('syllabus', 'Twelve-stage syllabus', 'Every stage, its lessons and tools.', '#d25555', syllabus),
+  make('syllabus', 'Twelve-stage syllabus', 'Every stage, its lessons and tools.', '#2f6fed', syllabus),
   make('connections', 'Connected ideas', 'How the main ideas affect each other.', '#c9953f', connections),
   make('composing', 'Composition terms', 'Twenty-five ways to arrange a frame.', '#c06c9d', terms(COMPOSING, [['edit/overlay', 'Try overlays'], ['explore/anatomy', 'Draw on a photo']])),
   make('lightterms', 'Lighting terms', 'Words for what light is doing.', '#8b90d6', terms(LIGHT_TERMS, [['explore/lighting', 'Try the lighting studio'], ['create/blueprints', 'Recreate a look']])),

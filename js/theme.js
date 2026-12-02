@@ -10,10 +10,10 @@
   });
   const apply = (theme) => {
     root.dataset.theme = theme;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#161618' : '#f4f2ee');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#14161a' : '#efe9df');
     label();
   };
-  apply(saved() || 'dark'); // the darkroom, unless the visitor turns the lights on
+  apply(saved() || 'light'); // light Polaroid look; dark is one tap away
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('.theme')) return;
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';

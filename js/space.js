@@ -45,6 +45,6 @@ function access(box, { state, persist }) {
 }
 const make = (id, name, blurb, colour, render) => ({ id, name, blurb, colour, render, lessons: [] });
 export const SPACE = [
-  make('saved', 'Bookmarks, notes and recent', 'Pick up where you left off.', '#d25555', saved),
+  make('saved', 'Bookmarks, notes and recent', 'Pick up where you left off.', '#2f6fed', saved),
   make('access', 'Display and accessibility', 'Text size, contrast and motion.', '#4f93c4', access),
 ];

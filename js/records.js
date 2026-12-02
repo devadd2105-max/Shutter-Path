@@ -75,14 +75,14 @@ function business(box, { state }) {
 const make = (id, name, blurb, colour, render) => ({ id, name, blurb, colour, render, lessons: ['u7l3'] });
 const rec = (id, name, blurb, colour, spec) => make(id, name, blurb, colour, recordTool(id, spec));
 export const BUSINESS = [
-  make('business', 'Business dashboard', 'Income, costs and open jobs.', '#d25555', business),
+  make('business', 'Business dashboard', 'Income, costs and open jobs.', '#2f6fed', business),
   rec('clients', 'Clients', 'Who you work with and where each job stands.', '#c9953f', { lead: 'Only keep details the person agreed to give you. Tick when the job is closed.', fields: [['name', 'Client'], ['job', 'Job'], ['status', 'Status'], ['date', 'Shoot date', 'date']] }),
   rec('income', 'Income', 'What you billed and what was paid.', '#5f9e7a', { lead: 'Tick an entry once it is paid.', total: 'amount', fields: [['date', 'Date', 'date'], ['what', 'For'], ['amount', 'Amount', 'number']] }),
   make('invoice', 'Invoice generator', 'A printable invoice.', '#8b90d6', invoice),
   rec('expenses', 'Expenses', 'Track what the work costs.', '#e2733b', { lead: 'Keep the receipts too.', total: 'amount', fields: [['date', 'Date', 'date'], ['what', 'Item'], ['amount', 'Amount', 'number']] }),
   rec('rentals', 'Rental records', 'What you hired and when it goes back.', '#4f93c4', { lead: 'Tick when returned.', total: 'amount', fields: [['item', 'Item'], ['from', 'Collected', 'date'], ['due', 'Return by', 'date'], ['amount', 'Cost', 'number']] }),
   rec('delivery', 'Delivery checklist', 'Cull, edit, export, back up, send.', '#c06c9d', { lead: 'Add one line per step per job; tick when done.', fields: [['job', 'Job'], ['step', 'Step'], ['due', 'Due', 'date']] }),
-  rec('galleries', 'Client galleries', 'Where each gallery lives and when it expires.', '#d25555', { lead: 'Record links to galleries hosted elsewhere. Tick when the client has downloaded.', fields: [['job', 'Job'], ['link', 'Gallery link'], ['expires', 'Expires', 'date']] }),
+  rec('galleries', 'Client galleries', 'Where each gallery lives and when it expires.', '#2f6fed', { lead: 'Record links to galleries hosted elsewhere. Tick when the client has downloaded.', fields: [['job', 'Job'], ['link', 'Gallery link'], ['expires', 'Expires', 'date']] }),
   rec('licences', 'Licensing tracker', 'Who may use which picture, until when.', '#c9953f', { lead: 'Tick when a licence has ended.', fields: [['picture', 'Picture or set'], ['who', 'Licensee'], ['use', 'Permitted use'], ['until', 'Until', 'date']] }),
   rec('feedback', 'Client feedback', 'What clients told you.', '#5f9e7a', { lead: 'Quote only with permission.', fields: [['who', 'From'], ['said', 'Comment'], ['next', 'What you will change']] }),
   rec('marketing', 'Marketing and social calendar', 'Plan what to post and where.', '#8b90d6', { lead: 'Ask people before posting them. Tick when posted.', fields: [['date', 'Date', 'date'], ['where', 'Platform'], ['what', 'Post']] }),

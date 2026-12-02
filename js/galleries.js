@@ -14,7 +14,7 @@ export const THEME_PHOTOS = {
   "Concrete": [["Yellow and White Accents on Grey Concrete.jpg", "Fanny Rascle", "CC0"], ["CONCRETE CAR PARK, Minories London E1.jpg", "sludgegulper", "CC BY-SA 2.0"], ["Concrete on Bloor.jpg", "Marcin Wichary", "CC BY 2.0"], ["Breeze-block facade of a high-rise building in Porlamar, Margarita Island, Venezuela.jpg", "Wilfredor", "CC0"], ["St. James Bldg. Facade 2.jpg", "PicoOrdinalo", "CC BY-SA 4.0"]],
 };
 // [year, headline, what happened, extra, era, file, author, licence, what the picture is]
-export const ERAS = { firsts: ['First experiments', '#d25555'], colour: ['Colour', '#c9953f'], motion: ['Motion', '#5f9e7a'], gear: ['Cameras', '#8b90d6'], people: ['People', '#c06c9d'], space: ['Space', '#4f93c4'] };
+export const ERAS = { firsts: ['First experiments', '#2f6fed'], colour: ['Colour', '#c9953f'], motion: ['Motion', '#5f9e7a'], gear: ['Cameras', '#8b90d6'], people: ['People', '#c06c9d'], space: ['Space', '#4f93c4'] };
 export const TIMELINE = [
   ["1820s", "The first view that stayed", "Niépce records a view from his window.", "It is the oldest surviving photograph made in a camera.", "firsts", "View from the Window at Le Gras, Joseph Nicéphore Niépce.jpg", "Nicéphore Niépce", "public domain", "View from the Window at Le Gras"],
   ["1839", "Announced to the world", "The daguerreotype is announced to the public.", "A man who stood still on this boulevard is one of the first people ever photographed.", "firsts", "Boulevard du Temple by Daguerre.jpg", "Louis Daguerre", "public domain", "Boulevard du Temple, made in 1838"],
@@ -31,7 +31,7 @@ export const TIMELINE = [
   ["1975", "The digital prototype", "The first self-contained digital camera prototype is built at Kodak.", "About 0.01 megapixels, recorded to cassette tape in about 23 seconds.", "gear", "", "", "", ""],
   ["1990", "A pale blue dot", "Voyager 1 looks back and photographs Earth from very far away.", "Our planet is smaller than a single pixel.", "space", "Pale Blue Dot.png", "NASA / JPL", "public domain", "Pale Blue Dot"],
 ];
-export const LEVELS = [[1, 'Beginner', '#5f9e7a'], [2, 'Intermediate', '#c9953f'], [3, 'Advanced', '#d25555']];
+export const LEVELS = [[1, 'Beginner', '#5f9e7a'], [2, 'Intermediate', '#c9953f'], [3, 'Advanced', '#2f6fed']];
 // title (as in IDEAS): [level, file, author, licence, steps]
 export const PROJECTS = {
   "One sharp subject": [1, "Nes (NL), Strand, Möwe -- 2026 -- 1830.jpg", "Dietmar Rabich", "CC BY-SA 4.0", ["Pick one subject with a plain background.", "Tap or set the focus point on the part that matters most.", "Take five frames, holding still after each press.", "Zoom in and keep the sharpest."]],

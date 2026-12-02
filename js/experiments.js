@@ -217,7 +217,7 @@ function diffraction(box) {
 }
 
 export const EXPERIMENTS = [
-  { id: 'shutter', name: 'Shutter speed machine', blurb: 'Scrub through speeds and watch motion freeze, smear or streak.', lessons: ['u2l2', 'u6l2'], colour: '#d25555', render: shutter },
+  { id: 'shutter', name: 'Shutter speed machine', blurb: 'Scrub through speeds and watch motion freeze, smear or streak.', lessons: ['u2l2', 'u6l2'], colour: '#2f6fed', render: shutter },
   { id: 'bokeh', name: 'Depth of field lab', blurb: 'Aperture, focal length and distance against a wall of lights.', lessons: ['u2l1', 'u5l2'], colour: '#c9953f', render: bokeh },
   { id: 'focal', name: 'Focal length portal', blurb: 'Seven lenses, three sensor sizes, and what moving the camera really does.', lessons: ['u5l1', 'u5l3'], colour: '#5f9e7a', render: focal },
   { id: 'lighting', name: 'Virtual lighting studio', blurb: 'Move a key, fill and rim light around a head and build classic patterns.', lessons: ['u4l1', 'u4l4', 'u7l1'], colour: '#8b90d6', render: lighting },

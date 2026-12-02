@@ -14,7 +14,7 @@ export const SHEETS = [ // [scene, aperture, shutter, ISO, tip]
   ['Food by a window', 'f/2.8 to f/4', '1/125 s', '100 to 800', 'Side or back light shows texture.'],
 ];
 export const GENRE_GROUPS = [ // [id, name, outline colour]
-  ['street', 'Street', '#d25555'], ['documentary', 'Documentary and photojournalism', '#c9953f'],
+  ['street', 'Street', '#2f6fed'], ['documentary', 'Documentary and photojournalism', '#c9953f'],
   ['landscape', 'Landscape', '#5f9e7a'], ['portrait', 'Portrait', '#8b90d6'],
 ];
 // [name, known for, what to try, genre, born, died, signature work, year, Commons file (public domain only), reading page]

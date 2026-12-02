@@ -211,7 +211,7 @@ function golden(box) {
 
 const lab = (id, name, blurb, lessons, colour, render) => ({ id, name, blurb, lessons, colour, render });
 export const LABS = [
-  lab('camera', 'Virtual camera', 'One scene, your exposure triangle. Shoot and compare side by side.', ['u2l3', 'u2l4'], '#d25555', camera),
+  lab('camera', 'Virtual camera', 'One scene, your exposure triangle. Shoot and compare side by side.', ['u2l3', 'u2l4'], '#2f6fed', camera),
   lab('white', 'White balance lab', 'Warm, cool and tint on your own picture.', ['u4l2'], '#c9953f', white),
   lab('flash', 'Flash lab', 'Guide numbers, sync speed and dragging the shutter.', ['u7l1'], '#8b90d6', flash),
   lab('golden', 'Golden hour planner', 'When the soft light arrives, for any date and place.', ['u4l1', 'u6l3'], '#e2733b', golden),
@@ -220,7 +220,7 @@ export const LABS = [
   lab('creative', 'Experimental lab', 'Multiple exposure, camera movement, reflections, shaped bokeh.', ['u7l4'], '#c06c9d', creative),
 ];
 export const EDIT_LABS = [
-  lab('curves', 'Tone curve and HSL', 'Shape contrast, then colour by colour.', ['u7l2', 'u4l3'], '#d25555', curves),
+  lab('curves', 'Tone curve and HSL', 'Shape contrast, then colour by colour.', ['u7l2', 'u4l3'], '#2f6fed', curves),
   lab('burn', 'Masking, dodge and burn', 'Brighten or darken only where you choose.', ['u7l2'], '#c9953f', burn),
   lab('bw', 'Black and white lab', 'Filters decide how colours become greys.', ['u7l2', 'u4l3'], '#9a9a9a', bw),
   lab('detail', 'Noise and sharpening', 'What each one costs.', ['u7l2'], '#4f93c4', detail),
