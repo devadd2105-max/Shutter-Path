@@ -18,6 +18,8 @@ import { CLASS_TOOLS, STUDY_PAGES } from './guides.js';
 import { ONLINE } from './online.js';
 import { skillOfLesson } from './engine.js';
 import { MISSIONS } from './bank.js';
+import { cur } from './curriculum.js';
+import { connectionsHtml } from './journey.js';
 import { $, esc } from './util.js';
 
 const link = (name, blurb, href, colour = '#9a9a9a') => ({ name, blurb, href, colour });
@@ -50,6 +52,9 @@ const NOTES = {
 
 const card = (x) => `<a class="hubcard" href="#${x.href}" style="--g:${x.colour}"><h3>${x.name}</h3><p>${x.blurb}</p></a>`;
 const header = (kicker, title, lead) => `<header class="pagehead"><p class="kicker">${kicker}</p><h1>${title}</h1><p class="lead">${lead}</p></header>`;
+let toolIndex = null;
+/** Look a tool up by its route, for pages that link to tools by href. */
+export const findTool = (href) => (toolIndex ||= new Map(allTools().map((t) => [t.href, t]))).get(href);
 const allTools = () => Object.entries(PAGES).flatMap(([base, p]) => p.groups.flatMap(([, list]) => tools(base, list)));
 
 const DOORS = [ // what do you want to do?
@@ -87,11 +92,12 @@ export function hubView(root, { base, id, state, persist }) {
     root.innerHTML = `${header('Shutterpath', page.title, page.lead)}${page.groups.map(([name, list]) => `<section class="block">${page.groups.length > 1 ? `<div class="blockhead"><h2>${name}</h2></div>` : ''}<div class="hubgrid">${tools(base, list).map(card).join('')}</div></section>`).join('')}`;
     return;
   }
+  { const c = cur(state), k = `${base}/${id}`; if (!c.tried[k]) { c.tried[k] = Date.now(); persist(); } }
   const lessons = (item.lessons || []).map((lid) => LESSON_LIST.find((l) => l.id === lid)).filter(Boolean);
   const skill = ['explore', 'edit'].includes(base) && lessons[0] ? skillOfLesson(lessons[0].id) : null, missions = skill ? MISSIONS.filter((m) => m.skill === skill).slice(0, 3) : [];
   root.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a href="#menu">All</a> / <a href="#${base}">${page.title}</a> / <span>${item.name}</span></nav>${header(page.title, item.name, item.blurb)}<div class="hubbody"></div>
     ${missions.length ? `<section class="block"><div class="blockhead"><h2>Try it for real</h2></div><div class="chips">${missions.map((m) => `<a class="pill" href="#create/missions"><span>${esc(m.name)}</span></a>`).join('')}</div></section>` : ''}
-    ${lessons.length ? `<section class="block"><div class="blockhead"><h2>Learn the idea behind it</h2></div><div class="chips">${lessons.map((l) => `<a class="pill" href="#lesson/${l.id}"><span>${esc(l.title)}${state.done[l.id] ? ' ✓' : ''}</span></a>`).join('')}</div></section>` : ''}`;
+    ${lessons.length ? `<section class="block"><div class="blockhead"><h2>Learn the idea behind it</h2></div><div class="chips">${lessons.map((l) => `<a class="pill" href="#lesson/${l.id}"><span>${esc(l.title)}${state.done[l.id] ? ' ✓' : ''}</span></a>`).join('')}</div></section>` : ''}${connectionsHtml(`${base}/${id}`, item.lessons || [], state)}`;
   item.render($('.hubbody', root), { state, persist });
   if (base !== 'space') pageExtras(root, { state, persist }, `${base}/${id}`, item.name);
 }

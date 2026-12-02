@@ -1,13 +1,5 @@
 // Course content. Exercise types: info (teaching card), mc, tf, match, order, sim, tap, pick.
-const info = (title, text) => ({ t: 'info', title, text });
-const mc = (q, a, wrong, why) => ({ t: 'mc', q, a, wrong, why });
-const tf = (q, a, why) => ({ t: 'tf', q, a, why });
-const match = (q, pairs) => ({ t: 'match', q, pairs });
-const order = (q, items, why) => ({ t: 'order', q, items, why });
-const sim = (q, goal, why, start) => ({ t: 'sim', q, goal, why, start });
-const tap = (q, why) => ({ t: 'tap', q, why });
-const pick = (q, a, wrong, why) => ({ t: 'pick', q, a, wrong, why });
-const L = (id, title, ex) => ({ id, title, ex });
+import { info, mc, tf, match, order, sim, tap, pick, L } from './ex.js';
 
 export const UNITS = [
 { id: 'u1', title: 'First shots', blurb: 'Cameras, holding steady, focus and files', colour: '#004e98', lessons: [
@@ -259,4 +251,10 @@ export const ASSIGNMENTS = {
   u6: { title: 'A five-photo set', brief: 'Choose one genre and make a set of five that belong together.', slots: [1, 2, 3, 4, 5].map((n) => slot(`Photo ${n}`, [c('sharp', false), c('exposure', false)])), self: ['All five are one genre', 'Recognisable people agreed to be photographed', 'No two are near-duplicates'] },
   u7: { title: 'Your portfolio', brief: 'Pick your ten strongest photos, edited consistently.', slots: [...Array(10)].map((_, n) => slot(`Photo ${n + 1}`, [c('sharp', false), c('exposure', false)])), self: ['These are all my own photos', 'I have permission to show the people in them', 'I removed my weakest candidates'] },
 };
-export const LESSON_LIST = UNITS.flatMap((u) => u.lessons.map((l) => ({ ...l, unit: u })));
+import { LESSONS_A } from './lessons-a.js';
+import { LESSONS_B } from './lessons-b.js';
+import { LESSONS_C } from './lessons-c.js';
+/** Curriculum lessons that sit beside the seven chapters. They belong to a module, not to a chapter. */
+export const EXTRA_LESSONS = [...LESSONS_A, ...LESSONS_B, ...LESSONS_C];
+const EXTRA_UNIT = { id: 'module', title: 'Curriculum', blurb: 'Lessons that fill out the twelve modules', lessons: EXTRA_LESSONS, extra: true };
+export const LESSON_LIST = [...UNITS.flatMap((u) => u.lessons.map((l) => ({ ...l, unit: u }))), ...EXTRA_LESSONS.map((l) => ({ ...l, unit: EXTRA_UNIT }))];

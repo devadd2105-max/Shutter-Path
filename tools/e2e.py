@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.fill('#pass', 'lens-cap-9'); pg.click('[type=submit]'); pg.wait_for_selector('.feature'); pg.screenshot(path=f'{OUT}/0-today-new.png', full_page=True)
     # the plan form personalises the dashboard
     pg.select_option('[name=level]', 'some'); pg.select_option('[name=minutes]', '120'); pg.locator('.pill', has_text='macro').click(); pg.click('.prefs button'); pg.wait_for_function("!document.querySelector('.setup')")
-    t = pg.inner_text('#view'); assert 'Chapter 03' in t.replace('CHAPTER', 'Chapter') and '/12' in t, t[:600]
+    t = pg.inner_text('#view'); assert 'Module 03' in t.replace('MODULE', 'Module') and '/12' in t, t[:600]
     assert len(pg.query_selector_all('.swatches li')) == 4 and len(pg.query_selector_all('.film a')) == 7 and pg.evaluate('document.querySelector(".brand img").naturalWidth') > 0
     first = pg.inner_text('#fact'); pg.click('#nextfact'); assert pg.inner_text('#fact') != first
     pg.goto(U + '#path'); pg.wait_for_selector('.chapter'); assert len(pg.query_selector_all('.chapter')) == 7; pg.screenshot(path=f'{OUT}/1-journey.png')
@@ -196,7 +196,7 @@ with sync_playwright() as p:
     pg.goto(U + '#know/myths'); pg.click('[data-mark]'); pg.click('details.note summary'); pg.fill('details.note textarea', 'check this'); pg.goto(U + '#space/saved'); s = pg.inner_text('.hubbody'); assert 'Mythbusters' in s and 'check this' in s
     pg.goto(U + '#space/access'); pg.select_option('[data-a=size]', '150'); pg.check('[data-a=contrast]')
     pg.set_viewport_size({'width': 320, 'height': 640})
-    for h in ['#menu', '#work/invoice', '#know/formulas', '#explore/tracking', '#']:
+    for h in ['#journey', '#module/7', '#module/3', '#menu', '#work/invoice', '#know/formulas', '#explore/tracking', '#']:
         pg.goto(U + h); time.sleep(0.2); w = pg.evaluate('document.documentElement.scrollWidth'); assert w <= 320, f'large text {h} {w}'
     pg.screenshot(path=f'{OUT}/x-large.png'); pg.set_viewport_size({'width': 390, 'height': 844})
     pg.goto(U + '#space/access'); pg.select_option('[data-a=size]', '100'); pg.uncheck('[data-a=contrast]')
@@ -309,9 +309,33 @@ with sync_playwright() as p:
         q.goto(U + h); q.wait_for_selector(sel); q.screenshot(path=f'{OUT}/d-{h[1:]}.png')
     assert q.evaluate('document.documentElement.dataset.theme') == 'light'
     q.click('.theme'); q.click('[data-nav=""]'); q.wait_for_selector('.feature'); assert q.evaluate('document.documentElement.dataset.theme') == 'dark'; q.screenshot(path=f'{OUT}/d-dark.png', full_page=True); q.click('.theme')
+    # curriculum: the journey, a module, its test, task, reflection, placement and tool connections
+    pg.goto(U + '#journey'); pg.wait_for_selector('.modcard'); assert len(pg.query_selector_all('.modcard')) == 12 and pg.query_selector('.nextcard') and len(pg.query_selector_all('.tracks > div')) == 4
+    pg.screenshot(path=f'{OUT}/j-journey.png', full_page=True)
+    pg.click('[data-path=technical]'); pg.wait_for_selector('[data-path=technical].on'); pg.click('[data-path=complete]'); pg.wait_for_selector('[data-path=complete].on')
+    pg.goto(U + '#module/3'); pg.wait_for_selector('.stages'); assert len(pg.query_selector_all('.stages li')) == 5 and len(pg.query_selector_all('.index li')) == 4 and 'of 4 lessons' in pg.inner_text('.stages')
+    assert 'Autofocus areas and tracking' in pg.inner_text('.index'); pg.screenshot(path=f'{OUT}/j-module.png', full_page=True)
+    for n in (1, 7, 12): pg.goto(U + f'#module/{n}'); pg.wait_for_selector('.stages'); assert pg.query_selector('.hubgrid a'), n
+    pg.goto(U + '#module/2/test'); pg.wait_for_selector('.player')
+    while pg.query_selector('.player'): pg.evaluate(SOLVE)
+    assert 'Module test passed' in pg.inner_text('#view'), pg.inner_text('#view')[:200]
+    pg.goto(U + '#module/8/task'); pg.wait_for_selector('[data-self]'); pg.click('#save'); assert 'Tick every item' in pg.inner_text('#why')
+    for box in pg.query_selector_all('[data-self]'): box.check()
+    pg.click('#save'); pg.wait_for_selector('.stages'); assert 'Task done' in pg.inner_text('.stages')
+    pg.goto(U + '#module/8/reflect'); pg.fill('#text', 'x'); pg.click('#save'); assert 'a little more' in pg.inner_text('#why'); pg.fill('#text', 'Warm suited the scene best.'); pg.click('#save'); pg.wait_for_selector('.quote')
+    pg.goto(U + '#module/3/task'); pg.wait_for_selector('.stages')  # no task here: falls back to the module page
+    pg.goto(U + '#assign/m3'); pg.wait_for_selector('.slot'); assert 'Sharp subject' in pg.inner_text('h1') and 'module' in pg.inner_text('.back').lower()
+    pg.goto(U + '#explore/shutter'); pg.wait_for_selector('.connects'); assert 'Module 02' in pg.inner_text('.connects') and 'Module 06' in pg.inner_text('.connects')
+    pg.goto(U + '#create/missions'); pg.wait_for_selector('.connects')
+    pg.goto(U + '#journey/check'); pg.wait_for_selector('.player')
+    while pg.query_selector('.player'): pg.evaluate(SOLVE)
+    assert 'starting point' in pg.inner_text('#view').lower(); pg.goto(U + '#journey'); assert not pg.query_selector('.placement')
+    pg.goto(U + '#lesson/m3a'); pg.wait_for_selector('.player')
+    while pg.query_selector('.player'): pg.evaluate(SOLVE)
+    assert 'Lesson complete' in pg.inner_text('#view') and pg.query_selector('#view a.btn.primary'), 'a next step follows the lesson'
     # narrow phones must not scroll sideways
     pg.goto(U + '#me'); pg.wait_for_selector('#reset')
-    for h in ['', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#studio/lab', '#studio/edit', '#studio/crop', '#studio/guess', '#studio/journal', '#explore', '#create', '#edit', '#work', '#menu', '#universe', '#you', '#you/privacy', '#analyse', '#analyse/skills', '#analyse/photo', '#analyse/coach', '#analyse/settings', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
+    for h in ['', '#journey', '#module/7', '#module/8/task', '#daily', '#daily/archive', '#daily/news', '#streak', '#inbox', '#founder', '#library/sheets', '#library/masters', '#library/colour', '#library/ideas', '#studio/checklist', '#studio/lab', '#studio/edit', '#studio/crop', '#studio/guess', '#studio/journal', '#explore', '#create', '#edit', '#work', '#menu', '#universe', '#you', '#you/privacy', '#analyse', '#analyse/skills', '#analyse/photo', '#analyse/coach', '#analyse/settings', '#path', '#studio', '#studio/challenges', '#studio/calculators', '#library', '#library/guides/light', '#library/glossary', '#library/history', '#library/facts', '#gallery', '#lesson/u1l1', '#assign/u1', '#me', '#instructor']:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.goto(U + h); time.sleep(0.2)
         assert pg.evaluate('document.documentElement.scrollWidth') <= 320, h
     q2 = b.new_context(viewport={'width': 1280, 'height': 820}).new_page(); q2.goto(U); q2.wait_for_selector('.entry'); q2.click('.authcard .biglogo'); q2.wait_for_selector('.founder'); q2.goto(U); q2.wait_for_selector('.entry'); q2.screenshot(path=f'{OUT}/10-login-wide.png')

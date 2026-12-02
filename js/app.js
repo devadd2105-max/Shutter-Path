@@ -7,7 +7,9 @@ import * as A from './accounts.js';
 import { loginView, todayView, journeyView, studioView, libraryView, galleryView, profileView } from './views.js';
 import { queue } from './personal.js';
 import { founderView } from './founder.js';
-import { hubView, menuView, universeView, practiseView } from './hub.js';
+import { hubView, menuView, universeView, practiseView, findTool } from './hub.js';
+import * as CU from './curriculum.js';
+import { academyView, moduleView } from './journey.js';
 import { youView, analyseHub } from './you.js';
 import * as E from './engine.js';
 import { applyAccess } from './space.js';
@@ -33,12 +35,13 @@ const view = $('#view'), inbox = [];
 const framed = window.self !== window.top; // embedded previews block file downloads
 const persist = () => { if (!S.save(storage, state, key)) toast('Could not save: browser storage is full or blocked.'); C.changed(state, toast); };
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500); }
-const unitById = (id) => UNITS.find((u) => u.id === id);
+const unitById = (id) => UNITS.find((u) => u.id === id) || (CU.MODULE_ASSIGNMENTS[id] && { id, title: CU.byId(id).title, module: CU.byId(id) });
+const ASSIGN = CU.ASSIGN;
 const exById = (qid) => { const [lid, n] = qid.split('#'), l = LESSON_LIST.find((x) => x.id === lid); return l?.ex[+n] && { ...l.ex[+n], qid }; };
 const withIds = (l) => l.ex.map((e, n) => ({ ...e, qid: `${l.id}#${n}` }));
 
 function header() {
-  const page = location.hash.slice(1).split('/')[0], TAB = { path: 'path', lesson: 'path', assign: 'path', review: 'path', unit: 'path', explore: 'practise', create: 'practise', edit: 'practise', analyse: 'practise', studio: 'practise', universe: 'practise', practise: 'practise', library: 'library', daily: 'library', gallery: 'library', know: 'library', menu: 'library', me: 'me', you: 'me', space: 'me', work: 'me', streak: 'me', inbox: 'me' };
+  const page = location.hash.slice(1).split('/')[0], TAB = { path: 'path', journey: 'path', module: 'path', lesson: 'path', assign: 'path', review: 'path', unit: 'path', explore: 'practise', create: 'practise', edit: 'practise', analyse: 'practise', studio: 'practise', universe: 'practise', practise: 'practise', library: 'library', daily: 'library', gallery: 'library', know: 'library', menu: 'library', me: 'me', you: 'me', space: 'me', work: 'me', streak: 'me', inbox: 'me' };
   const tab = page in TAB ? TAB[page] : page;
   document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === tab));
   $('[data-nav=instructor]').hidden = user?.role !== 'instructor';
@@ -61,14 +64,43 @@ function results(title, lines, extra = '') {
 }
 function runLesson(id) {
   const l = LESSON_LIST.find((x) => x.id === id); if (!l) return go('path');
+  const mod = l.unit.extra ? CU.moduleOf(id)[0] : null;
   play(view, withIds(l), {
-    title: `${l.unit.title} · ${l.title}`, onQuit: () => go(`path/${l.unit.id}`),
+    title: `${mod ? `Module ${mod.n} · ` : `${l.unit.title} · `}${l.title}`, onQuit: () => go(mod ? `module/${mod.n}` : `path/${l.unit.id}`),
     onAnswer: (ex, ok) => { if (!ok) S.missed(state, ex.qid); E.record(state, E.skillOfLesson(ex.qid.split('#')[0]), ok); persist(); return true; },
     onDone: ({ firstTry, total }) => {
       state.done[id] = true; state.doneAt[id] = Date.now(); S.addXp(state, 10); persist();
-      const next = queue(state)[0], unitDone = l.unit.lessons.every((x) => state.done[x.id]);
-      results('Lesson complete', [`${firstTry} of ${total} right first time.`, ...(next ? [`Next: ${next.title}`] : ['You have finished every lesson.'])],
-        `${next ? `<a class="btn primary" href="#lesson/${next.id}">Next lesson</a>` : ''}<a class="btn" href="#${E.skillById(E.skillOfLesson(id)).tools[0]}">Try it in a simulator or tool</a><a class="btn" href="#create/missions">Shoot a mission</a>${unitDone ? `<a class="btn" href="#assign/${l.unit.id}">Take the photo assignment</a>` : ''}<a class="btn" href="#">Back to today</a>`);
+      const step = CU.afterLesson(state, id), unitDone = !l.unit.extra && l.unit.lessons.every((x) => state.done[x.id]);
+      results('Lesson complete', [`${firstTry} of ${total} right first time.`, ...(step ? [`Next: ${step.label}`, step.why] : ['You have finished every module.'])],
+        `${step ? `<a class="btn primary" href="#${step.href}">${step.kind === 'lesson' ? 'Next lesson' : 'Continue'}</a>` : ''}<a class="btn" href="#${E.skillById(E.skillOfLesson(id)).tools[0]}">Try it in a simulator or tool</a><a class="btn" href="#create/missions">Shoot a mission</a>${unitDone ? `<a class="btn" href="#assign/${l.unit.id}">Take the photo assignment</a>` : ''}<a class="btn" href="#journey">My Journey</a>`);
+    },
+  });
+}
+/** A module test, or a test-out. Questions that need no picture, drawn from the module's own lessons. */
+function runModuleTest(n, testOut) {
+  const m = CU.byN(n); if (!m) return go('journey');
+  const qs = shuffle(CU.testPool(m)).slice(0, CU.TEST_SIZE), seen = new Set();
+  play(view, qs, {
+    title: `${testOut ? 'Test out' : 'Module test'} · ${m.title}`, onQuit: () => go(`module/${m.n}`),
+    onAnswer: (ex, ok) => { if (!seen.has(ex.qid)) { seen.add(ex.qid); if (!ok) S.missed(state, ex.qid); E.record(state, E.skillOfLesson(ex.qid.split('#')[0]), ok); persist(); } return true; },
+    onDone: ({ firstTry, total }) => {
+      const t = CU.recordTest(state, m, firstTry, total, { testOut }); persist();
+      const score = Math.round(firstTry / total * 100), need = Math.round((testOut ? CU.TEST_OUT : CU.PASS) * 100), ok = score >= need;
+      results(ok ? (testOut ? 'You tested out' : 'Module test passed') : 'Not yet', [`${firstTry} of ${total} right first time (${score}%). ${testOut ? 'Testing out needs' : 'Passing needs'} ${need}%.`, ok ? (testOut ? 'The knowledge for this module counts as shown. The practical work is still open.' : 'This counts towards your module.') : 'Questions you missed will come back in review. Study the lessons and try again when you are ready.'],
+        `<a class="btn primary" href="#module/${m.n}">Back to the module</a>${ok ? '' : `<a class="btn" href="#lesson/${m.lessons[0]}">Review the lessons</a>`}<a class="btn" href="#journey">My Journey</a>`);
+    },
+  });
+}
+/** The placement check: one question per module. It suggests a start and changes nothing else. */
+function runCheck() {
+  const set = CU.diagnostic().map(({ m, q }) => ({ ...q, mn: m.n })), got = {}, seen = new Set();
+  play(view, set, {
+    title: 'Placement check', onQuit: () => go('journey'),
+    onAnswer: (ex, ok) => { if (!seen.has(ex.qid)) { seen.add(ex.qid); got[ex.mn] = ok; } return true; },
+    onDone: () => {
+      const r = CU.placement(got), c = CU.cur(state); c.diag = { at: Date.now(), got, start: r.start.n }; persist();
+      results('Your starting point', [`${r.score} of 12 right first time.`, `Suggested start: Module ${r.start.n}, ${r.start.title}.`, 'Nothing is locked. This is only a suggestion, and one question per module cannot measure much, so skip a module only by passing its test-out.'],
+        `<a class="btn primary" href="#module/${r.start.n}">Open Module ${r.start.n}</a><a class="btn" href="#journey">My Journey</a>`);
     },
   });
 }
@@ -96,9 +128,9 @@ function runQuiz() {
 
 /* ---------------------------------------------------------- assignments */
 function assignment(uid) {
-  const u = unitById(uid), a = ASSIGNMENTS[uid]; if (!u || !a) return go('');
+  const u = unitById(uid), a = ASSIGN[uid]; if (!u || !a) return go('');
   const saved = state.work[uid], draft = a.slots.map((s, n) => saved?.photos?.[n] || null);
-  view.innerHTML = `<section class="assign"><a class="back" href="#path/${uid}">Back to the chapter</a><p class="kicker">Photo assignment · ${esc(u.title)}</p><h1>${esc(a.title)}</h1><p>${esc(a.brief)}</p>
+  view.innerHTML = `<section class="assign"><a class="back" href="#${u.module ? `module/${u.module.n}` : `path/${uid}`}">${u.module ? 'Back to the module' : 'Back to the chapter'}</a><p class="kicker">Photo assignment · ${esc(u.title)}</p><h1>${esc(a.title)}</h1><p>${esc(a.brief)}</p>
     <p class="muted">Photos are checked on this device. Only a small copy is kept, and it leaves the device only if you use cloud save. Checks are guides: camera data is often missing, and composition detection can be wrong.</p>
     ${saved?.feedback ? feedbackHtml(saved.feedback) : ''}<div class="slots"></div>
     <fieldset class="card"><legend>Your own check</legend>${a.self.map((s, n) => `<label class="tick"><input type="checkbox" data-self="${n}" ${saved?.passed ? 'checked' : ''}> ${esc(s)}</label>`).join('')}
@@ -153,7 +185,7 @@ function instructor() {
   const draw = () => {
     const q = $('#queue'); q.innerHTML = inbox.length ? `<p class="muted">${inbox.length} in this session. They clear when you reload.</p>` : '';
     for (const sub of inbox) {
-      const a = ASSIGNMENTS[sub.unit];
+      const a = ASSIGN[sub.unit];
       const el = h(`<article class="card sub"><h2>${esc(sub.name)}</h2><p><b>${esc(a.title)}</b>. ${esc(a.brief)}</p>${sub.note ? `<p class="quote">“${esc(sub.note)}”</p>` : ''}<div class="grid">${sub.photos.map((p) => `<figure><img src="${esc(p.img)}" alt="${esc(p.label)}"><figcaption><b>${esc(p.label)}</b> ${esc(p.settings)}<br><span class="muted">Learner's automatic checks: ${esc(p.checks.join(', ') || 'none')}</span></figcaption></figure>`).join('')}</div>
       ${RUBRIC.map((r, i) => `<label class="field">${r}<select data-r="${i}">${[1, 2, 3, 4].map((n) => `<option ${n === 3 ? 'selected' : ''} value="${n}">${n} - ${['Not yet', 'Developing', 'Good', 'Excellent'][n - 1]}</option>`).join('')}</select></label>`).join('')}
       <label class="field">Comment: one strength, one next step<textarea maxlength="2000"></textarea></label><label class="field">Your name<input class="who" maxlength="60"></label><div class="row"><button class="btn primary" data-v="pass">Pass and save feedback</button><button class="btn" data-v="redo">Ask to try again</button></div></article>`);
@@ -199,7 +231,9 @@ function route() {
   };
   ({
     lesson: () => runLesson(arg), review: runReview, assign: () => assignment(arg), instructor,
-    path: () => journeyView(view, { state, focus: arg }), studio: () => studioView(view, { tab: arg, arg: sub, state, persist }),
+    path: () => journeyView(view, { state, focus: arg }),
+    journey: () => (arg === 'check' ? runCheck() : academyView(view, { state, persist })),
+    module: () => (sub === 'test' || sub === 'testout' ? runModuleTest(arg, sub === 'testout') : moduleView(view, { n: arg, sub, state, persist, find: findTool })), studio: () => studioView(view, { tab: arg, arg: sub, state, persist }),
     library: () => libraryView(view, { tab: arg, arg: sub, state }), gallery: () => galleryView(view, { state }),
     quiz: runQuiz, you: () => youView(view, { tab: arg, state, persist, toast }),
     analyse: () => analyseHub(view, { tab: arg, state, persist, toast }),

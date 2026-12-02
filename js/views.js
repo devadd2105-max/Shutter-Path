@@ -3,6 +3,7 @@ import { UNITS, ASSIGNMENTS, LESSON_LIST } from './content.js';
 import * as S from './store.js';
 import * as A from './accounts.js';
 import * as P from './personal.js';
+import * as CU from './curriculum.js';
 import { recCards } from './you.js';
 import { plate, credits } from './photos.js';
 import { FACTS, GUIDES, HISTORY, GLOSSARY, IDEAS, GENRES } from './library.js';
@@ -88,7 +89,7 @@ function prefsForm(state, onSave) {
 
 /* ----------------------------------------------------------- dashboard */
 export function todayView(root, { state, user, due, onPrefs, persist = () => {}, fact = Math.floor(Date.now() / S.DAY) % FACTS.length }) {
-  const q = P.queue(state), next = q[0], p = P.prefs(state);
+  const q = P.queue(state), next = q[0], p = P.prefs(state), step = CU.next(state);
   const done = LESSON_LIST.filter((l) => state.done[l.id]).length;
   const target = P.weekTarget(state), revisit = P.revisit(state).slice(0, 3);
   const task = UNITS.find((u) => u.lessons.every((l) => state.done[l.id]) && !S.passedWork(state, u.id)) || (next ? next.unit : UNITS[0]);
@@ -97,14 +98,14 @@ export function todayView(root, { state, user, due, onPrefs, persist = () => {},
   const film = `<section class="panel"><h2 class="label">Chapters</h2><div class="film">${UNITS.map((u, i) => `<a href="#path/${u.id}" ${next?.unit.id === u.id ? 'aria-current="true"' : ''}>${plate(u.id, '', false)}<span>${two(i + 1)} · ${esc(u.title)}</span></a>`).join('')}</div></section>`;
   root.innerHTML = `<header class="hello"><p class="kicker">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${hello}, ${esc(user.name)}.</h1></header>
   <blockquote class="motto"><p>Photography is just drawing with light.</p><footer>Devadarshan, founder</footer></blockquote>
-  <nav class="quick" aria-label="Quick start"><a class="btn primary" href="${next ? `#lesson/${next.id}` : '#review'}">${next ? (done ? 'Resume lesson' : 'Start first lesson') : 'Practise'}</a><a class="btn" href="#create/daily">Today’s challenge</a><a class="btn" href="#analyse/photo">Check a photo</a><a class="btn" href="#practise">Try a tool</a></nav>
+  <nav class="quick" aria-label="Quick start"><a class="btn primary" href="${step ? `#${step.href}` : '#review'}">${step ? (step.kind === 'lesson' ? (done ? 'Resume lesson' : 'Start first lesson') : 'Next step') : 'Practise'}</a><a class="btn" href="#journey">My Journey</a><a class="btn" href="#create/daily">Today’s challenge</a><a class="btn" href="#analyse/photo">Check a photo</a><a class="btn" href="#practise">Try a tool</a></nav>
   ${ringRow(state)(target)}
   ${state.prefs ? '' : `<section class="setup"><div>${kicker('Make it yours')}<h2>Four questions, then a plan built around you</h2></div><div id="setup"></div></section>`}
   <div class="desk">
     <div class="deskmain">
       <section class="feature">${plate(next ? next.unit.id : 'cover')}
-        <div class="featuretext"><div>${kicker(next ? `Continue · Chapter ${two(next.n + 1)} ${esc(next.unit.title)}` : 'All lessons done')}<h2>${next ? esc(next.title) : 'Keep your eye sharp'}</h2></div>
-          <a class="btn primary" href="${next ? `#lesson/${next.id}` : '#review'}">${next ? (done ? 'Resume lesson' : 'Start first lesson') : 'Practise'} ${ICONS.arrow}</a></div></section>
+        <div class="featuretext"><div>${kicker(step ? `Continue · Module ${two(step.m.n)} ${esc(step.m.title)}` : 'Course complete')}<h2>${step ? esc(step.label) : 'Keep your eye sharp'}</h2></div>
+          <a class="btn primary" href="${step ? `#${step.href}` : '#review'}">${step ? (step.kind === 'lesson' ? (done ? 'Resume lesson' : 'Start first lesson') : 'Go') : 'Practise'} ${ICONS.arrow}</a></div></section>
     </div>
     <aside class="deskside">
       ${colourCard(colourOfDay())}

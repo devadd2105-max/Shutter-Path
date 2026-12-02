@@ -1,3 +1,4 @@
+const CHAPTER_LESSONS = 29;
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS, ASSIGNMENTS, LESSON_LIST } from '../js/content.js';
@@ -80,9 +81,9 @@ test('streaks and review scheduling', () => {
 });
 test('the plan follows experience, time and interests', () => {
   const s = S.fresh(), now = Date.now();
-  assert.equal(P.queue(s)[0].id, 'u1l1'); assert.equal(P.queue(s).length, LESSON_LIST.length);
+  assert.equal(P.queue(s)[0].id, 'u1l1'); assert.equal(P.queue(s).length, CHAPTER_LESSONS);
   s.prefs = { level: 'some', minutes: 120, genres: ['macro'] };
-  assert.equal(P.queue(s)[0].id, 'u3l1'); assert.equal(P.queue(s).length, LESSON_LIST.length); assert.equal(P.weekTarget(s), 12);
+  assert.equal(P.queue(s)[0].id, 'u3l1'); assert.equal(P.queue(s).length, CHAPTER_LESSONS); assert.equal(P.weekTarget(s), 12);
   assert.equal(P.ideasFor(s)[0][2], 'macro'); assert.equal(P.ideasFor(S.fresh())[0][2], 'any');
   s.doneAt = { u1l1: now - 1000, u1l2: now - 8 * S.DAY }; assert.equal(P.weekCount(s, now), 1);
   s.review = { 'u2l1#1': {}, 'u2l1#2': {}, 'u1l1#1': {}, 'gone#1': {} };
@@ -532,4 +533,97 @@ test('camera data explanation, practice pairs and sun bearing', () => {
   assert.equal(pairs([{ tag: 'Street', id: 1 }, { tag: '', id: 2 }, { tag: 'Street', id: 3 }])[0][2].id, 3); assert.equal(pairs([{ tag: 'Night' }]).length, 0);
   const morning = sunPosition(new Date(Date.UTC(2026, 11, 1, 0, 0)), 1.35, 103.82), evening = sunPosition(new Date(Date.UTC(2026, 11, 1, 10, 0)), 1.35, 103.82);
   assert.ok(morning.azimuth > 90 && morning.azimuth < 135, String(morning.azimuth)); assert.ok(evening.azimuth > 225 && evening.azimuth < 270, String(evening.azimuth));
+});
+
+// ---- curriculum: the mapping is checked against what really exists
+import * as CU from '../js/curriculum.js';
+import { findTool } from '../js/hub.js';
+const textOf = (id) => JSON.stringify(LESSON_LIST.find((l) => l.id === id)?.ex || '');
+test('twelve modules, each with real lessons, tools, practical work and a test', () => {
+  assert.equal(CU.MODULES.length, 12);
+  for (const m of CU.MODULES) {
+    assert.ok(m.lessons.length >= 3, m.id);
+    assert.ok(CU.testPool(m).length >= CU.TEST_SIZE, `${m.id} needs ${CU.TEST_SIZE} test questions`);
+    assert.ok(m.topics.length >= 4, m.id);
+    for (const id of m.lessons) assert.ok(LESSON_LIST.find((l) => l.id === id), `${m.id} lesson ${id}`);
+    for (const h of [...m.experiment, ...m.practise, ...m.reference]) assert.ok(findTool(h), `${m.id} tool ${h}`);
+    const ids = CU.assignmentIds(m); assert.ok(CU.hasTask(m) !== ids.length > 0, `${m.id} has one kind of practical`);
+    for (const u of ids) assert.ok(CU.ASSIGN[u], `${m.id} assignment ${u}`);
+    assert.ok(m.reflect.length > 10);
+  }
+});
+test('every topic a module claims is really taught in the lesson it names', () => {
+  for (const m of CU.MODULES) for (const [name, id, re] of m.topics) assert.ok(re.test(textOf(id)), `${m.id}: "${name}" not found in ${id}`);
+});
+test('every lesson belongs to a module and no lesson id repeats', () => {
+  const placed = new Set(CU.MODULES.flatMap((m) => m.lessons));
+  for (const l of LESSON_LIST) assert.ok(placed.has(l.id), `${l.id} is in no module`);
+  assert.equal(LESSON_LIST.length, 51);
+});
+test('new curriculum lessons are real: enough questions, answers among the options, no empty text', () => {
+  for (const l of LESSON_LIST.filter((x) => x.unit.extra)) {
+    assert.ok(l.ex.filter((e) => e.t !== 'info').length >= 5, `${l.id} is thin`);
+    for (const e of l.ex) {
+      if (e.t === 'mc') { assert.ok(e.a && e.wrong.length >= 2 && !e.wrong.includes(e.a) && e.why, `${l.id} ${e.q}`); }
+      if (e.t === 'tf') assert.equal(typeof e.a, 'boolean');
+      if (e.t === 'match') assert.ok(e.pairs.length >= 3);
+      if (e.t === 'order') assert.ok(e.items.length >= 3);
+      if (e.t === 'info') assert.ok(e.text.length > 60);
+    }
+  }
+});
+test('every tool is connected to the course or is a workspace page', () => {
+  const lost = [];
+  for (const [base, p] of Object.entries(PAGES)) for (const [, list] of p.groups) for (const x of list) if (base !== 'space' && !['create', 'know', 'explore'].includes(base) && !CU.connections(`${base}/${x.id}`, x.lessons || []).length) lost.push(`${base}/${x.id}`);
+  assert.deepEqual(lost, []);
+});
+test('progress is worked out from what was done, and the three kinds stay separate', () => {
+  const s = S.fresh(), m = CU.byN(1), now = Date.now();
+  assert.equal(CU.next(s).href, 'lesson/u1l1');
+  assert.equal(CU.progress(s, m).complete, false);
+  for (const id of m.lessons) s.done[id] = true;
+  let p = CU.progress(s, m); assert.ok(p.learned); assert.equal(p.complete, false); assert.equal(p.practicalDone, false);
+  assert.equal(CU.next(s).kind, 'experiment');
+  CU.cur(s).tried['explore/focal'] = now; assert.equal(CU.next(s).kind, 'create');
+  s.work = { u1: { passed: true } }; assert.equal(CU.progress(s, m).practicalDone, false, 'both assignments are needed');
+  s.work.u5 = { passed: true }; assert.ok(CU.progress(s, m).practicalDone); assert.equal(CU.next(s).kind, 'assess');
+  CU.recordTest(s, m, 5, 10); assert.equal(CU.progress(s, m).test.passed, false);
+  CU.recordTest(s, m, 8, 10); assert.ok(CU.progress(s, m).test.passed); assert.equal(CU.next(s).kind, 'reflect');
+  CU.recordTest(s, m, 2, 10); assert.ok(CU.progress(s, m).test.passed, 'a worse retake does not undo a pass');
+  CU.cur(s).reflect.m1 = { text: 'It was the focus.', at: now }; assert.ok(CU.progress(s, m).complete);
+  assert.equal(CU.next(s).m.n, 2);
+});
+test('testing out needs a higher score and does not skip the practical work', () => {
+  const s = S.fresh(), m = CU.byN(2);
+  CU.recordTest(s, m, 8, 10, { testOut: true }); let p = CU.progress(s, m);
+  assert.equal(p.test.testedOut, false); assert.ok(p.test.passed);
+  CU.recordTest(s, m, 9, 10, { testOut: true }); p = CU.progress(s, m);
+  assert.ok(p.test.testedOut && p.learned && p.knowledge === 1);
+  assert.equal(p.practicalDone, false); assert.equal(p.complete, false);
+});
+test('the route changes the order of recommendation, not what is open', () => {
+  const s = S.fresh(); CU.cur(s).path = 'technical';
+  assert.deepEqual(CU.pathOrder(s).map((m) => m.n).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  for (const m of CU.pathOrder(s).slice(0, 3)) for (const id of m.lessons) s.done[id] = true;
+  for (const m of CU.pathOrder(s).slice(0, 3)) { CU.cur(s).tried[m.experiment[0]] = 1; CU.cur(s).practical[m.id] = { at: 1 }; for (const u of CU.assignmentIds(m)) s.work[u] = { passed: true }; CU.recordTest(s, m, 9, 10); CU.cur(s).reflect[m.id] = { text: 'ok, done well' }; }
+  assert.equal(CU.next(s).m.n, 10, 'technical route goes to advanced science after focus');
+});
+test('after a lesson the learner always has a next step', () => {
+  const s = S.fresh();
+  assert.equal(CU.afterLesson(s, 'u2l1').href.startsWith('lesson/'), true);
+  for (const l of LESSON_LIST) s.done[l.id] = true;
+  const step = CU.afterLesson(s, 'm3b'); assert.ok(step && step.href, 'something follows even when all lessons are done');
+});
+test('tools list the modules they belong to', () => {
+  const c = CU.connections('explore/shutter', ['u2l2', 'u6l2']); const ns = c.map((x) => x.m.n);
+  assert.ok(ns.includes(2) && ns.includes(6));
+  assert.deepEqual(CU.connections('space/hq', []), []);
+});
+test('placement suggests the first module a learner missed', () => {
+  assert.equal(CU.placement({ 1: true, 2: true, 3: false }).start.n, 3);
+  assert.equal(CU.placement(Object.fromEntries(CU.MODULES.map((m) => [m.n, true]))).start.n, 12);
+});
+test('no two questions share the same wording, so each can be identified', () => {
+  const seen = new Map();
+  for (const l of LESSON_LIST) for (const e of l.ex) { if (e.t === 'info') continue; assert.ok(!seen.has(e.q), `"${e.q}" is in ${seen.get(e.q)} and ${l.id}`); seen.set(e.q, l.id); }
 });
