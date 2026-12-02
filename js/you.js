@@ -28,6 +28,13 @@ function profileForm(box, { state, persist, toast }) {
     <label class="field">Your ambition (optional)<input name="ambition" maxlength="140" value="${esc(p.ambition)}" placeholder="e.g. photograph my school’s sports day well"></label>
     <button class="btn primary">Save profile</button></form>`;
   const form = $('form', box);
+  form.querySelectorAll('fieldset').forEach((fs, i) => {
+    const lg = fs.querySelector('legend'); if (!lg) return;
+    const set = (shut) => { fs.classList.toggle('shut', shut); lg.setAttribute('aria-expanded', String(!shut)); };
+    lg.setAttribute('role', 'button'); lg.tabIndex = 0; set(i >= 3);
+    lg.onclick = () => set(!fs.classList.contains('shut'));
+    lg.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lg.click(); } };
+  });
   const draw = () => {
     $('[data-list=cameras]', box).innerHTML = cameras.map((c, i) => `<li>${esc(c.brand)} ${esc(c.model || '')}<button type="button" class="btn" data-rm="cameras" data-i="${i}" aria-label="Remove camera">Remove</button></li>`).join('') || '<li class="muted">None added: we assume a phone.</li>';
     $('[data-list=lenses]', box).innerHTML = lenses.map((l, i) => `<li>${l.min}${l.max && l.max !== l.min ? `–${l.max}` : ''} mm${l.f ? ` f/${l.f}` : ''}${l.macro ? ' macro' : ''}<button type="button" class="btn" data-rm="lenses" data-i="${i}" aria-label="Remove lens">Remove</button></li>`).join('') || '<li class="muted">No lenses added.</li>';
@@ -65,7 +72,7 @@ function privacy(box, { state, persist, toast }) {
 }
 
 /* ------------------------------------------------------------ path/skills */
-export const recCards = (state) => `<div class="hubgrid">${E.recommend(state).map((r) => `<a class="hubcard" href="#${r.href}" style="--g:var(--orange)"><p class="kicker">${r.kind}</p><h3>${esc(r.title)}</h3><p>Why: ${esc(r.why)}</p></a>`).join('')}</div>`;
+export const recCards = (state, max = 99) => `<div class="hubgrid">${E.recommend(state).slice(0, max).map((r) => `<a class="hubcard" href="#${r.href}" style="--g:var(--orange)"><p class="kicker">${r.kind}</p><h3>${esc(r.title)}</h3><p>Why: ${esc(r.why)}</p></a>`).join('')}</div>`;
 const LEVELS = { new: 'Not started', learning: 'Learning', practising: 'Practising', secure: 'Secure', mastered: 'Mastered' };
 function skillsHtml(state) {
   return `<ul class="skills">${E.allSkills(state).map((c) => `<li class="${c.weak ? 'weak' : c.level}"><a href="#${E.skillById(c.id).tools[0]}"><b>${c.name}</b></a><span>${c.weak ? 'Needs work' : LEVELS[c.level]}</span><progress max="100" value="${c.score}" aria-label="${c.name}"></progress><small>${c.done}/${c.total} lessons${c.answers ? `, ${Math.round(c.accuracy * 100)}% of last ${c.answers} answers` : ''}</small></li>`).join('')}</ul>`;
@@ -73,8 +80,8 @@ function skillsHtml(state) {
 function pathHtml(state) {
   const path = E.pathway(state), p = E.profile(state);
   const total = path.length + Object.keys(state.done).length;
-  return `${section('Recommended for you', recCards(state))}
-    ${section(`Your path (${total ? Math.round(Object.keys(state.done).length / total * 100) : 0}% done)`, `<ol class="route">${path.slice(0, 8).map((x, i) => `<li class="${i ? '' : 'now'}"><a href="#lesson/${x.id}"><b>${esc(x.title)}</b></a><span>${x.revise ? 'Revision' : i ? 'Upcoming' : 'Current'}</span><small>${esc(x.why)}</small></li>`).join('') || '<li>Every lesson is done. Keep shooting.</li>'}</ol>`)}
+  return `${section('Recommended for you', recCards(state, 3))}
+    ${section(`Your path (${total ? Math.round(Object.keys(state.done).length / total * 100) : 0}% done)`, `<ol class="route">${path.slice(0, 5).map((x, i) => `<li class="${i ? '' : 'now'}"><a href="#lesson/${x.id}"><b>${esc(x.title)}</b></a><span>${x.revise ? 'Revision' : i ? 'Upcoming' : 'Current'}</span><small>${esc(x.why)}</small></li>`).join('') || '<li>Every lesson is done. Keep shooting.</li>'}</ol>`)}
     ${section('Explained at your level', (E.quizPlan(state).length ? E.quizPlan(state) : ['composition', 'exposure']).slice(0, 3).map((id) => `<p><b>${E.skillById(id).name}.</b> ${E.explain(id, p.experience)}</p>`).join(''))}
     ${section('Next milestones', `<ul class="plain">${E.milestones(state).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}`;
 }

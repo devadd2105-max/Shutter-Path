@@ -240,7 +240,7 @@ with sync_playwright() as p:
     pg.goto(U + '#you'); pg.wait_for_selector('.profile')
     pg.click('text=Intermediate'); pg.select_option('[name=brand]', 'Canon'); pg.fill('[name=model]', 'R6 II'); pg.click('[data-add=camera]')
     pg.fill('[name=min]', '70'); pg.fill('[name=max]', '200'); pg.fill('[name=f]', '2.8'); pg.click('[data-add=lens]')
-    pg.click('.profile >> text=Sport'); pg.click('text=Save profile'); pg.screenshot(path=f'{OUT}/y-profile.png', full_page=True)
+    pg.click('.profile legend:has-text("What you like photographing")'); pg.click('.profile >> text=Sport'); pg.click('text=Save profile'); pg.screenshot(path=f'{OUT}/y-profile.png', full_page=True)
     pg.goto(U + '#analyse'); pg.wait_for_selector('.route li'); pg.screenshot(path=f'{OUT}/y-path.png', full_page=True)
     pg.goto(U + '#analyse/skills'); assert len(pg.query_selector_all('.skills li')) == 12
     pg.goto(U + '#analyse/coach'); pg.fill('.ask input', 'settings for indoor sport'); pg.click('.ask button'); assert 'R6 II' in pg.inner_text('.answer')

@@ -549,3 +549,12 @@ p,li,small,.muted,.lead{font-family:var(--body)}.lead{font-size:1.1rem;line-heig
 @media (max-width:760px){h1,.pagehead h1{font-size:clamp(1.7rem,7.2vw,2.2rem)}h2{font-size:1.3rem}h3{font-size:1.05rem}.tile h2,.hubcard h3{font-size:1rem}.hello h1{font-size:1.6rem}.q{font-size:1.3rem}.modcard h3{font-size:.95rem}.nextcard h2{font-size:1.25rem}}
 .shelf>*,.shelf a{min-width:0;overflow-wrap:anywhere}.shelf h3{hyphens:auto}
 .shelf .plate{width:100%;min-width:0;min-height:0}
+/* ---- Today density: folded panels, quote as one line on phones ---- */
+details.fold>summary{cursor:pointer;list-style:none;margin:0}details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"+";float:right;font-weight:900}details.fold[open]>summary::after{content:"\2212"}
+details.fold[open]>summary{margin-bottom:10px}
+@media(max-width:640px){.motto{transform:none;padding:6px 10px;margin:6px 0}.motto p{font-size:.95rem}.motto footer{display:none}.quick{grid-template-columns:1fr 1fr}}
+fieldset>legend[role=button]{cursor:pointer}fieldset>legend[role=button]::after{content:" +";font-weight:900}
+fieldset.shut>legend[role=button]::after{content:" +"}fieldset:not(.shut)>legend[role=button]::after{content:" \2212"}
+fieldset.shut>*:not(legend){display:none!important}fieldset.shut{padding-bottom:6px}
+.row.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
