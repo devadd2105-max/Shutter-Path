@@ -10,7 +10,7 @@
   });
   const apply = (theme) => {
     root.dataset.theme = theme;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#14161a' : '#efe9df');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#101113' : '#f7f6f3');
     label();
   };
   apply(saved() || 'light'); // light Polaroid look; dark is one tap away
