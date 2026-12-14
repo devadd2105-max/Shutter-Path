@@ -40,3 +40,7 @@ After changing files run `python3 tools/build-sw.py`. To host it, turn on GitHub
 
 ## Licence
 MIT for the code. The files in `js/focal/` come from Focal. Inter and Source Sans 3 are under the SIL Open Font License. Photographs keep their own Creative Commons licences, listed in `js/photos.js` and in the app under Library, Photo credits.
+
+## Works with Focal
+
+Photo analysis shows what Focal's checks found and can send the photo to Focal for the full report, or receive one from it, without uploading. Refresh the shared engine with `python3 tools/sync-focal.py ../Focal`, then `python3 tools/build-sw.py`.

@@ -3,6 +3,9 @@ import * as E from './engine.js';
 import * as U from './usage.js';
 import { measure, advise, recurring, evolution, explainExif } from './measure.js';
 import { parseExif } from './focal/exif.js';
+import { analyze } from './focal/analyze.js';
+import { evaluate } from './focal/checks.js';
+import * as bridge from './bridge.js';
 import { addXp, dayKey } from './store.js';
 import { $, h, esc, download } from './util.js';
 
@@ -124,10 +127,11 @@ const PRACTICE = ['Panning', 'Golden hour', 'Portrait', 'Street', 'Landscape', '
 export const pairs = (shots) => PRACTICE.map((tag) => [tag, (shots || []).filter((s) => s.tag === tag)]).filter(([, l]) => l.length > 1).map(([tag, l]) => [tag, l[0], l.at(-1)]);
 function analyseView(box, ctx) {
   const { state, persist, toast } = ctx;
-  box.innerHTML = `<p class="muted">Measures exposure, sharpness, contrast, colour cast, noise and where the detail sits, and reads camera settings from JPEG files. It cannot judge emotion, story or originality: rate those yourself.</p>
+  box.innerHTML = `<p class="muted">Measures exposure, sharpness, contrast, colour cast, noise and where the detail sits, and reads camera settings from JPEG files. It cannot judge emotion, story or originality: rate those yourself. For overlays, crops and edits on the photo itself, <a href="../Focal/">open Focal</a>.</p>
     <label class="tick"><input type="checkbox" data-consent> I agree to this photo being examined on this device</label>
     <label class="tick"><input type="checkbox" data-keep checked> Keep a small copy and the results, so progress can be tracked</label>
     <label class="field">What were you practising? (optional)<select data-tag><option value="">Nothing in particular</option>${PRACTICE.map((t) => `<option>${t}</option>`).join('')}</select></label>
+    <div class="from-focal" hidden></div>
     <div class="picker"><label class="btn primary">Choose a photo<input type="file" accept="image/*" class="sr" disabled></label><p class="error" role="alert"></p></div><div class="result" aria-live="polite"></div><div class="history"></div>`;
   const input = $('input[type=file]', box);
   $('[data-consent]', box).onchange = (e) => { input.disabled = !e.target.checked; };
@@ -138,15 +142,25 @@ function analyseView(box, ctx) {
       ${pairs(shots).map(([tag, first, last]) => section(`${tag}: first and latest`, `<div class="pair">${[first, last].map((s) => `<figure class="stage"><img src="${esc(s.thumb)}" alt="${esc(tag)} photo from ${esc(s.date)}"><figcaption>${esc(s.date)}</figcaption></figure>`).join('')}</div>`)).join('')}
       ${section(`Your photo record (${shots.length})`, `<div class="thumbs">${[...shots].reverse().map((s) => `<figure><img src="${esc(s.thumb)}" alt="Photo analysed on ${esc(s.date)}"><figcaption>${esc(s.date)}</figcaption></figure>`).join('')}</div>`)}`;
   };
-  input.onchange = async () => {
-    const file = input.files[0]; if (!file) return;
+  let current = null; // the photo on screen, so it can go to Focal
+  const examine = async (file) => {
     try {
       const exif = parseExif(await file.slice(0, 262144).arrayBuffer()), bitmap = await createImageBitmap(file);
       const c = shrink(bitmap, 480), r = advise(measure(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height), exif), thumb = shrink(bitmap, 320).toDataURL('image/jpeg', 0.7);
       $('.error', box).textContent = '';
+      current = file;
+      // Focal's own checks, on a larger copy so focus and edges are judged properly
+      let found = '';
+      try {
+        const big = shrink(bitmap, 1600), full = evaluate(analyze({ w: big.width, h: big.height, data: big.getContext('2d').getImageData(0, 0, big.width, big.height).data }), { settings: exif });
+        const issues = full.findings.filter((f) => f.state === 'issue' && f.effective > 0.1).sort((a, b) => b.effective * b.weight - a.effective * a.weight).slice(0, 3);
+        const good = full.strengths.slice(0, 3);
+        found = section(`What Focal found · ${Math.round(full.overall)}/100`, `<ul class="plain">${issues.map((f) => `<li data-issue><b>${esc(f.title)}</b><small>${esc(f.fix || f.summary)}</small></li>`).join('')}${good.map((f) => `<li><b>Working well: ${esc(f.title)}</b><small>${esc(f.summary)}</small></li>`).join('')}</ul><p><button type="button" class="btn" data-to-focal>Full report in Focal</button></p><p class="muted">The photo goes straight from this page to Focal on your device. Nothing is uploaded.</p>`);
+      } catch (e) { console.error(e); }
       r.tips = r.tips.filter((t) => !state.disputed?.includes(t.id));
       $('.result', box).innerHTML = `<div class="labgrid"><figure class="stage"><img src="${thumb}" alt="Your photo"></figure><section class="panel"><h2 class="label">Measured</h2><dl class="stats">${Object.entries(r.scores).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}/100</dd></div>`).join('')}</dl></section></div>
-        ${section('Try this next time', r.tips.length ? `<ul class="plain">${r.tips.map((t) => `<li><small>${t.text}</small> <a class="more" href="#${E.skillById(t.skill).tools[0]}">Practise</a> <a class="more" href="#lesson/${E.skillById(t.skill).lessons[0]}">Lesson</a> <button type="button" class="btn small" data-dispute="${t.id}">I meant to do this</button></li>`).join('')}</ul>` : '<p>No technical problems stood out. Now ask: what is this photo about, and does every part of the frame help?</p>')}
+        ${section('Try this next time', r.tips.length ? `<ul class="plain">${r.tips.map((t) => `<li><small>${t.text}</small> <a class="more" href="#${E.skillById(t.skill).tools[0]}">Practise</a> <a class="more" href="#lesson/${E.skillById(t.skill).lessons[0]}">Lesson</a> <button type="button" class="btn small" data-dispute="${t.id}">I meant to do this</button></li>`).join('')}</ul>` : (found.includes('data-issue') ? '<p>The quick measures found nothing. Focal looks closer: see below.</p>' : '<p>No technical problems stood out. Now ask: what is this photo about, and does every part of the frame help?</p>'))}
+        ${found}
         <p class="muted">${exif ? `Camera data: ${esc(settingsLine(exif))}` : 'No camera data found in this file.'}</p>
         ${explainExif(exif).length ? section('What your settings did', `<ul class="plain">${explainExif(exif).map((r) => `<li><b>${r.name}: ${esc(r.value)}</b><small>${r.did} ${r.other}</small></li>`).join('')}</ul>`) : ''}`;
       if ($('[data-keep]', box).checked) {
@@ -157,7 +171,20 @@ function analyseView(box, ctx) {
     } catch (err) { console.error(err); $('.error', box).textContent = 'That file could not be opened. Try a JPEG or PNG.'; }
     input.value = '';
   };
-  $('.result', box).onclick = (e) => {
+  input.onchange = () => { if (input.files[0]) examine(input.files[0]); };
+  // a photo sent over from Focal waits here until the learner agrees to have it examined
+  bridge.take('shutterpath').then((file) => {
+    if (!file || !box.isConnected) return;
+    const slot = $('.from-focal', box); slot.hidden = false;
+    slot.innerHTML = '<div class="panel"><p><b>A photo from Focal is ready.</b></p><button type="button" class="btn primary">Examine it here</button></div>';
+    $('button', slot).onclick = () => { const agree = $('[data-consent]', box); agree.checked = true; input.disabled = false; slot.hidden = true; examine(file); };
+  });
+  $('.result', box).onclick = async (e) => {
+    if (e.target.closest('[data-to-focal]')) {
+      try { await bridge.send('focal', current, current.name); location.href = '../Focal/#from=shutterpath'; }
+      catch (err) { console.error(err); toast('This browser would not pass the photo across. Open Focal and choose it there.'); }
+      return;
+    }
     const b = e.target.closest('[data-dispute]'); if (!b) return;
     state.disputed = [...new Set([...(state.disputed || []), b.dataset.dispute])];
     const last = state.shots?.at(-1); if (last) last.tips = last.tips.filter((t) => t.id !== b.dataset.dispute);
